@@ -17,7 +17,7 @@
     <a class="resource-return" href="/resources" hidden>← Resurslar</a>
     <a class="brand" href="#1" aria-label="Birinchi slayd"><span class="brand-mark">L<span>↗</span></span><span>linux<span class="brand-light">/asoslar</span></span></a>
     <div class="course-label"><span class="live-dot"></span> TERMINALDAN TARMОQQА</div>
-    <div class="top-actions"><button id="contentsButton" class="quiet-button" title="Mundarija (M)">☷ <span>Mundarija</span></button><button id="fullscreenButton" class="icon-button" aria-label="To'liq ekran" title="To'liq ekran (F)">⛶</button></div>
+    <div class="top-actions"><a class="quiet-button lang-switch" href="en/index.html" hreflang="en" lang="en" title="English version">EN</a><button id="contentsButton" class="quiet-button" title="Mundarija (M)">☷ <span>Mundarija</span></button><button id="fullscreenButton" class="icon-button" aria-label="To'liq ekran" title="To'liq ekran (F)">⛶</button></div>
   </header>
   <div class="workspace">
     <aside class="rail" aria-label="Slaydlar bo'yicha navigatsiya"><div class="rail-title">DARS / 01–25</div><nav id="railNav"></nav><div class="rail-bottom">UZ <span>↗</span></div></aside>
@@ -32,5 +32,6 @@
   <aside id="notesPanel" hidden><div class="notes-heading"><strong>O'qituvchi uchun izoh</strong><button id="closeNotes" class="icon-button" aria-label="Izohni yopish">×</button></div><p id="notesText"></p></aside>
   <div id="announcement" class="sr-only" aria-live="polite"></div>
   <noscript>Interaktiv taqdimotni ko'rish uchun browseringizda JavaScriptni yoqing.</noscript>
+<script>for(const a of document.querySelectorAll(".lang-switch"))a.addEventListener("click",()=>{a.href=a.getAttribute("href").split("#")[0]+location.hash})</script>
 </body>
 </html>
