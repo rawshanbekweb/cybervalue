@@ -1,4 +1,4 @@
-import { getTranslator } from "@/lib/i18n/server";
+import { getLocale, getTranslator } from "@/lib/i18n/server";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -17,6 +17,10 @@ import styles from "./web-lesson-resource.module.css";
 
 export async function WebLessonResource() {
   const t = await getTranslator();
+  // Each presentation has an English copy under en/; both link to each other.
+  const en = (await getLocale()) === "en";
+  const deck = (name: string) =>
+    `/lessons/${name}/${en ? "en/" : ""}index.html`;
   return (
     <div className={styles.grid}>
       <section className={styles.card} aria-labelledby="web-lesson-title">
@@ -31,7 +35,9 @@ export async function WebLessonResource() {
           <strong className={styles.stat}>{t("75 slayd")}</strong>
         </div>
         <div className={styles.content}>
-          <span className="eyebrow">{t("Interaktiv dars · O‘zbekcha")}</span>
+          <span className="eyebrow">
+            {t("Interactive lesson · Uzbek and English")}
+          </span>
           <h2 id="web-lesson-title">{t("Web qanday ishlaydi?")}</h2>
           <p>
             {t(
@@ -40,11 +46,7 @@ export async function WebLessonResource() {
           </p>
           <div className={styles.actions}>
             {/* A standalone HTML document needs a full navigation, not the Next router. */}
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a
-              className="button button-primary"
-              href="/lessons/web-asoslari/index.html"
-            >
+            <a className="button button-primary" href={deck("web-asoslari")}>
               {t("Taqdimotni ochish")}
               <ArrowUpRight size={16} aria-hidden="true" />
             </a>
@@ -77,7 +79,9 @@ export async function WebLessonResource() {
           <strong className={styles.stat}>{t("60 slayd")}</strong>
         </div>
         <div className={styles.content}>
-          <span className="eyebrow">{t("Interaktiv dars · O‘zbekcha")}</span>
+          <span className="eyebrow">
+            {t("Interactive lesson · Uzbek and English")}
+          </span>
           <h2 id="linux-lesson-title">{t("Linux va Tarmoq Asoslari")}</h2>
           <p>
             {t(
@@ -85,10 +89,9 @@ export async function WebLessonResource() {
             )}
           </p>
           <div className={styles.actions}>
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               className="button button-primary"
-              href="/lessons/linux-va-tarmoq-asoslari/index.html"
+              href={deck("linux-va-tarmoq-asoslari")}
             >
               {t("Taqdimotni ochish")}
               <ArrowUpRight size={16} aria-hidden="true" />

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f0f4fb">
+  <meta name="description" content="Linux and Network Basics — an interactive lesson with 25 topics and 60 slides: the terminal, the file system, processes, packages and network commands.">
+  <title>Linux and Network Basics — Interactive lesson</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="details.js" defer></script>
+  <script src="foundations.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="resource-return" href="/resources" hidden>← Resources</a>
+    <a class="brand" href="#1" aria-label="First slide"><span class="brand-mark">L<span>↗</span></span><span>linux<span class="brand-light">/basics</span></span></a>
+    <div class="course-label"><span class="live-dot"></span> FROM THE TERMINAL TO THE NETWORK</div>
+    <div class="top-actions"><a class="quiet-button lang-switch" href="../index.html" hreflang="uz" lang="uz" title="O‘zbekcha versiya">UZ</a><button id="contentsButton" class="quiet-button" title="Contents (M)">☷ <span>Contents</span></button><button id="fullscreenButton" class="icon-button" aria-label="Full screen" title="Full screen (F)">⛶</button></div>
+  </header>
+  <div class="workspace">
+    <aside class="rail" aria-label="Slide navigation"><div class="rail-title">LESSON / 01–25</div><nav id="railNav"></nav><div class="rail-bottom">EN <span>↗</span></div></aside>
+    <main id="slide" tabindex="-1" aria-label="Current slide"></main>
+  </div>
+  <footer class="bottom-bar">
+    <div class="lesson-progress"><span id="counter">01 <span>/ 60</span></span><div class="progress-track"><div id="progress"></div></div></div>
+    <div class="playback"><button id="playButton" class="quiet-button" aria-pressed="true">Ⅱ <span>Animation</span></button><button id="notesButton" class="quiet-button" aria-expanded="false">▤ <span>Notes</span></button></div>
+    <div class="navigation"><span class="keyboard-hint">← → change slides</span><button id="prevButton" class="nav-button" aria-label="Previous slide">←</button><button id="nextButton" class="nav-button primary" aria-label="Next slide">→</button></div>
+  </footer>
+  <dialog id="contentsDialog"><div class="dialog-heading"><div><span class="eyebrow">LESSON MAP</span><h2>Contents</h2></div><button id="closeContents" class="icon-button" aria-label="Close">×</button></div><label class="sr-only" for="contentsSearch">Search a topic or concept</label><input id="contentsSearch" class="search-box" type="search" placeholder="Topic or concept… e.g. chmod, ssh, grep" autocomplete="off"><p id="contentsCount" class="tiny-note" aria-live="polite"></p><div id="contentsGrid"></div></dialog>
+  <aside id="notesPanel" hidden><div class="notes-heading"><strong>Teacher's notes</strong><button id="closeNotes" class="icon-button" aria-label="Close the notes">×</button></div><p id="notesText"></p></aside>
+  <div id="announcement" class="sr-only" aria-live="polite"></div>
+  <noscript>Turn on JavaScript in your browser to view the interactive presentation.</noscript>
+<script>for(const a of document.querySelectorAll(".lang-switch"))a.addEventListener("click",()=>{a.href=a.getAttribute("href").split("#")[0]+location.hash})</script>
+</body>
+</html>

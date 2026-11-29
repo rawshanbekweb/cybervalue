@@ -6,7 +6,7 @@ export default defineConfig([
   ...nextTypescript,
   {
     // These standalone browser scripts intentionally share top-level bindings.
-    files: ["public/lessons/*/*.js"],
+    files: ["public/lessons/*/*.js", "public/lessons/*/en/*.js"],
     languageOptions: { sourceType: "script" },
     rules: {
       "@typescript-eslint/no-unused-vars": [

@@ -90,3 +90,44 @@ test("topic links, contents search, teacher notes and saved checklist work", asy
   await page.reload();
   await expect(page.locator("[data-check]").first()).toBeChecked();
 });
+
+test("the English copies of the presentations render every slide and switch back to Uzbek", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [deck, total] of [
+    ["web-asoslari", 75],
+    ["linux-va-tarmoq-asoslari", 61],
+  ] as const) {
+    await page.goto(`/lessons/${deck}/en/index.html`);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    for (let slide = 1; slide <= total; slide++) {
+      await expect(page.locator("#slide h1")).toBeVisible();
+      // No Uzbek left on the slide.
+      expect(
+        await page.locator("#slide").innerText(),
+        `${deck} slide ${slide}`,
+      ).not.toMatch(/o‘|g‘|\b(va|bilan|uchun)\b/);
+      if (slide < total) await page.keyboard.press("ArrowRight");
+    }
+    // The language switch keeps the slide.
+    const hash = await page.evaluate(() => location.hash);
+    expect(hash).not.toBe("");
+    await page.getByRole("link", { name: "UZ", exact: true }).click();
+    await expect(page).toHaveURL(`/lessons/${deck}/index.html${hash}`);
+    await expect(page.locator("html")).toHaveAttribute("lang", "uz");
+    await page.getByRole("link", { name: "EN", exact: true }).click();
+    await expect(page).toHaveURL(`/lessons/${deck}/en/index.html${hash}`);
+  }
+  await page.goto("/lessons/private-ipv4/en/index.html");
+  await page.getByLabel("Enter an IPv4 address").fill("172.32.0.1");
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(page.locator("#checkResult")).toContainText("Not private");
+  expect(errors).toEqual([]);
+});
