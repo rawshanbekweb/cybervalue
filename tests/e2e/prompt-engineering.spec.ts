@@ -50,6 +50,8 @@ test("the prompt engineering hub, its redirect and tools", async ({ page }) => {
     page.getByRole("link", { name: "Prompting", exact: true }),
   ).toBeVisible();
   await audit(page, "hub");
+  await page.getByRole("link", { name: "Final exam" }).click();
+  await expect(page).toHaveURL(/\/student\/login/);
 
   await page.goto("/prompt-engineering/playground");
   await page

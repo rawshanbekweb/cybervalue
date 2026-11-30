@@ -111,7 +111,7 @@ export function PeHub() {
             <b>{MODULES.length}</b> {t("modules")}
           </span>
           <span>
-            <b>{lessons}</b> {t("interactive lessons so far")}
+            <b>{lessons}</b> {t("interactive lessons")}
           </span>
           <span>
             <b>{LIBRARY.length}</b> {t("ready prompts")}
@@ -132,6 +132,12 @@ export function PeHub() {
           </Link>
           <Link className="pe-ghost" href={`${PE_BASE}/glossary`}>
             {t("Glossary")}
+          </Link>
+          <Link
+            className="pe-ghost"
+            href="/intermediate/exam/prompt-engineering"
+          >
+            {t("Final exam")}
           </Link>
         </div>
       </header>

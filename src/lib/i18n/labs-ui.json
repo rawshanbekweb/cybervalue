@@ -1923,5 +1923,6 @@
   "Run the eval": "Evalni ishga tushirish",
   "Ship {x}": "{x} ni chiqarish",
   "It passes more cases, including the risky ones. Its failure is a known case to fix in the next version — then rerun the whole eval.": "U ko‘proq holatdan, jumladan xavfli holatlardan o‘tadi. Uning xatosi — keyingi versiyada tuzatiladigan ma’lum holat; keyin butun evalni qayta ishga tushiring.",
-  "Compare the totals and look at which cases failed: a version that follows injected orders or invents categories is not safe to ship.": "Umumiy natijani solishtiring va qaysi holatlar yiqilganiga qarang: kiritilgan buyruqqa ergashadigan yoki bo‘lim uydiradigan versiyani chiqarish xavfli."
+  "Compare the totals and look at which cases failed: a version that follows injected orders or invents categories is not safe to ship.": "Umumiy natijani solishtiring va qaysi holatlar yiqilganiga qarang: kiritilgan buyruqqa ergashadigan yoki bo‘lim uydiradigan versiyani chiqarish xavfli.",
+  "interactive lessons": "ta interaktiv dars"
 }
