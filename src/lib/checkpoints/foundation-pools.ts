@@ -2057,3 +2057,368 @@ export const JS_START_POOL: PoolItem[] = [
     ),
   },
 ];
+
+export const PE_FOUNDATIONS_POOL: PoolItem[] = [
+  {
+    ask: g(
+      "Katta til modeli (LLM) asosan nima qiladi?",
+      "What does a large language model mainly do?",
+    ),
+    right: g(
+      "Matnning keyingi tokenini ehtimollik asosida bashorat qiladi",
+      "Predicts the next token of text by probability",
+    ),
+    wrong: [
+      g("Internetdan javob qidiradi", "Searches the internet for answers"),
+      g(
+        "Ma’lumotlar bazasidan tayyor javob oladi",
+        "Fetches ready answers from a database",
+      ),
+      g("Faqat tarjima qiladi", "Only translates"),
+    ],
+    explain: g(
+      "Qidiruv va bazalar — qo‘shimcha vositalar; model o‘zi keyingi tokenni bashorat qiladi.",
+      "Search and databases are add-on tools; the model itself predicts the next token.",
+    ),
+  },
+  {
+    ask: g("Token nima?", "What is a token?"),
+    right: g(
+      "Model matnni o‘qiydigan bo‘lak: so‘z, so‘z qismi yoki belgi",
+      "The piece a model reads text in: a word, part of a word or a symbol",
+    ),
+    wrong: [
+      g("Parol", "A password"),
+      g("Har doim bitta harf", "Always one letter"),
+      g("Har doim bitta so‘z", "Always one word"),
+    ],
+    explain: g(
+      "Narx va limitlar tokenlarda o‘lchanadi.",
+      "Prices and limits are measured in tokens.",
+    ),
+  },
+  {
+    ask: g(
+      "Kontekst oynasiga nimalar sig‘ishi kerak?",
+      "What must fit in the context window?",
+    ),
+    right: g(
+      "Prompt, hujjatlar, suhbat tarixi va modelning javobi",
+      "The prompt, documents, chat history and the model’s answer",
+    ),
+    wrong: [
+      g("Faqat oxirgi savol", "Only the last question"),
+      g("Faqat model javobi", "Only the model’s answer"),
+      g("Modelning butun o‘quv ma’lumoti", "All of the model’s training data"),
+    ],
+    explain: g(
+      "Hammasi bir oynada hisoblanadi.",
+      "It all counts against one window.",
+    ),
+  },
+  {
+    ask: g(
+      "Kod yozish yoki ma’lumot ajratib olish uchun qaysi temperature mos?",
+      "Which temperature suits code or data extraction?",
+    ),
+    right: g("0 ga yaqin", "Close to 0"),
+    wrong: [
+      g("1.5 dan yuqori", "Above 1.5"),
+      g("Har doim 1", "Always 1"),
+      g("Ahamiyati yo‘q", "It doesn’t matter"),
+    ],
+    explain: g(
+      "Past temperature barqaror, takrorlanadigan javob beradi.",
+      "Low temperature gives stable, repeatable answers.",
+    ),
+  },
+  {
+    ask: g(
+      "Temperature 0 javobni to‘g‘riroq qiladimi?",
+      "Does temperature 0 make answers more correct?",
+    ),
+    right: g("Yo‘q, faqat barqarorroq qiladi", "No, only more consistent"),
+    wrong: [
+      g("Ha, har doim", "Yes, always"),
+      g("Ha, faqat matematikada", "Yes, only in maths"),
+      g("U javobni tezlashtiradi", "It makes answers faster"),
+    ],
+    explain: g(
+      "Yomon prompt temperature 0 da ham xato — faqat har safar bir xil.",
+      "A bad prompt is wrong at temperature 0 too — just the same each time.",
+    ),
+  },
+  {
+    ask: g("top-p = 0.8 nima qiladi?", "What does top-p = 0.8 do?"),
+    right: g(
+      "Yig‘indisi 80% ga yetadigan eng ehtimolli tokenlardangina tanlaydi",
+      "Samples only from the most likely tokens whose mass reaches 80%",
+    ),
+    wrong: [
+      g("Javobni 80% ga qisqartiradi", "Cuts the answer by 80%"),
+      g("Modelni 80% tezlashtiradi", "Makes the model 80% faster"),
+      g("80 ta tokendan oshirmaydi", "Caps the answer at 80 tokens"),
+    ],
+    explain: g(
+      "Bu “nucleus sampling”: kam ehtimolli dum kesiladi.",
+      "This is nucleus sampling: the unlikely tail is cut.",
+    ),
+  },
+  {
+    ask: g("Gallyutsinatsiya nima?", "What is a hallucination?"),
+    right: g(
+      "Modelning ishonch bilan uydirma ma’lumot berishi",
+      "A model confidently making up information",
+    ),
+    wrong: [
+      g("Modelning sekin javobi", "A slow answer"),
+      g("Juda qisqa javob", "A very short answer"),
+      g("Tarjimadagi imlo xatosi", "A spelling error in a translation"),
+    ],
+    explain: g(
+      "Model “ehtimolli” matn yaratadi, u har doim haqiqat emas.",
+      "A model writes likely text, which isn’t always true.",
+    ),
+  },
+  {
+    ask: g(
+      "Qaysi vazifa uchun tashqi vosita (kalkulyator, qidiruv) eng kerak?",
+      "Which task most needs an external tool (calculator, search)?",
+    ),
+    right: g("Bugungi valyuta kursini aytish", "Stating today’s exchange rate"),
+    wrong: [
+      g("Matnni qisqartirish", "Shortening a text"),
+      g("Xat ohangini o‘zgartirish", "Changing an email’s tone"),
+      g("G‘oyalar ro‘yxati tuzish", "Brainstorming ideas"),
+    ],
+    explain: g(
+      "Model bilim chegarasidan keyingi yangi ma’lumotni bilmaydi.",
+      "A model doesn’t know new facts after its knowledge cutoff.",
+    ),
+  },
+  {
+    ask: g(
+      "O‘zbekcha matn odatda inglizcha bilan solishtirganda…",
+      "Uzbek text, compared with English, usually…",
+    ),
+    right: g(
+      "Bir xil ma’no uchun ko‘proq token oladi",
+      "Takes more tokens for the same meaning",
+    ),
+    wrong: [
+      g("Kamroq token oladi", "Takes fewer tokens"),
+      g("Tokenlarga bo‘linmaydi", "Isn’t split into tokens"),
+      g(
+        "Doim aynan bir xil token oladi",
+        "Always takes exactly the same number",
+      ),
+    ],
+    explain: g(
+      "Tokenizatorlar ko‘proq inglizcha matnda o‘qitilgan, uzun qo‘shimchali so‘zlar bo‘laklanadi.",
+      "Tokenizers are trained mostly on English; long suffixed words split into pieces.",
+    ),
+  },
+  {
+    ask: g("Prompt engineering nima?", "What is prompt engineering?"),
+    right: g(
+      "Modeldan kerakli natijani barqaror olish uchun promptlarni loyihalash, sinash va yaxshilash",
+      "Designing, testing and improving prompts to reliably get the needed result",
+    ),
+    wrong: [
+      g("Sehrli so‘zlarni yodlash", "Memorising magic words"),
+      g(
+        "Modelni dasturlash tilida qayta yozish",
+        "Rewriting the model in a programming language",
+      ),
+      g("Faqat uzun promptlar yozish", "Only writing long prompts"),
+    ],
+    explain: g(
+      "Bu aniq yozish, tajriba va o‘lchash.",
+      "It’s clear writing, experimenting and measuring.",
+    ),
+  },
+];
+
+export const PE_CLARITY_POOL: PoolItem[] = [
+  {
+    ask: g(
+      "“Qisqa yoz” o‘rniga qaysi biri yaxshiroq?",
+      "Which beats “write it short”?",
+    ),
+    right: g("“3 jumlada yoz”", "“Write it in 3 sentences”"),
+    wrong: [
+      g("“Juda qisqa yoz”", "“Write it very short”"),
+      g("“Uzun yozma”", "“Don’t write long”"),
+      g("“Iloji boricha qisqa”", "“As short as possible”"),
+    ],
+    explain: g(
+      "Aniq miqdor noaniqlikni yo‘qotadi.",
+      "A concrete number removes ambiguity.",
+    ),
+  },
+  {
+    ask: g(
+      "Promptda auditoriya nimaga ta’sir qiladi?",
+      "What does the audience in a prompt affect?",
+    ),
+    right: g(
+      "So‘z tanlovi, chuqurlik, misollar va uzunlikka",
+      "Word choice, depth, examples and length",
+    ),
+    wrong: [
+      g("Faqat tilga", "Only the language"),
+      g("Hech narsaga", "Nothing"),
+      g("Faqat javob tezligiga", "Only the response speed"),
+    ],
+    explain: g(
+      "Bola va professor uchun javob butunlay boshqacha.",
+      "An answer for a child and for a professor differ completely.",
+    ),
+  },
+  {
+    ask: g(
+      "System prompt odatda nima uchun?",
+      "What is the system prompt usually for?",
+    ),
+    right: g(
+      "Butun suhbat uchun rol, uslub va doimiy qoidalar",
+      "The role, style and standing rules for the whole conversation",
+    ),
+    wrong: [
+      g("Faqat birinchi savol uchun", "Only the first question"),
+      g("Modelni tezlashtirish uchun", "Making the model faster"),
+      g("Parolni saqlash uchun", "Storing a password"),
+    ],
+    explain: g(
+      "Har xabarda takrorlanmaydigan qoidalar system promptda turadi.",
+      "Rules that aren’t repeated in every message live in the system prompt.",
+    ),
+  },
+  {
+    ask: g(
+      "“Sen shifokorsan” roli javobni tibbiy jihatdan ishonchli qiladimi?",
+      "Does “you are a doctor” make an answer medically reliable?",
+    ),
+    right: g(
+      "Yo‘q — rol uslubni sozlaydi, faktlarni tekshirish kerak",
+      "No — a role tunes style; facts still need checking",
+    ),
+    wrong: [
+      g("Ha, to‘liq", "Yes, fully"),
+      g("Ha, agar rol uzun bo‘lsa", "Yes, if the role is long"),
+      g("Ha, inglizcha yozilsa", "Yes, if written in English"),
+    ],
+    explain: g("Rol bilim qo‘shmaydi.", "A role adds no knowledge."),
+  },
+  {
+    ask: g(
+      "Dastur o‘qiydigan natija uchun nima so‘rash kerak?",
+      "What should you ask for when code will read the result?",
+    ),
+    right: g(
+      "Aniq sxemali JSON va namuna",
+      "JSON with an exact schema and a sample",
+    ),
+    wrong: [
+      g("Chiroyli paragraf", "A nice paragraph"),
+      g("Emoji’li ro‘yxat", "A list with emoji"),
+      g("Hech qanday format", "No format at all"),
+    ],
+    explain: g(
+      "Aniq sxema natijani dastur bilan ishonchli o‘qish imkonini beradi.",
+      "An exact schema lets code read the result reliably.",
+    ),
+  },
+  {
+    ask: g(
+      "Foydalanuvchi matnini ko‘rsatmadan qanday ajratamiz?",
+      "How do we separate user text from instructions?",
+    ),
+    right: g(
+      '<matn>…</matn> kabi teglar yoki """ ajratgichlar bilan',
+      'With tags like <text>…</text> or """ delimiters',
+    ),
+    wrong: [
+      g("Katta harflar bilan", "With capital letters"),
+      g("Undov belgilari bilan", "With exclamation marks"),
+      g("Ajratish shart emas", "There’s no need"),
+    ],
+    explain: g(
+      "Teglar ma’lumot chegarasini aniq ko‘rsatadi.",
+      "Tags mark exactly where the material sits.",
+    ),
+  },
+  {
+    ask: g("Few-shot prompting nima?", "What is few-shot prompting?"),
+    right: g(
+      "Promptga natijaning bir nechta namunasini qo‘shish",
+      "Adding a few samples of the result to the prompt",
+    ),
+    wrong: [
+      g("Bir necha marta so‘rash", "Asking several times"),
+      g("Qisqa prompt yozish", "Writing a short prompt"),
+      g("Bir nechta modelni ishlatish", "Using several models"),
+    ],
+    explain: g(
+      "Namunalar formatni so‘zdan yaxshiroq ko‘rsatadi.",
+      "Samples show format better than words.",
+    ),
+  },
+  {
+    ask: g(
+      "Few-shot misollar qanday bo‘lishi kerak?",
+      "What should few-shot examples be like?",
+    ),
+    right: g(
+      "Xilma-xil, chegaraviy holatlarni ham qamrab olgan va xatosiz",
+      "Varied, covering edge cases, and error-free",
+    ),
+    wrong: [
+      g("Hammasi bir xil", "All alike"),
+      g("Iloji boricha ko‘p — 50 ta", "As many as possible — 50"),
+      g("Ataylab xatoli", "Deliberately wrong"),
+    ],
+    explain: g(
+      "Bir xil misollarni model so‘zma-so‘z takrorlashga moyil.",
+      "With identical examples a model tends to copy them word for word.",
+    ),
+  },
+  {
+    ask: g(
+      "“Murakkab so‘z ishlatma” o‘rniga qaysi biri yaxshiroq ishlaydi?",
+      "What works better than “don’t use complex words”?",
+    ),
+    right: g(
+      "“Oddiy, kundalik so‘zlar bilan yoz”",
+      "“Write in plain everyday words”",
+    ),
+    wrong: [
+      g(
+        "“HECH QACHON murakkab so‘z ishlatma!!!”",
+        "“NEVER use complex words!!!”",
+      ),
+      g("“Murakkab so‘zlarni kamroq ishlat”", "“Use fewer complex words”"),
+      g("Hech narsa yozmaslik", "Saying nothing"),
+    ],
+    explain: g(
+      "Nima qilish kerakligini aytish taqiqdan ko‘ra yaxshiroq ishlaydi.",
+      "Saying what to do works better than a prohibition.",
+    ),
+  },
+  {
+    ask: g("Prefill nima uchun ishlatiladi?", "What is prefill used for?"),
+    right: g(
+      "Javob boshini oldindan berib, formatni boshqarish (masalan, “{” bilan boshlash)",
+      "Giving the start of the answer to steer the format (e.g. starting with “{”)",
+    ),
+    wrong: [
+      g("Promptni qisqartirish", "Shortening the prompt"),
+      g("Modelni o‘qitish", "Training the model"),
+      g("Tokenlarni sanash", "Counting tokens"),
+    ],
+    explain: g(
+      "Prefill keraksiz kirish so‘zlarini yo‘qotadi.",
+      "Prefill removes chatty preambles.",
+    ),
+  },
+];

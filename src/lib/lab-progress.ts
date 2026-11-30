@@ -71,6 +71,8 @@ export const LAB_PROGRESS = {
   bash: { key: "cybervalue:bash:progress:v1", total: 9 },
   git: { key: "cybervalue:git:progress:v1", total: 12 },
   javascript: { key: "cybervalue:javascript:progress:v1", total: 12 },
+  "pe-foundations": { key: "cybervalue:pe-foundations:progress:v1", total: 6 },
+  "pe-clarity": { key: "cybervalue:pe-clarity:progress:v1", total: 8 },
   "javascript-start": {
     key: "cybervalue:javascript-start:progress:v1",
     total: 10,
@@ -129,6 +131,22 @@ export const LAB_META: {
     id: "git",
     title: { uz: "Git va GitHub", en: "Git and GitHub" },
     href: "/akademiya/git",
+  },
+  {
+    id: "pe-foundations",
+    title: {
+      uz: "Prompt engineering: asoslar",
+      en: "Prompt engineering: foundations",
+    },
+    href: "/prompt-engineering/foundations",
+  },
+  {
+    id: "pe-clarity",
+    title: {
+      uz: "Prompt engineering: aniq ko‘rsatma",
+      en: "Prompt engineering: clear instructions",
+    },
+    href: "/prompt-engineering/clarity",
   },
   {
     id: "javascript-start",

@@ -40,6 +40,9 @@ export async function SiteShell({
       ? [{ href: "/intermediate", label: "Academy Intermediate" }]
       : []),
     ...(open.challenges ? [{ href: "/challenges", label: "CTF" }] : []),
+    ...(open.prompt
+      ? [{ href: "/prompt-engineering", label: "Prompt engineering" }]
+      : []),
     { href: "/about", label: "About" },
   ];
   const announcement =

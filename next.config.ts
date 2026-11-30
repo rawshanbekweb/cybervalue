@@ -40,6 +40,16 @@ const config: NextConfig = {
         permanent: true,
       },
       { source: "/playground", destination: "/akademiya", permanent: true },
+      // Common spellings of the prompt engineering course address.
+      ...[
+        "/promptingenering",
+        "/promptengineering",
+        "/prompt-engineering-course",
+      ].map((source) => ({
+        source,
+        destination: "/prompt-engineering",
+        permanent: true,
+      })),
       // Intermediate became its own area.
       {
         source: "/akademiya/intermediate",

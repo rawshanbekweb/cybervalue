@@ -160,6 +160,34 @@ export const CHECKPOINT_META: readonly CheckpointMeta[] = [
     href: "/akademiya/javascript-start#checkpoints",
     pass: 70,
   },
+  {
+    id: "pe-1",
+    lab: {
+      uz: "Prompt engineering: asoslar",
+      en: "Prompt engineering: foundations",
+    },
+    title: {
+      uz: "Nazorat: model qanday ishlaydi",
+      en: "Checkpoint: how a model works",
+    },
+    covers: { uz: "1-moduldan 10 savol", en: "10 questions from module 1" },
+    href: "/prompt-engineering/foundations#checkpoints",
+    pass: 70,
+  },
+  {
+    id: "pe-2",
+    lab: {
+      uz: "Prompt engineering: aniq ko‘rsatma",
+      en: "Prompt engineering: clear instructions",
+    },
+    title: {
+      uz: "Nazorat: aniq ko‘rsatma yozish",
+      en: "Checkpoint: writing clear instructions",
+    },
+    covers: { uz: "2-moduldan 10 savol", en: "10 questions from module 2" },
+    href: "/prompt-engineering/clarity#checkpoints",
+    pass: 70,
+  },
 
   {
     id: "ssh-1",
