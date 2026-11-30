@@ -71,6 +71,14 @@ export const LAB_PROGRESS = {
   bash: { key: "cybervalue:bash:progress:v1", total: 9 },
   git: { key: "cybervalue:git:progress:v1", total: 12 },
   javascript: { key: "cybervalue:javascript:progress:v1", total: 12 },
+  "pe-foundations": { key: "cybervalue:pe-foundations:progress:v1", total: 6 },
+  "pe-clarity": { key: "cybervalue:pe-clarity:progress:v1", total: 8 },
+  "pe-reasoning": { key: "cybervalue:pe-reasoning:progress:v1", total: 8 },
+  "pe-reliability": { key: "cybervalue:pe-reliability:progress:v1", total: 7 },
+  "pe-advanced": { key: "cybervalue:pe-advanced:progress:v1", total: 8 },
+  "pe-security": { key: "cybervalue:pe-security:progress:v1", total: 7 },
+  "pe-practice": { key: "cybervalue:pe-practice:progress:v1", total: 7 },
+  "pe-workflow": { key: "cybervalue:pe-workflow:progress:v1", total: 6 },
   "javascript-start": {
     key: "cybervalue:javascript-start:progress:v1",
     total: 10,
@@ -129,6 +137,70 @@ export const LAB_META: {
     id: "git",
     title: { uz: "Git va GitHub", en: "Git and GitHub" },
     href: "/akademiya/git",
+  },
+  {
+    id: "pe-foundations",
+    title: {
+      uz: "Prompt engineering: asoslar",
+      en: "Prompt engineering: foundations",
+    },
+    href: "/prompt-engineering/foundations",
+  },
+  {
+    id: "pe-clarity",
+    title: {
+      uz: "Prompt engineering: aniq ko‘rsatma",
+      en: "Prompt engineering: clear instructions",
+    },
+    href: "/prompt-engineering/clarity",
+  },
+  {
+    id: "pe-reasoning",
+    title: {
+      uz: "Prompt engineering: fikrlash",
+      en: "Prompt engineering: reasoning",
+    },
+    href: "/prompt-engineering/reasoning",
+  },
+  {
+    id: "pe-reliability",
+    title: {
+      uz: "Prompt engineering: ishonchlilik",
+      en: "Prompt engineering: reliability",
+    },
+    href: "/prompt-engineering/reliability",
+  },
+  {
+    id: "pe-advanced",
+    title: {
+      uz: "Prompt engineering: ilg‘or texnikalar",
+      en: "Prompt engineering: advanced techniques",
+    },
+    href: "/prompt-engineering/advanced",
+  },
+  {
+    id: "pe-security",
+    title: {
+      uz: "Prompt engineering: xavfsizlik",
+      en: "Prompt engineering: security",
+    },
+    href: "/prompt-engineering/security",
+  },
+  {
+    id: "pe-practice",
+    title: {
+      uz: "Prompt engineering: sohalar bo‘yicha amaliyot",
+      en: "Prompt engineering: practice by field",
+    },
+    href: "/prompt-engineering/practice",
+  },
+  {
+    id: "pe-workflow",
+    title: {
+      uz: "Prompt engineering: professional jarayon",
+      en: "Prompt engineering: professional workflow",
+    },
+    href: "/prompt-engineering/workflow",
   },
   {
     id: "javascript-start",

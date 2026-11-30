@@ -40,6 +40,12 @@ export const SECTIONS = [
     label: "Scam simulator",
     href: "/firibgarlik",
   },
+  {
+    id: "prompt",
+    group: "main",
+    label: "Prompt engineering",
+    href: "/prompt-engineering",
+  },
   // Labs inside the academy.
   {
     id: "network",

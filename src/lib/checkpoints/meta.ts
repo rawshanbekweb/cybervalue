@@ -160,6 +160,118 @@ export const CHECKPOINT_META: readonly CheckpointMeta[] = [
     href: "/akademiya/javascript-start#checkpoints",
     pass: 70,
   },
+  {
+    id: "pe-1",
+    lab: {
+      uz: "Prompt engineering: asoslar",
+      en: "Prompt engineering: foundations",
+    },
+    title: {
+      uz: "Nazorat: model qanday ishlaydi",
+      en: "Checkpoint: how a model works",
+    },
+    covers: { uz: "1-moduldan 10 savol", en: "10 questions from module 1" },
+    href: "/prompt-engineering/foundations#checkpoints",
+    pass: 70,
+  },
+  {
+    id: "pe-2",
+    lab: {
+      uz: "Prompt engineering: aniq ko‘rsatma",
+      en: "Prompt engineering: clear instructions",
+    },
+    title: {
+      uz: "Nazorat: aniq ko‘rsatma yozish",
+      en: "Checkpoint: writing clear instructions",
+    },
+    covers: { uz: "2-moduldan 10 savol", en: "10 questions from module 2" },
+    href: "/prompt-engineering/clarity#checkpoints",
+    pass: 70,
+  },
+  {
+    id: "pe-3",
+    lab: {
+      uz: "Prompt engineering: fikrlash",
+      en: "Prompt engineering: reasoning",
+    },
+    title: {
+      uz: "Nazorat: fikrlash va murakkab vazifalar",
+      en: "Checkpoint: reasoning and complex tasks",
+    },
+    covers: { uz: "3-moduldan 10 savol", en: "10 questions from module 3" },
+    href: "/prompt-engineering/reasoning#checkpoints",
+    pass: 70,
+  },
+  {
+    id: "pe-4",
+    lab: {
+      uz: "Prompt engineering: ishonchlilik",
+      en: "Prompt engineering: reliability",
+    },
+    title: {
+      uz: "Nazorat: ishonchlilik va baholash",
+      en: "Checkpoint: reliability and evaluation",
+    },
+    covers: { uz: "4-moduldan 10 savol", en: "10 questions from module 4" },
+    href: "/prompt-engineering/reliability#checkpoints",
+    pass: 70,
+  },
+  {
+    id: "pe-5",
+    lab: {
+      uz: "Prompt engineering: ilg‘or texnikalar",
+      en: "Prompt engineering: advanced techniques",
+    },
+    title: {
+      uz: "Nazorat: RAG, vositalar va agentlar",
+      en: "Checkpoint: RAG, tools and agents",
+    },
+    covers: { uz: "5-moduldan 10 savol", en: "10 questions from module 5" },
+    href: "/prompt-engineering/advanced#checkpoints",
+    pass: 70,
+  },
+  {
+    id: "pe-6",
+    lab: {
+      uz: "Prompt engineering: xavfsizlik",
+      en: "Prompt engineering: security",
+    },
+    title: {
+      uz: "Nazorat: prompt injection va himoya",
+      en: "Checkpoint: prompt injection and defence",
+    },
+    covers: { uz: "6-moduldan 10 savol", en: "10 questions from module 6" },
+    href: "/prompt-engineering/security#checkpoints",
+    pass: 70,
+  },
+  {
+    id: "pe-7",
+    lab: {
+      uz: "Prompt engineering: amaliyot",
+      en: "Prompt engineering: practice",
+    },
+    title: {
+      uz: "Nazorat: sohalar bo‘yicha amaliyot",
+      en: "Checkpoint: practice by field",
+    },
+    covers: { uz: "7-moduldan 10 savol", en: "10 questions from module 7" },
+    href: "/prompt-engineering/practice#checkpoints",
+    pass: 70,
+  },
+  {
+    id: "pe-8",
+    lab: {
+      uz: "Prompt engineering: professional jarayon",
+      en: "Prompt engineering: professional workflow",
+    },
+    title: {
+      uz: "Nazorat: professional ish jarayoni",
+      en: "Checkpoint: the professional workflow",
+    },
+    covers: { uz: "8-moduldan 10 savol", en: "10 questions from module 8" },
+    href: "/prompt-engineering/workflow#checkpoints",
+    pass: 70,
+  },
 
   {
     id: "ssh-1",

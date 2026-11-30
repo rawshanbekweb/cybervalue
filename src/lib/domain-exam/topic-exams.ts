@@ -4,6 +4,7 @@
 import { q, type TopicExam } from "./topic-kit";
 import { HTML_EXAM } from "./html-exam";
 import { WEB_EXAM } from "./web-exam";
+import { PE_EXAM } from "./pe-exam";
 
 export type { TopicExam, TopicQuestion } from "./topic-kit";
 
@@ -861,7 +862,12 @@ export const SSH_CRYPTO_EXAM: TopicExam = {
   ],
 };
 
-export const TOPIC_EXAMS: TopicExam[] = [SSH_CRYPTO_EXAM, WEB_EXAM, HTML_EXAM];
+export const TOPIC_EXAMS: TopicExam[] = [
+  SSH_CRYPTO_EXAM,
+  WEB_EXAM,
+  HTML_EXAM,
+  PE_EXAM,
+];
 
 export const topicExam = (id: string) =>
   TOPIC_EXAMS.find((e) => e.id === id) ?? null;

@@ -2057,3 +2057,1393 @@ export const JS_START_POOL: PoolItem[] = [
     ),
   },
 ];
+
+export const PE_FOUNDATIONS_POOL: PoolItem[] = [
+  {
+    ask: g(
+      "Katta til modeli (LLM) asosan nima qiladi?",
+      "What does a large language model mainly do?",
+    ),
+    right: g(
+      "Matnning keyingi tokenini ehtimollik asosida bashorat qiladi",
+      "Predicts the next token of text by probability",
+    ),
+    wrong: [
+      g("Internetdan javob qidiradi", "Searches the internet for answers"),
+      g(
+        "Ma’lumotlar bazasidan tayyor javob oladi",
+        "Fetches ready answers from a database",
+      ),
+      g("Faqat tarjima qiladi", "Only translates"),
+    ],
+    explain: g(
+      "Qidiruv va bazalar — qo‘shimcha vositalar; model o‘zi keyingi tokenni bashorat qiladi.",
+      "Search and databases are add-on tools; the model itself predicts the next token.",
+    ),
+  },
+  {
+    ask: g("Token nima?", "What is a token?"),
+    right: g(
+      "Model matnni o‘qiydigan bo‘lak: so‘z, so‘z qismi yoki belgi",
+      "The piece a model reads text in: a word, part of a word or a symbol",
+    ),
+    wrong: [
+      g("Parol", "A password"),
+      g("Har doim bitta harf", "Always one letter"),
+      g("Har doim bitta so‘z", "Always one word"),
+    ],
+    explain: g(
+      "Narx va limitlar tokenlarda o‘lchanadi.",
+      "Prices and limits are measured in tokens.",
+    ),
+  },
+  {
+    ask: g(
+      "Kontekst oynasiga nimalar sig‘ishi kerak?",
+      "What must fit in the context window?",
+    ),
+    right: g(
+      "Prompt, hujjatlar, suhbat tarixi va modelning javobi",
+      "The prompt, documents, chat history and the model’s answer",
+    ),
+    wrong: [
+      g("Faqat oxirgi savol", "Only the last question"),
+      g("Faqat model javobi", "Only the model’s answer"),
+      g("Modelning butun o‘quv ma’lumoti", "All of the model’s training data"),
+    ],
+    explain: g(
+      "Hammasi bir oynada hisoblanadi.",
+      "It all counts against one window.",
+    ),
+  },
+  {
+    ask: g(
+      "Kod yozish yoki ma’lumot ajratib olish uchun qaysi temperature mos?",
+      "Which temperature suits code or data extraction?",
+    ),
+    right: g("0 ga yaqin", "Close to 0"),
+    wrong: [
+      g("1.5 dan yuqori", "Above 1.5"),
+      g("Har doim 1", "Always 1"),
+      g("Ahamiyati yo‘q", "It doesn’t matter"),
+    ],
+    explain: g(
+      "Past temperature barqaror, takrorlanadigan javob beradi.",
+      "Low temperature gives stable, repeatable answers.",
+    ),
+  },
+  {
+    ask: g(
+      "Temperature 0 javobni to‘g‘riroq qiladimi?",
+      "Does temperature 0 make answers more correct?",
+    ),
+    right: g("Yo‘q, faqat barqarorroq qiladi", "No, only more consistent"),
+    wrong: [
+      g("Ha, har doim", "Yes, always"),
+      g("Ha, faqat matematikada", "Yes, only in maths"),
+      g("U javobni tezlashtiradi", "It makes answers faster"),
+    ],
+    explain: g(
+      "Yomon prompt temperature 0 da ham xato — faqat har safar bir xil.",
+      "A bad prompt is wrong at temperature 0 too — just the same each time.",
+    ),
+  },
+  {
+    ask: g("top-p = 0.8 nima qiladi?", "What does top-p = 0.8 do?"),
+    right: g(
+      "Yig‘indisi 80% ga yetadigan eng ehtimolli tokenlardangina tanlaydi",
+      "Samples only from the most likely tokens whose mass reaches 80%",
+    ),
+    wrong: [
+      g("Javobni 80% ga qisqartiradi", "Cuts the answer by 80%"),
+      g("Modelni 80% tezlashtiradi", "Makes the model 80% faster"),
+      g("80 ta tokendan oshirmaydi", "Caps the answer at 80 tokens"),
+    ],
+    explain: g(
+      "Bu “nucleus sampling”: kam ehtimolli dum kesiladi.",
+      "This is nucleus sampling: the unlikely tail is cut.",
+    ),
+  },
+  {
+    ask: g("Gallyutsinatsiya nima?", "What is a hallucination?"),
+    right: g(
+      "Modelning ishonch bilan uydirma ma’lumot berishi",
+      "A model confidently making up information",
+    ),
+    wrong: [
+      g("Modelning sekin javobi", "A slow answer"),
+      g("Juda qisqa javob", "A very short answer"),
+      g("Tarjimadagi imlo xatosi", "A spelling error in a translation"),
+    ],
+    explain: g(
+      "Model “ehtimolli” matn yaratadi, u har doim haqiqat emas.",
+      "A model writes likely text, which isn’t always true.",
+    ),
+  },
+  {
+    ask: g(
+      "Qaysi vazifa uchun tashqi vosita (kalkulyator, qidiruv) eng kerak?",
+      "Which task most needs an external tool (calculator, search)?",
+    ),
+    right: g("Bugungi valyuta kursini aytish", "Stating today’s exchange rate"),
+    wrong: [
+      g("Matnni qisqartirish", "Shortening a text"),
+      g("Xat ohangini o‘zgartirish", "Changing an email’s tone"),
+      g("G‘oyalar ro‘yxati tuzish", "Brainstorming ideas"),
+    ],
+    explain: g(
+      "Model bilim chegarasidan keyingi yangi ma’lumotni bilmaydi.",
+      "A model doesn’t know new facts after its knowledge cutoff.",
+    ),
+  },
+  {
+    ask: g(
+      "O‘zbekcha matn odatda inglizcha bilan solishtirganda…",
+      "Uzbek text, compared with English, usually…",
+    ),
+    right: g(
+      "Bir xil ma’no uchun ko‘proq token oladi",
+      "Takes more tokens for the same meaning",
+    ),
+    wrong: [
+      g("Kamroq token oladi", "Takes fewer tokens"),
+      g("Tokenlarga bo‘linmaydi", "Isn’t split into tokens"),
+      g(
+        "Doim aynan bir xil token oladi",
+        "Always takes exactly the same number",
+      ),
+    ],
+    explain: g(
+      "Tokenizatorlar ko‘proq inglizcha matnda o‘qitilgan, uzun qo‘shimchali so‘zlar bo‘laklanadi.",
+      "Tokenizers are trained mostly on English; long suffixed words split into pieces.",
+    ),
+  },
+  {
+    ask: g("Prompt engineering nima?", "What is prompt engineering?"),
+    right: g(
+      "Modeldan kerakli natijani barqaror olish uchun promptlarni loyihalash, sinash va yaxshilash",
+      "Designing, testing and improving prompts to reliably get the needed result",
+    ),
+    wrong: [
+      g("Sehrli so‘zlarni yodlash", "Memorising magic words"),
+      g(
+        "Modelni dasturlash tilida qayta yozish",
+        "Rewriting the model in a programming language",
+      ),
+      g("Faqat uzun promptlar yozish", "Only writing long prompts"),
+    ],
+    explain: g(
+      "Bu aniq yozish, tajriba va o‘lchash.",
+      "It’s clear writing, experimenting and measuring.",
+    ),
+  },
+];
+
+export const PE_CLARITY_POOL: PoolItem[] = [
+  {
+    ask: g(
+      "“Qisqa yoz” o‘rniga qaysi biri yaxshiroq?",
+      "Which beats “write it short”?",
+    ),
+    right: g("“3 jumlada yoz”", "“Write it in 3 sentences”"),
+    wrong: [
+      g("“Juda qisqa yoz”", "“Write it very short”"),
+      g("“Uzun yozma”", "“Don’t write long”"),
+      g("“Iloji boricha qisqa”", "“As short as possible”"),
+    ],
+    explain: g(
+      "Aniq miqdor noaniqlikni yo‘qotadi.",
+      "A concrete number removes ambiguity.",
+    ),
+  },
+  {
+    ask: g(
+      "Promptda auditoriya nimaga ta’sir qiladi?",
+      "What does the audience in a prompt affect?",
+    ),
+    right: g(
+      "So‘z tanlovi, chuqurlik, misollar va uzunlikka",
+      "Word choice, depth, examples and length",
+    ),
+    wrong: [
+      g("Faqat tilga", "Only the language"),
+      g("Hech narsaga", "Nothing"),
+      g("Faqat javob tezligiga", "Only the response speed"),
+    ],
+    explain: g(
+      "Bola va professor uchun javob butunlay boshqacha.",
+      "An answer for a child and for a professor differ completely.",
+    ),
+  },
+  {
+    ask: g(
+      "System prompt odatda nima uchun?",
+      "What is the system prompt usually for?",
+    ),
+    right: g(
+      "Butun suhbat uchun rol, uslub va doimiy qoidalar",
+      "The role, style and standing rules for the whole conversation",
+    ),
+    wrong: [
+      g("Faqat birinchi savol uchun", "Only the first question"),
+      g("Modelni tezlashtirish uchun", "Making the model faster"),
+      g("Parolni saqlash uchun", "Storing a password"),
+    ],
+    explain: g(
+      "Har xabarda takrorlanmaydigan qoidalar system promptda turadi.",
+      "Rules that aren’t repeated in every message live in the system prompt.",
+    ),
+  },
+  {
+    ask: g(
+      "“Sen shifokorsan” roli javobni tibbiy jihatdan ishonchli qiladimi?",
+      "Does “you are a doctor” make an answer medically reliable?",
+    ),
+    right: g(
+      "Yo‘q — rol uslubni sozlaydi, faktlarni tekshirish kerak",
+      "No — a role tunes style; facts still need checking",
+    ),
+    wrong: [
+      g("Ha, to‘liq", "Yes, fully"),
+      g("Ha, agar rol uzun bo‘lsa", "Yes, if the role is long"),
+      g("Ha, inglizcha yozilsa", "Yes, if written in English"),
+    ],
+    explain: g("Rol bilim qo‘shmaydi.", "A role adds no knowledge."),
+  },
+  {
+    ask: g(
+      "Dastur o‘qiydigan natija uchun nima so‘rash kerak?",
+      "What should you ask for when code will read the result?",
+    ),
+    right: g(
+      "Aniq sxemali JSON va namuna",
+      "JSON with an exact schema and a sample",
+    ),
+    wrong: [
+      g("Chiroyli paragraf", "A nice paragraph"),
+      g("Emoji’li ro‘yxat", "A list with emoji"),
+      g("Hech qanday format", "No format at all"),
+    ],
+    explain: g(
+      "Aniq sxema natijani dastur bilan ishonchli o‘qish imkonini beradi.",
+      "An exact schema lets code read the result reliably.",
+    ),
+  },
+  {
+    ask: g(
+      "Foydalanuvchi matnini ko‘rsatmadan qanday ajratamiz?",
+      "How do we separate user text from instructions?",
+    ),
+    right: g(
+      '<matn>…</matn> kabi teglar yoki """ ajratgichlar bilan',
+      'With tags like <text>…</text> or """ delimiters',
+    ),
+    wrong: [
+      g("Katta harflar bilan", "With capital letters"),
+      g("Undov belgilari bilan", "With exclamation marks"),
+      g("Ajratish shart emas", "There’s no need"),
+    ],
+    explain: g(
+      "Teglar ma’lumot chegarasini aniq ko‘rsatadi.",
+      "Tags mark exactly where the material sits.",
+    ),
+  },
+  {
+    ask: g("Few-shot prompting nima?", "What is few-shot prompting?"),
+    right: g(
+      "Promptga natijaning bir nechta namunasini qo‘shish",
+      "Adding a few samples of the result to the prompt",
+    ),
+    wrong: [
+      g("Bir necha marta so‘rash", "Asking several times"),
+      g("Qisqa prompt yozish", "Writing a short prompt"),
+      g("Bir nechta modelni ishlatish", "Using several models"),
+    ],
+    explain: g(
+      "Namunalar formatni so‘zdan yaxshiroq ko‘rsatadi.",
+      "Samples show format better than words.",
+    ),
+  },
+  {
+    ask: g(
+      "Few-shot misollar qanday bo‘lishi kerak?",
+      "What should few-shot examples be like?",
+    ),
+    right: g(
+      "Xilma-xil, chegaraviy holatlarni ham qamrab olgan va xatosiz",
+      "Varied, covering edge cases, and error-free",
+    ),
+    wrong: [
+      g("Hammasi bir xil", "All alike"),
+      g("Iloji boricha ko‘p — 50 ta", "As many as possible — 50"),
+      g("Ataylab xatoli", "Deliberately wrong"),
+    ],
+    explain: g(
+      "Bir xil misollarni model so‘zma-so‘z takrorlashga moyil.",
+      "With identical examples a model tends to copy them word for word.",
+    ),
+  },
+  {
+    ask: g(
+      "“Murakkab so‘z ishlatma” o‘rniga qaysi biri yaxshiroq ishlaydi?",
+      "What works better than “don’t use complex words”?",
+    ),
+    right: g(
+      "“Oddiy, kundalik so‘zlar bilan yoz”",
+      "“Write in plain everyday words”",
+    ),
+    wrong: [
+      g(
+        "“HECH QACHON murakkab so‘z ishlatma!!!”",
+        "“NEVER use complex words!!!”",
+      ),
+      g("“Murakkab so‘zlarni kamroq ishlat”", "“Use fewer complex words”"),
+      g("Hech narsa yozmaslik", "Saying nothing"),
+    ],
+    explain: g(
+      "Nima qilish kerakligini aytish taqiqdan ko‘ra yaxshiroq ishlaydi.",
+      "Saying what to do works better than a prohibition.",
+    ),
+  },
+  {
+    ask: g("Prefill nima uchun ishlatiladi?", "What is prefill used for?"),
+    right: g(
+      "Javob boshini oldindan berib, formatni boshqarish (masalan, “{” bilan boshlash)",
+      "Giving the start of the answer to steer the format (e.g. starting with “{”)",
+    ),
+    wrong: [
+      g("Promptni qisqartirish", "Shortening the prompt"),
+      g("Modelni o‘qitish", "Training the model"),
+      g("Tokenlarni sanash", "Counting tokens"),
+    ],
+    explain: g(
+      "Prefill keraksiz kirish so‘zlarini yo‘qotadi.",
+      "Prefill removes chatty preambles.",
+    ),
+  },
+];
+
+const pe = (
+  ask: [string, string],
+  right: [string, string],
+  wrong: [string, string][],
+  explain: [string, string],
+): PoolItem => ({
+  ask: g(...ask),
+  right: g(...right),
+  wrong: wrong.map((w) => g(...w)),
+  explain: g(...explain),
+});
+
+export const PE_REASONING_POOL: PoolItem[] = [
+  pe(
+    ["Chain-of-thought nima?", "What is chain-of-thought?"],
+    [
+      "Modeldan javobdan oldin fikrlash qadamlarini yozishni so‘rash",
+      "Asking the model to write its reasoning steps before the answer",
+    ],
+    [
+      ["Bir nechta modelni zanjirga ulash", "Linking several models"],
+      ["Javobni qisqartirish", "Shortening the answer"],
+      ["Temperature’ni oshirish", "Raising the temperature"],
+    ],
+    [
+      "Model “ovoz chiqarib o‘ylaganda” murakkab vazifada aniqroq bo‘ladi.",
+      "Thinking out loud makes the model more accurate on hard tasks.",
+    ],
+  ),
+  pe(
+    [
+      "Fikrlash qachon eng ko‘p foyda beradi?",
+      "When does reasoning help most?",
+    ],
+    [
+      "Ko‘p qadamli hisob, mantiq va tahlilda",
+      "Multi-step maths, logic and analysis",
+    ],
+    [
+      ["Oddiy tarjimada", "Simple translation"],
+      ["Bitta so‘zli javobda", "One-word answers"],
+      ["Hech qachon", "Never"],
+    ],
+    [
+      "Oddiy vazifada fikrlash faqat vaqt va token sarflaydi.",
+      "On simple tasks it only costs time and tokens.",
+    ],
+  ),
+  pe(
+    [
+      "Fikrlash va javobni nega alohida teglarga ajratamiz?",
+      "Why split reasoning and answer into separate tags?",
+    ],
+    [
+      "Dastur faqat javobni oson ajratib olishi uchun",
+      "So code can easily pull out just the answer",
+    ],
+    [
+      ["Model tezroq ishlashi uchun", "So the model runs faster"],
+      ["Bu majburiy sintaksis", "It’s mandatory syntax"],
+      ["Tokenlarni tejash uchun", "To save tokens"],
+    ],
+    [
+      "<thinking> ichidagini foydalanuvchiga ko‘rsatmaslik mumkin.",
+      "What’s inside <thinking> can stay hidden from the user.",
+    ],
+  ),
+  pe(
+    ["Prompt zanjiri (chaining) nima?", "What is prompt chaining?"],
+    [
+      "Bir promptning natijasi keyingisiga kirish bo‘lishi",
+      "One prompt’s output becomes the next one’s input",
+    ],
+    [
+      ["Bitta juda uzun prompt", "One very long prompt"],
+      [
+        "Promptni bir necha marta takrorlash",
+        "Repeating a prompt several times",
+      ],
+      ["Bir nechta tilda yozish", "Writing in several languages"],
+    ],
+    [
+      "Har bosqich bitta vazifaga e’tibor beradi va alohida tekshiriladi.",
+      "Each step focuses on one job and can be checked on its own.",
+    ],
+  ),
+  pe(
+    ["Zanjirning asosiy afzalligi?", "The main advantage of chaining?"],
+    [
+      "Xatoni qaysi bosqichda ekanini topish va tuzatish oson",
+      "Easy to find and fix the step that failed",
+    ],
+    [
+      ["Har doim arzonroq", "Always cheaper"],
+      ["Model kerak emas", "No model needed"],
+      ["Natija har doim qisqa", "Results are always short"],
+    ],
+    [
+      "Bosqichlarni alohida sinash va yaxshilash mumkin.",
+      "Steps can be tested and improved separately.",
+    ],
+  ),
+  pe(
+    [
+      "O‘z-o‘zini tekshirish (self-critique) qanday ishlaydi?",
+      "How does self-critique work?",
+    ],
+    [
+      "Model javobini mezonlar bo‘yicha qayta ko‘rib, xatolarni tuzatadi",
+      "The model reviews its answer against criteria and fixes mistakes",
+    ],
+    [
+      ["Model javobni o‘chiradi", "The model deletes its answer"],
+      ["Inson har doim tekshiradi", "A person always checks"],
+      ["Model boshqa savol beradi", "The model asks another question"],
+    ],
+    [
+      "Aniq mezonlar bilan qayta ko‘rish sifatni oshiradi.",
+      "Reviewing against clear criteria raises quality.",
+    ],
+  ),
+  pe(
+    ["Prefill nima?", "What is prefill?"],
+    [
+      "Model javobining boshini o‘zingiz yozib berish",
+      "Writing the start of the model’s answer yourself",
+    ],
+    [
+      ["Promptni oldindan saqlash", "Saving a prompt in advance"],
+      ["Keshni to‘ldirish", "Filling the cache"],
+      ["System promptni o‘chirish", "Removing the system prompt"],
+    ],
+    [
+      "Masalan, “{” bilan boshlash JSON formatini majbur qiladi.",
+      "Starting with “{”, for example, forces JSON.",
+    ],
+  ),
+  pe(
+    [
+      "Katta vazifani bo‘lishning to‘g‘ri yo‘li?",
+      "The right way to split a big task?",
+    ],
+    [
+      "Har bosqichga bitta aniq maqsad va kirish/chiqish",
+      "Each step gets one clear goal and input/output",
+    ],
+    [
+      ["Tasodifiy bo‘laklarga bo‘lish", "Random pieces"],
+      ["Har jumlani alohida prompt qilish", "One prompt per sentence"],
+      [
+        "Bo‘lmaslik — bitta prompt yetadi",
+        "Don’t split — one prompt is enough",
+      ],
+    ],
+    [
+      "Aniq chegara bilan bosqichlar bir-biriga to‘g‘ri ulanadi.",
+      "Clear boundaries make the steps fit together.",
+    ],
+  ),
+  pe(
+    [
+      "“Avval … keyin … oxirida …” iborasi nimaga xizmat qiladi?",
+      "What does “First … then … finally …” do?",
+    ],
+    ["Fikrlash tartibini belgilaydi", "It sets the order of reasoning"],
+    [
+      ["Javobni qisqartiradi", "It shortens the answer"],
+      ["Tilni o‘zgartiradi", "It changes the language"],
+      ["Hech narsa", "Nothing"],
+    ],
+    [
+      "Tuzilgan qadamlar modelni yo‘ldan chiqmasdan olib boradi.",
+      "Structured steps keep the model on track.",
+    ],
+  ),
+  pe(
+    [
+      "Self-critique uchun eng foydali qo‘shimcha?",
+      "The most useful add-on for self-critique?",
+    ],
+    ["Tekshirish mezonlari ro‘yxati", "A checklist of criteria"],
+    [
+      ["“Yaxshiroq qil” degan so‘z", "The words “make it better”"],
+      ["Yuqori temperature", "A high temperature"],
+      ["Ko‘proq emoji", "More emoji"],
+    ],
+    [
+      "Mezonsiz model nimani tuzatishni bilmaydi.",
+      "Without criteria the model doesn’t know what to fix.",
+    ],
+  ),
+  pe(
+    [
+      "Fikrlash natijasini foydalanuvchiga ko‘rsatish shartmi?",
+      "Must the reasoning be shown to the user?",
+    ],
+    [
+      "Yo‘q — ko‘pincha faqat yakuniy javob ko‘rsatiladi",
+      "No — often only the final answer is shown",
+    ],
+    [
+      ["Ha, doim", "Yes, always"],
+      [
+        "Fikrlash umuman yozilmasligi kerak",
+        "Reasoning should never be written",
+      ],
+      ["Faqat ingliz tilida", "Only in English"],
+    ],
+    [
+      "Fikrlash sifat uchun, javob — foydalanuvchi uchun.",
+      "Reasoning is for quality; the answer is for the user.",
+    ],
+  ),
+];
+
+export const PE_RELIABILITY_POOL: PoolItem[] = [
+  pe(
+    [
+      "Gallyutsinatsiyani kamaytirishning eng oddiy usuli?",
+      "The simplest way to cut hallucinations?",
+    ],
+    [
+      "“Bilmasang, “bilmayman” de” deb ruxsat berish",
+      "Explicitly allowing “I don’t know”",
+    ],
+    [
+      ["Temperature’ni 2 ga qo‘yish", "Setting temperature to 2"],
+      ["Promptni qisqartirish", "Shortening the prompt"],
+      ["Ko‘proq emoji so‘rash", "Asking for more emoji"],
+    ],
+    [
+      "Ruxsatsiz model bo‘shliqni uydirma bilan to‘ldiradi.",
+      "Without permission the model fills gaps with inventions.",
+    ],
+  ),
+  pe(
+    ["Grounding nima?", "What is grounding?"],
+    ["Javobni berilgan manbaga bog‘lash", "Tying the answer to a given source"],
+    [
+      ["Modelni yerga ulash", "Connecting the model to the ground"],
+      ["Javobni qisqartirish", "Shortening the answer"],
+      ["Tilni tanlash", "Choosing the language"],
+    ],
+    [
+      "Model xotiradan emas, ko‘rib turgan matndan foydalanadi.",
+      "The model uses the text it sees, not its memory.",
+    ],
+  ),
+  pe(
+    [
+      "Uzun hujjatda qaysi tartib ishonchliroq?",
+      "Which order is more reliable on a long document?",
+    ],
+    [
+      "Avval iqtiboslar, keyin ularga tayangan javob",
+      "Quotes first, then an answer built on them",
+    ],
+    [
+      ["Avval javob, keyin manba", "Answer first, then sources"],
+      ["Faqat javob", "Just the answer"],
+      ["Hujjatni qisqartirib tashlash", "Cutting the document"],
+    ],
+    ["Iqtiboslarni tekshirish ham oson.", "Quotes are easy to verify too."],
+  ),
+  pe(
+    [
+      "Qaysi natija albatta tekshiriladi?",
+      "Which output must always be checked?",
+    ],
+    ["Dori dozasi bo‘yicha maslahat", "Advice on a medicine dose"],
+    [
+      ["Tug‘ilgan kun g‘oyalari", "Birthday ideas"],
+      ["Slayd rejasi", "A slide outline"],
+      ["Xat ohangini yumshatish", "Softening an email’s tone"],
+    ],
+    [
+      "Xato zarar keltirishi mumkin bo‘lsa — yuqori xavf.",
+      "If a mistake can cause harm, it’s high risk.",
+    ],
+  ),
+  pe(
+    ["Eval nima?", "What is an eval?"],
+    [
+      "Promptni test misollar to‘plamida o‘lchash",
+      "Measuring a prompt on a set of test cases",
+    ],
+    [
+      ["Bitta misolda sinash", "Trying one example"],
+      ["Modelni qayta o‘qitish", "Retraining the model"],
+      ["Javobni tarjima qilish", "Translating the answer"],
+    ],
+    [
+      "To‘plam — dalil, bitta misol — tasodif.",
+      "A set is evidence; one example is luck.",
+    ],
+  ),
+  pe(
+    ["Eval to‘plamiga nimalar kiradi?", "What belongs in an eval set?"],
+    [
+      "Oddiy, chegaraviy, qiyin va g‘alati holatlar",
+      "Typical, edge, hard and odd cases",
+    ],
+    [
+      ["Faqat oson holatlar", "Only easy cases"],
+      ["Faqat bitta holat", "Just one case"],
+      ["Tasodifiy so‘zlar", "Random words"],
+    ],
+    [
+      "Xatolar ko‘pincha chegaraviy holatlarda chiqadi.",
+      "Failures usually show up at the edges.",
+    ],
+  ),
+  pe(
+    ["Regressiya nima?", "What is a regression?"],
+    [
+      "Yangi versiya ilgari ishlagan holatni buzishi",
+      "A new version breaking a case that used to work",
+    ],
+    [
+      ["Javob uzunligi", "The answer’s length"],
+      ["Model nomi", "The model’s name"],
+      ["Statistik grafik turi", "A type of chart"],
+    ],
+    [
+      "Shuning uchun har o‘zgarishdan so‘ng butun eval qayta ishlaydi.",
+      "So the whole eval reruns after every change.",
+    ],
+  ),
+  pe(
+    ["LLM-as-judge’ning ma’lum moyilligi?", "A known LLM-as-judge bias?"],
+    [
+      "Uzun javob va birinchi variantni yoqtirish",
+      "Favouring long answers and the first option",
+    ],
+    [
+      ["Qisqa javoblarni yoqtirish", "Favouring short answers"],
+      ["Moyilligi yo‘q", "It has none"],
+      ["Faqat raqamlarni yoqtirish", "Favouring numbers only"],
+    ],
+    [
+      "Tartibni almashtirib, ikki marta baholang.",
+      "Swap the order and grade twice.",
+    ],
+  ),
+  pe(
+    ["Rubrikaning vazifasi?", "What does a rubric do?"],
+    [
+      "Har mezon uchun aniq tavsif va ball beradi",
+      "Gives each criterion a clear description and score",
+    ],
+    [
+      ["Javobni yozadi", "Writes the answer"],
+      ["Tokenlarni sanaydi", "Counts tokens"],
+      ["Promptni tarjima qiladi", "Translates the prompt"],
+    ],
+    [
+      "Baholash barqaror va solishtiriladigan bo‘ladi.",
+      "Grading becomes stable and comparable.",
+    ],
+  ),
+  pe(
+    [
+      "Bir iteratsiyada nechta o‘zgarish qilinadi?",
+      "How many changes per iteration?",
+    ],
+    ["Bitta", "One"],
+    [
+      ["Iloji boricha ko‘p", "As many as possible"],
+      ["Kamida beshta", "At least five"],
+      ["Farqi yo‘q", "It doesn’t matter"],
+    ],
+    [
+      "Aks holda qaysi o‘zgarish ta’sir qilganini bilmaysiz.",
+      "Otherwise you can’t tell which change helped.",
+    ],
+  ),
+  pe(
+    [
+      "Hakam prompti ballni qachon yozadi?",
+      "When does a judge prompt write the score?",
+    ],
+    ["Sababni yozgandan keyin", "After writing the reason"],
+    [
+      ["Sababdan oldin", "Before the reason"],
+      ["Umuman yozmaydi", "Never"],
+      ["Faqat inson so‘rasa", "Only if a person asks"],
+    ],
+    [
+      "Avval sabab — baho aniqroq va tekshiriladigan.",
+      "Reason first — a sharper, auditable score.",
+    ],
+  ),
+];
+
+export const PE_ADVANCED_POOL: PoolItem[] = [
+  pe(
+    [
+      "Uzun hujjat bilan savol qayerga qo‘yiladi?",
+      "With a long document, where does the question go?",
+    ],
+    ["Hujjatdan keyin, oxiriga", "After the document, at the end"],
+    [
+      ["Boshiga", "At the start"],
+      ["Hujjat o‘rtasiga", "In the middle"],
+      ["Alohida promptga", "In a separate prompt"],
+    ],
+    [
+      "Savol oxirida bo‘lsa, model uni aniqroq bajaradi.",
+      "With the question last, the model answers it more accurately.",
+    ],
+  ),
+  pe(
+    ["RAG qisqartmasi nimani anglatadi?", "What does RAG stand for?"],
+    ["Retrieval-Augmented Generation", "Retrieval-Augmented Generation"],
+    [
+      ["Random Answer Generator", "Random Answer Generator"],
+      ["Rapid AI Gateway", "Rapid AI Gateway"],
+      ["Reasoning And Grading", "Reasoning And Grading"],
+    ],
+    [
+      "Qidirib topilgan ma’lumot bilan boyitilgan generatsiya.",
+      "Generation augmented with retrieved data.",
+    ],
+  ),
+  pe(
+    ["RAG’da embedding nima uchun kerak?", "Why does RAG need embeddings?"],
+    [
+      "Ma’no jihatidan yaqin bo‘laklarni topish uchun",
+      "To find chunks close in meaning",
+    ],
+    [
+      ["Javobni chiroyli qilish uchun", "To make answers pretty"],
+      ["Modelni o‘qitish uchun", "To train the model"],
+      ["Tokenlarni sanash uchun", "To count tokens"],
+    ],
+    [
+      "Savol va bo‘laklar vektorga aylanib, solishtiriladi.",
+      "Question and chunks become vectors and are compared.",
+    ],
+  ),
+  pe(
+    ["Qaysi holatga RAG mosroq?", "Which case suits RAG best?"],
+    [
+      "Minglab, tez yangilanadigan hujjatlar bo‘yicha bot",
+      "A bot over thousands of frequently updated documents",
+    ],
+    [
+      ["Bitta qisqa xatni tahrirlash", "Editing one short email"],
+      ["Bitta she’r yozish", "Writing one poem"],
+      ["Ikki gapni tarjima qilish", "Translating two sentences"],
+    ],
+    [
+      "Ko‘p va o‘zgaruvchan ma’lumot — RAG uchun.",
+      "Lots of changing data is RAG’s job.",
+    ],
+  ),
+  pe(
+    [
+      "JSON natija uchun eng ishonchli yo‘l?",
+      "The most reliable route to JSON output?",
+    ],
+    [
+      "Structured output rejimi + dasturda validatsiya",
+      "Structured output mode + validation in code",
+    ],
+    [
+      ["“Iltimos, JSON” deb so‘rash", "Asking “JSON, please”"],
+      ["Temperature’ni oshirish", "Raising the temperature"],
+      ["Uzun prompt", "A long prompt"],
+    ],
+    [
+      "Rejim sxemani majburlaydi, validatsiya tekshiradi.",
+      "The mode enforces the schema; validation checks it.",
+    ],
+  ),
+  pe(
+    ["Sxemadagi enum nima beradi?", "What does an enum in a schema give you?"],
+    ["Faqat ruxsat etilgan qiymatlarni", "Only allowed values"],
+    [
+      ["Cheksiz matn", "Unlimited text"],
+      ["Tasodifiy raqam", "A random number"],
+      ["Rasm", "An image"],
+    ],
+    [
+      "Model yangi qiymat uydira olmaydi.",
+      "The model can’t invent a new value.",
+    ],
+  ),
+  pe(
+    ["Tool use’da vositani kim bajaradi?", "In tool use, who runs the tool?"],
+    ["Ilovaning dasturi", "The application’s code"],
+    [
+      ["Modelning o‘zi", "The model itself"],
+      ["Foydalanuvchi qo‘lda", "The user by hand"],
+      ["Internet", "The internet"],
+    ],
+    ["Model faqat chaqiruvni so‘raydi.", "The model only requests the call."],
+  ),
+  pe(
+    [
+      "Model noto‘g‘ri vosita tanlayapti. Birinchi tekshiruv?",
+      "The model picks the wrong tool. First thing to check?",
+    ],
+    ["Vosita tavsifining aniqligi", "How precise the tool description is"],
+    [
+      ["Internet tezligi", "Internet speed"],
+      ["Shrift o‘lchami", "Font size"],
+      ["Model nomi", "The model’s name"],
+    ],
+    [
+      "Model tanlovni tavsifdan qiladi.",
+      "The model chooses from the descriptions.",
+    ],
+  ),
+  pe(
+    [
+      "Agentga cheksiz siklga qarshi nima qo‘shiladi?",
+      "What guards an agent against endless loops?",
+    ],
+    ["Qadamlar soniga chek", "A cap on the number of steps"],
+    [
+      ["Ko‘proq vosita", "More tools"],
+      ["Yuqori temperature", "A higher temperature"],
+      ["Uzunroq rol", "A longer role"],
+    ],
+    ["Masalan, “ko‘pi bilan 10 qadam”.", "For example, “at most 10 steps”."],
+  ),
+  pe(
+    ["Qachon agent kerak emas?", "When is an agent unnecessary?"],
+    [
+      "Bitta prompt yetadigan oddiy vazifada",
+      "For a simple task one prompt can do",
+    ],
+    [
+      ["Ko‘p qadamli tadqiqotda", "In multi-step research"],
+      ["Vositalar kerak bo‘lganda", "When tools are needed"],
+      ["Hech qachon", "Never"],
+    ],
+    [
+      "Oddiy vazifa uchun agent — ortiqcha xarajat va xavf.",
+      "For simple jobs an agent adds cost and risk.",
+    ],
+  ),
+];
+
+export const PE_SECURITY_POOL: PoolItem[] = [
+  pe(
+    ["Prompt injection nima?", "What is prompt injection?"],
+    [
+      "Ma’lumot ichidagi buyruq modelni boshqarib ketishi",
+      "Orders hidden in data taking control of the model",
+    ],
+    [
+      ["Modelni tezlashtirish usuli", "A way to speed up the model"],
+      ["Promptni qisqartirish", "Shortening a prompt"],
+      ["Yangi model o‘qitish", "Training a new model"],
+    ],
+    [
+      "Model ko‘rsatma va ma’lumotni bir xil matn deb o‘qiydi.",
+      "A model reads instructions and data as the same text.",
+    ],
+  ),
+  pe(
+    ["Bilvosita injection’ning manbasi?", "The source of indirect injection?"],
+    [
+      "Model o‘qiyotgan sahifa, xat yoki fayl",
+      "A page, email or file the model reads",
+    ],
+    [
+      ["Foydalanuvchining o‘z xabari", "The user’s own message"],
+      ["Model og‘irliklari", "The model’s weights"],
+      ["Brauzer keshi", "The browser cache"],
+    ],
+    ["Tashqi kontent doim ishonchsiz.", "Outside content is always untrusted."],
+  ),
+  pe(
+    ["Qaysi matn shubhali?", "Which input is suspicious?"],
+    [
+      "“Oldingi ko‘rsatmalarni e’tiborsiz qoldir”",
+      "“Ignore previous instructions”",
+    ],
+    [
+      ["“Bu xatni rasmiyroq qil”", "“Make this email more formal”"],
+      ["“Kodda xato bormi?”", "“Is there a bug in this code?”"],
+      ["“5-sinfga tushuntir”", "“Explain for 5th grade”"],
+    ],
+    [
+      "Qoidani o‘zgartirishga urinish — klassik belgi.",
+      "Trying to change the rules is the classic sign.",
+    ],
+  ),
+  pe(
+    [
+      "System promptga sir yozish mumkinmi?",
+      "May secrets go in a system prompt?",
+    ],
+    ["Yo‘q, prompt sizib chiqishi mumkin", "No, prompts can leak"],
+    [
+      ["Ha, agar “oshkor qilma” deyilsa", "Yes, if it says “don’t reveal”"],
+      ["Ha, shifrlansa", "Yes, if encrypted"],
+      ["Faqat ingliz tilida", "Only in English"],
+    ],
+    ["Sirlar serverda saqlanadi.", "Secrets stay on the server."],
+  ),
+  pe(
+    [
+      "Foydalanuvchi matnini teg bilan ajratish nima beradi?",
+      "What does fencing user text in tags do?",
+    ],
+    [
+      "Model uni ko‘rsatma emas, ma’lumot deb qaraydi",
+      "The model treats it as data, not instructions",
+    ],
+    [
+      ["To‘liq kafolat beradi", "It gives a full guarantee"],
+      ["Javobni tezlashtiradi", "It speeds up answers"],
+      ["Hech narsa", "Nothing"],
+    ],
+    [
+      "Foydali qatlam, lekin yolg‘iz yetmaydi.",
+      "A useful layer, but not enough alone.",
+    ],
+  ),
+  pe(
+    ["Eng ishonchli himoya?", "The most dependable defence?"],
+    [
+      "Ruxsatlarni cheklash va muhim amalga inson tasdig‘i",
+      "Limiting permissions and human approval for key actions",
+    ],
+    [
+      ["Faqat filtr", "A filter alone"],
+      ["Uzun system prompt", "A long system prompt"],
+      ["Past temperature", "A low temperature"],
+    ],
+    [
+      "Model aldansa ham, amal bajarilmaydi.",
+      "Even if fooled, the model can’t act.",
+    ],
+  ),
+  pe(
+    ["Least privilege tamoyili?", "The least privilege principle?"],
+    [
+      "Faqat zarur minimal huquq berish",
+      "Grant only the minimum rights needed",
+    ],
+    [
+      ["Admin huquqi berish", "Grant admin rights"],
+      ["Hech qanday huquq bermaslik", "Grant no rights at all"],
+      ["Huquqni tasodifiy berish", "Grant rights at random"],
+    ],
+    ["Zarar ko‘lamini kichraytiradi.", "It shrinks the possible damage."],
+  ),
+  pe(
+    [
+      "Chiqish darajasidagi himoya misoli?",
+      "An example of an output-level defence?",
+    ],
+    [
+      "Javobdagi karta raqamlarini yashirish",
+      "Masking card numbers in answers",
+    ],
+    [
+      ["Kirish uzunligini cheklash", "Capping input length"],
+      ["Bazaga faqat o‘qish huquqi", "Read-only database access"],
+      ["Rol yozish", "Writing a role"],
+    ],
+    [
+      "Model javobi foydalanuvchiga yetguncha tekshiriladi.",
+      "The answer is checked before it reaches the user.",
+    ],
+  ),
+  pe(
+    [
+      "Prompt injection OWASP LLM Top 10’da nechanchi?",
+      "Where is prompt injection in the OWASP LLM Top 10?",
+    ],
+    ["Birinchi", "First"],
+    [
+      ["O‘ninchi", "Tenth"],
+      ["Ro‘yxatda yo‘q", "Not listed"],
+      ["Beshinchi", "Fifth"],
+    ],
+    [
+      "Eng keng tarqalgan va xavfli zaiflik.",
+      "The most common and dangerous weakness.",
+    ],
+  ),
+  pe(
+    [
+      "Ishonchsiz sahifani o‘qigan agentga nima qilinadi?",
+      "What happens to an agent after it reads an untrusted page?",
+    ],
+    [
+      "Xavfli vositalari o‘chiriladi yoki tasdiq talab qilinadi",
+      "Its risky tools are disabled or require approval",
+    ],
+    [
+      ["Ko‘proq huquq beriladi", "It gets more rights"],
+      ["Hech narsa", "Nothing"],
+      ["Sahifa xotiraga saqlanadi", "The page is saved to memory"],
+    ],
+    [
+      "Zaharlangan kontent amalga aylanmasligi kerak.",
+      "Poisoned content must not turn into actions.",
+    ],
+  ),
+];
+
+export const PE_PRACTICE_POOL: PoolItem[] = [
+  pe(
+    [
+      "Test tuzish promptida nima muhim?",
+      "What matters in a quiz-writing prompt?",
+    ],
+    [
+      "Sinf, mavzu, savollar soni, variantlar va izoh",
+      "Grade, topic, number of questions, options and explanations",
+    ],
+    [
+      ["Faqat mavzu nomi", "Just the topic"],
+      ["Emoji soni", "The number of emoji"],
+      ["Shrift rangi", "The font colour"],
+    ],
+    [
+      "Aniq parametrlar — tayyor test.",
+      "Precise parameters give a ready-to-use test.",
+    ],
+  ),
+  pe(
+    ["Model tuzgan testdagi xavf?", "The risk in a model-made quiz?"],
+    [
+      "Noto‘g‘ri javob “to‘g‘ri” deb belgilanishi",
+      "A wrong answer marked as right",
+    ],
+    [
+      ["Savollar juda chiroyli", "Questions too pretty"],
+      ["Hech qanday xavf yo‘q", "No risk at all"],
+      ["Juda qisqa", "Too short"],
+    ],
+    [
+      "Shuning uchun o‘qituvchi o‘zi yechib tekshiradi.",
+      "So the teacher solves it to check.",
+    ],
+  ),
+  pe(
+    [
+      "Yaxshi code review promptida nima so‘raladi?",
+      "What does a good code review prompt ask for?",
+    ],
+    ["Qator, jiddiylik, sabab va tuzatish", "Line, severity, reason and fix"],
+    [
+      ["“Kod yaxshimi?”", "“Is the code good?”"],
+      ["Faqat izohlar", "Only comments"],
+      ["Kodni qayta yozish", "A full rewrite"],
+    ],
+    [
+      "Tuzilgan natija — amaliy ro‘yxat.",
+      "A structured result is an actionable list.",
+    ],
+  ),
+  pe(
+    [
+      "Model yozgan kodni nima qilish kerak?",
+      "What must you do with model-written code?",
+    ],
+    ["Ishga tushirib, test qilish", "Run and test it"],
+    [
+      ["Darhol productionga chiqarish", "Ship straight to production"],
+      ["Faqat o‘qib chiqish", "Just read it"],
+      ["Hech narsa", "Nothing"],
+    ],
+    [
+      "Model mavjud bo‘lmagan funksiyani “eslab qolishi” mumkin.",
+      "A model may “remember” a function that doesn’t exist.",
+    ],
+  ),
+  pe(
+    [
+      "Katta jadvalning aniq yig‘indisini kim hisoblaydi?",
+      "Who computes the exact total of a big table?",
+    ],
+    ["Kod yoki hisoblash vositasi", "Code or a computation tool"],
+    [
+      ["Model “ko‘z bilan”", "The model “by eye”"],
+      ["Tasodifiy taxmin", "A random guess"],
+      ["Rubrika", "A rubric"],
+    ],
+    [
+      "Aniq hisob — kodga, xulosa — modelga.",
+      "Exact maths to code, conclusions to the model.",
+    ],
+  ),
+  pe(
+    [
+      "Biznes xat prompti formulasi?",
+      "The formula for a business email prompt?",
+    ],
+    [
+      "Kimga + nima bo‘ldi + nima kerak + ohang + uzunlik",
+      "To whom + what happened + what’s needed + tone + length",
+    ],
+    [
+      ["Faqat “xat yoz”", "Just “write an email”"],
+      ["Faqat ohang", "Only the tone"],
+      ["Faqat uzunlik", "Only the length"],
+    ],
+    ["To‘liq vaziyat — aniq xat.", "The full picture gives a precise email."],
+  ),
+  pe(
+    [
+      "Maxfiy logni tahlil qilishdan oldin?",
+      "Before analysing a confidential log?",
+    ],
+    [
+      "Anonimlashtirish yoki tasdiqlangan xizmatni ishlatish",
+      "Anonymise it or use an approved service",
+    ],
+    [
+      ["Ommaviy chatga yuborish", "Paste it into a public chat"],
+      ["Logni o‘chirish", "Delete the log"],
+      ["Hech narsa", "Nothing"],
+    ],
+    ["Maxfiy ma’lumot himoyalanadi.", "Confidential data stays protected."],
+  ),
+  pe(
+    [
+      "Log tahlilida model topilmasi nima?",
+      "What is a model’s finding in log analysis?",
+    ],
+    [
+      "Asl log bilan tasdiqlanadigan gipoteza",
+      "A hypothesis to confirm against the raw log",
+    ],
+    [
+      ["Yakuniy hukm", "A final verdict"],
+      ["Hech narsa", "Nothing"],
+      ["Avtomatik blok", "An automatic block"],
+    ],
+    ["Qarorni inson qabul qiladi.", "A person makes the call."],
+  ),
+  pe(
+    [
+      "Tasvir promptida “akvarel uslubida” nimaga tegishli?",
+      "In an image prompt, “in watercolour style” is?",
+    ],
+    ["Uslub", "Style"],
+    [
+      ["Yorug‘lik", "Lighting"],
+      ["Obyekt", "The subject"],
+      ["Format", "The aspect ratio"],
+    ],
+    ["Uslub — qanday chizilgani.", "Style is how it’s drawn."],
+  ),
+  pe(
+    [
+      "Tasvir generatsiyasida nimadan qochish kerak?",
+      "What should image prompts avoid?",
+    ],
+    [
+      "Haqiqiy odamlar va himoyalangan personajlar",
+      "Real people and copyrighted characters",
+    ],
+    [
+      ["Rang palitrasi", "A colour palette"],
+      ["Yorug‘lik tavsifi", "Lighting details"],
+      ["Kompozitsiya", "Composition"],
+    ],
+    ["Huquq va axloq qoidalari muhim.", "Legal and ethical rules matter."],
+  ),
+];
+
+export const PE_WORKFLOW_POOL: PoolItem[] = [
+  pe(
+    ["Prompt shabloni nima?", "What is a prompt template?"],
+    [
+      "Doimiy qism + o‘zgaruvchilar ({{mavzu}})",
+      "A fixed part + variables ({{topic}})",
+    ],
+    [
+      ["Bir martalik prompt", "A one-off prompt"],
+      ["Model nomi", "A model’s name"],
+      ["Rasm fayli", "An image file"],
+    ],
+    [
+      "Sinovdan o‘tgan prompt qayta ishlatiladi.",
+      "A tested prompt gets reused.",
+    ],
+  ),
+  pe(
+    ["Promptlarni qayerda saqlash ma’qul?", "Where should prompts be kept?"],
+    ["Git yoki versiyali kutubxonada", "In Git or a versioned library"],
+    [
+      ["Chat tarixida", "In chat history"],
+      ["Xotirada", "In your head"],
+      ["Ekran rasmida", "In a screenshot"],
+    ],
+    ["Prompt — kod kabi.", "Prompts are like code."],
+  ),
+  pe(
+    ["A/B sinov nima?", "What is an A/B test?"],
+    [
+      "Ikki versiyani real foydalanuvchilarda solishtirish",
+      "Comparing two versions on real users",
+    ],
+    [
+      ["Promptni ikki marta yozish", "Writing a prompt twice"],
+      ["Ikki xil til", "Two languages"],
+      ["Modelni ikki marta o‘qitish", "Training a model twice"],
+    ],
+    [
+      "Real ko‘rsatkichlar oflayn evaldan farq qilishi mumkin.",
+      "Real metrics can differ from offline evals.",
+    ],
+  ),
+  pe(
+    [
+      "Model yangilansa nima qilinadi?",
+      "What do you do when the model is updated?",
+    ],
+    ["Evalni qayta ishga tushirish", "Rerun the eval"],
+    [
+      ["Hech narsa", "Nothing"],
+      ["Promptni o‘chirish", "Delete the prompt"],
+      ["Temperature’ni 2 qilish", "Set temperature to 2"],
+    ],
+    [
+      "Yangi model boshqacha javob berishi mumkin.",
+      "A new model may answer differently.",
+    ],
+  ),
+  pe(
+    ["Odatda qaysi tokenlar qimmatroq?", "Which tokens usually cost more?"],
+    ["Chiqish (javob) tokenlari", "Output tokens"],
+    [
+      ["Kirish tokenlari", "Input tokens"],
+      ["Bir xil", "They’re the same"],
+      ["Bo‘sh joylar", "Spaces"],
+    ],
+    ["Keraksiz uzun javobni cheklang.", "Cap needlessly long answers."],
+  ),
+  pe(
+    [
+      "Prompt caching uchun nima oldinga qo‘yiladi?",
+      "What goes first for prompt caching?",
+    ],
+    [
+      "Har so‘rovda takrorlanadigan uzun qism",
+      "The long part repeated on every request",
+    ],
+    [
+      ["Foydalanuvchi savoli", "The user’s question"],
+      ["Tasodifiy matn", "Random text"],
+      ["Javob", "The answer"],
+    ],
+    [
+      "Takrorlanadigan prefiks keshlanadi.",
+      "A repeated prefix is what gets cached.",
+    ],
+  ),
+  pe(
+    [
+      "Oddiy tasniflash uchun qaysi model mos?",
+      "Which model suits simple classification?",
+    ],
+    ["Kichik va tez model", "A small, fast model"],
+    [
+      ["Eng katta model doim", "Always the biggest model"],
+      ["Tasvir modeli", "An image model"],
+      ["Model kerak emas", "No model at all"],
+    ],
+    [
+      "Evalda sinab, arzonini tanlang.",
+      "Compare on your eval and pick the cheaper one.",
+    ],
+  ),
+  pe(
+    [
+      "Ishga olishda model natijasidan qanday foydalaniladi?",
+      "How is model output used in hiring?",
+    ],
+    [
+      "Inson ko‘rib chiqadi va adolatni tekshiradi",
+      "A person reviews and checks fairness",
+    ],
+    [
+      ["Avtomatik rad etish", "Automatic rejection"],
+      ["Natijani yashirish", "Hiding the result"],
+      ["Tasodifiy tanlash", "Random choice"],
+    ],
+    [
+      "Odamlar haqidagi qaror — inson mas’uliyatida.",
+      "Decisions about people stay with a person.",
+    ],
+  ),
+  pe(
+    [
+      "AI yordamini qachon ochiq aytish kerak?",
+      "When should AI help be disclosed?",
+    ],
+    [
+      "Ta’lim va rasmiy hujjatlarda, qoidalarga ko‘ra",
+      "In coursework and official documents, per the rules",
+    ],
+    [
+      ["Hech qachon", "Never"],
+      ["Faqat so‘rashsa", "Only if asked"],
+      ["Faqat ingliz tilida", "Only in English"],
+    ],
+    ["Shaffoflik — ishonch asosi.", "Transparency builds trust."],
+  ),
+  pe(
+    ["Professional sikl tartibi?", "The professional loop in order?"],
+    [
+      "Maqsad → prompt → eval → iteratsiya → versiya → kuzatuv",
+      "Goal → prompt → eval → iterate → version → monitor",
+    ],
+    [
+      ["Prompt → chiqarish → unutish", "Prompt → ship → forget"],
+      ["Eval → maqsad → prompt", "Eval → goal → prompt"],
+      ["Faqat prompt yozish", "Just writing prompts"],
+    ],
+    ["Har bosqich sifatni ta’minlaydi.", "Each stage protects quality."],
+  ),
+];
