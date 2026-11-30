@@ -38,7 +38,26 @@ export type PeWidget =
       /** The lowest analyzer score that passes. */
       minScore: number;
     }
-  | { type: "compare"; rounds: CompareRound[] };
+  | { type: "compare"; rounds: CompareRound[] }
+  | {
+      type: "eval";
+      /** What the prompt has to do. */
+      task: Text;
+      versions: { name: string; prompt: string }[];
+      /** Each case's pass/fail per version, in `versions` order. */
+      cases: EvalCase[];
+      /** The index of the version that should ship. */
+      ship: number;
+    };
+
+export type EvalCase = {
+  input: Text;
+  /** What a passing answer looks like. */
+  criterion: Text;
+  results: boolean[];
+  /** What went wrong, shown after the run. */
+  note?: Text;
+};
 
 export type PeLesson = Lesson<PeWidget>;
 

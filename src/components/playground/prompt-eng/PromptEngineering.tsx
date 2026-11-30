@@ -20,6 +20,7 @@ import {
   AnalyzeWidget,
   AnalyzerPanel,
   CompareWidget,
+  EvalWidget,
   SamplerWidget,
   TokensWidget,
 } from "./PromptWidgets";
@@ -57,6 +58,8 @@ export function PeModuleLab({ slug }: { slug: string }) {
             );
           case "compare":
             return <CompareWidget widget={widget} {...props} />;
+          case "eval":
+            return <EvalWidget widget={widget} {...props} />;
           default:
             return <CommonWidgetView widget={widget} {...props} />;
         }

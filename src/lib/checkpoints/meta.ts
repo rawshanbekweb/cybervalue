@@ -188,6 +188,34 @@ export const CHECKPOINT_META: readonly CheckpointMeta[] = [
     href: "/prompt-engineering/clarity#checkpoints",
     pass: 70,
   },
+  {
+    id: "pe-3",
+    lab: {
+      uz: "Prompt engineering: fikrlash",
+      en: "Prompt engineering: reasoning",
+    },
+    title: {
+      uz: "Nazorat: fikrlash va murakkab vazifalar",
+      en: "Checkpoint: reasoning and complex tasks",
+    },
+    covers: { uz: "3-moduldan 10 savol", en: "10 questions from module 3" },
+    href: "/prompt-engineering/reasoning#checkpoints",
+    pass: 70,
+  },
+  {
+    id: "pe-4",
+    lab: {
+      uz: "Prompt engineering: ishonchlilik",
+      en: "Prompt engineering: reliability",
+    },
+    title: {
+      uz: "Nazorat: ishonchlilik va baholash",
+      en: "Checkpoint: reliability and evaluation",
+    },
+    covers: { uz: "4-moduldan 10 savol", en: "10 questions from module 4" },
+    href: "/prompt-engineering/reliability#checkpoints",
+    pass: 70,
+  },
 
   {
     id: "ssh-1",

@@ -108,3 +108,21 @@ test("module lessons: sampling, comparing prompts and the analyzer", async ({
   await pass(page);
   await audit(page, "analyzer lesson");
 });
+
+test("module 4: running an eval and choosing the version to ship", async ({
+  page,
+}) => {
+  await page.goto("/prompt-engineering/reliability#lesson/4");
+  await page.getByRole("button", { name: "Run the eval" }).click();
+  await expect(page.locator(".pe-eval-table td.is-fail")).toHaveCount(4);
+  await page.getByRole("button", { name: "Ship v1" }).click();
+  await expect(page.locator(".pe-verdict")).toContainText("Not quite.");
+  await page.getByRole("button", { name: "Ship v2" }).click();
+  await expect(page.locator(".pe-verdict")).toContainText("Right!");
+  await pass(page);
+  await audit(page, "eval lesson");
+
+  await page.goto("/prompt-engineering/reasoning#lesson/1");
+  await expect(page.locator(".pe-compare")).toBeVisible();
+  await audit(page, "reasoning lesson");
+});

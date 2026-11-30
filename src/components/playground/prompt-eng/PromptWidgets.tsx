@@ -458,3 +458,118 @@ export function CompareWidget({
     </div>
   );
 }
+
+// --- An eval: two prompt versions over a test set --------------------------------
+
+export function EvalWidget({
+  widget,
+  onSolved,
+}: { widget: Of<"eval"> } & WidgetProps) {
+  const { t, text } = useT();
+  const [ran, setRan] = useState(false);
+  const [choice, setChoice] = useState<number | null>(null);
+  const scores = widget.versions.map(
+    (_, v) => widget.cases.filter((c) => c.results[v]).length,
+  );
+  const right = choice === widget.ship;
+
+  return (
+    <div className="nl-card pe-eval">
+      <p className="pe-goal">{text(widget.task)}</p>
+      <div className="pe-cards">
+        {widget.versions.map((v, i) => (
+          <article key={v.name} className="pe-card">
+            <h4>
+              {t("Prompt {x}", { x: v.name })}
+              {ran && (
+                <span className="pe-badge">
+                  {scores[i]}/{widget.cases.length} ·{" "}
+                  {Math.round((scores[i] / widget.cases.length) * 100)}%
+                </span>
+              )}
+            </h4>
+            <pre className="pe-prompt-text">{v.prompt}</pre>
+          </article>
+        ))}
+      </div>
+      <div className="pe-eval-scroll" tabIndex={0}>
+        <table className="pe-eval-table">
+          <thead>
+            <tr>
+              <th scope="col">{t("Test case")}</th>
+              <th scope="col">{t("Pass if")}</th>
+              {widget.versions.map((v) => (
+                <th scope="col" key={v.name}>
+                  {v.name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {widget.cases.map((c, i) => (
+              <tr key={i}>
+                <td>
+                  {text(c.input)}
+                  {ran && c.note && (
+                    <small className="pe-eval-note">{text(c.note)}</small>
+                  )}
+                </td>
+                <td>{text(c.criterion)}</td>
+                {widget.versions.map((v, vi) => (
+                  <td
+                    key={v.name}
+                    className={
+                      ran ? (c.results[vi] ? "is-pass" : "is-fail") : ""
+                    }
+                  >
+                    {ran ? (c.results[vi] ? t("pass") : t("fail")) : "…"}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {!ran ? (
+        <button
+          type="button"
+          className="nl-primary"
+          onClick={() => setRan(true)}
+        >
+          {t("Run the eval")}
+        </button>
+      ) : (
+        <div className="pe-row">
+          {widget.versions.map((v, i) => (
+            <button
+              key={v.name}
+              type="button"
+              className={choice === i ? "nl-primary" : "pe-ghost"}
+              onClick={() => {
+                setChoice(i);
+                if (i === widget.ship) onSolved(true);
+              }}
+            >
+              {t("Ship {x}", { x: v.name })}
+            </button>
+          ))}
+        </div>
+      )}
+      {choice !== null && (
+        <div
+          className={`pe-verdict ${right ? "is-right" : "is-wrong"}`}
+          role="status"
+        >
+          <b>{right ? t("Right!") : t("Not quite.")}</b>{" "}
+          {right
+            ? t(
+                "It passes more cases, including the risky ones. Its failure is a known case to fix in the next version — then rerun the whole eval.",
+              )
+            : t(
+                "Compare the totals and look at which cases failed: a version that follows injected orders or invents categories is not safe to ship.",
+              )}
+        </div>
+      )}
+    </div>
+  );
+}

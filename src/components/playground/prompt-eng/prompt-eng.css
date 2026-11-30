@@ -652,3 +652,34 @@
     transition: none;
   }
 }
+
+/* Eval table */
+.pe-eval-scroll {
+  overflow-x: auto;
+  margin: 12px 0;
+}
+.pe-eval-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.pe-eval-table th,
+.pe-eval-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.pe-eval-table td.is-pass {
+  color: #4ade80;
+  font-weight: 600;
+}
+.pe-eval-table td.is-fail {
+  color: #f87171;
+  font-weight: 600;
+}
+.pe-eval-note {
+  display: block;
+  margin-top: 4px;
+  color: #c4c4cc;
+}

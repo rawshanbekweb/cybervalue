@@ -1916,5 +1916,12 @@
   "Ready prompt templates for teaching, coding, cybersecurity, business, writing, analysis and image generation, built with professional prompt engineering techniques.": "Ta’lim, dasturlash, kiberxavfsizlik, biznes, yozish, tahlil va tasvir generatsiyasi uchun professional prompt engineering usullari bilan tuzilgan tayyor prompt shablonlari.",
   "Prompt engineering glossary": "Prompt engineering lug‘ati",
   "The terms of prompt engineering and large language models, explained plainly in Uzbek and English.": "Prompt engineering va katta til modellari atamalari — o‘zbek va ingliz tillarida sodda izoh bilan.",
-  "Check a prompt for the parts a strong prompt has — role, task, context, audience, format, constraints, examples and more — with tips for what’s missing. Runs in your browser.": "Promptni kuchli promptning qismlari bo‘yicha tekshiring — rol, vazifa, kontekst, auditoriya, format, cheklovlar, misollar va boshqalar — yetishmayotganlari uchun maslahatlar bilan. Brauzeringizda ishlaydi."
+  "Check a prompt for the parts a strong prompt has — role, task, context, audience, format, constraints, examples and more — with tips for what’s missing. Runs in your browser.": "Promptni kuchli promptning qismlari bo‘yicha tekshiring — rol, vazifa, kontekst, auditoriya, format, cheklovlar, misollar va boshqalar — yetishmayotganlari uchun maslahatlar bilan. Brauzeringizda ishlaydi.",
+  "Test case": "Test holati",
+  "Pass if": "O‘tish sharti",
+  "fail": "yiqildi",
+  "Run the eval": "Evalni ishga tushirish",
+  "Ship {x}": "{x} ni chiqarish",
+  "It passes more cases, including the risky ones. Its failure is a known case to fix in the next version — then rerun the whole eval.": "U ko‘proq holatdan, jumladan xavfli holatlardan o‘tadi. Uning xatosi — keyingi versiyada tuzatiladigan ma’lum holat; keyin butun evalni qayta ishga tushiring.",
+  "Compare the totals and look at which cases failed: a version that follows injected orders or invents categories is not safe to ship.": "Umumiy natijani solishtiring va qaysi holatlar yiqilganiga qarang: kiritilgan buyruqqa ergashadigan yoki bo‘lim uydiradigan versiyani chiqarish xavfli."
 }

@@ -2422,3 +2422,397 @@ export const PE_CLARITY_POOL: PoolItem[] = [
     ),
   },
 ];
+
+const pe = (
+  ask: [string, string],
+  right: [string, string],
+  wrong: [string, string][],
+  explain: [string, string],
+): PoolItem => ({
+  ask: g(...ask),
+  right: g(...right),
+  wrong: wrong.map((w) => g(...w)),
+  explain: g(...explain),
+});
+
+export const PE_REASONING_POOL: PoolItem[] = [
+  pe(
+    ["Chain-of-thought nima?", "What is chain-of-thought?"],
+    [
+      "Modeldan javobdan oldin fikrlash qadamlarini yozishni so‘rash",
+      "Asking the model to write its reasoning steps before the answer",
+    ],
+    [
+      ["Bir nechta modelni zanjirga ulash", "Linking several models"],
+      ["Javobni qisqartirish", "Shortening the answer"],
+      ["Temperature’ni oshirish", "Raising the temperature"],
+    ],
+    [
+      "Model “ovoz chiqarib o‘ylaganda” murakkab vazifada aniqroq bo‘ladi.",
+      "Thinking out loud makes the model more accurate on hard tasks.",
+    ],
+  ),
+  pe(
+    [
+      "Fikrlash qachon eng ko‘p foyda beradi?",
+      "When does reasoning help most?",
+    ],
+    [
+      "Ko‘p qadamli hisob, mantiq va tahlilda",
+      "Multi-step maths, logic and analysis",
+    ],
+    [
+      ["Oddiy tarjimada", "Simple translation"],
+      ["Bitta so‘zli javobda", "One-word answers"],
+      ["Hech qachon", "Never"],
+    ],
+    [
+      "Oddiy vazifada fikrlash faqat vaqt va token sarflaydi.",
+      "On simple tasks it only costs time and tokens.",
+    ],
+  ),
+  pe(
+    [
+      "Fikrlash va javobni nega alohida teglarga ajratamiz?",
+      "Why split reasoning and answer into separate tags?",
+    ],
+    [
+      "Dastur faqat javobni oson ajratib olishi uchun",
+      "So code can easily pull out just the answer",
+    ],
+    [
+      ["Model tezroq ishlashi uchun", "So the model runs faster"],
+      ["Bu majburiy sintaksis", "It’s mandatory syntax"],
+      ["Tokenlarni tejash uchun", "To save tokens"],
+    ],
+    [
+      "<thinking> ichidagini foydalanuvchiga ko‘rsatmaslik mumkin.",
+      "What’s inside <thinking> can stay hidden from the user.",
+    ],
+  ),
+  pe(
+    ["Prompt zanjiri (chaining) nima?", "What is prompt chaining?"],
+    [
+      "Bir promptning natijasi keyingisiga kirish bo‘lishi",
+      "One prompt’s output becomes the next one’s input",
+    ],
+    [
+      ["Bitta juda uzun prompt", "One very long prompt"],
+      [
+        "Promptni bir necha marta takrorlash",
+        "Repeating a prompt several times",
+      ],
+      ["Bir nechta tilda yozish", "Writing in several languages"],
+    ],
+    [
+      "Har bosqich bitta vazifaga e’tibor beradi va alohida tekshiriladi.",
+      "Each step focuses on one job and can be checked on its own.",
+    ],
+  ),
+  pe(
+    ["Zanjirning asosiy afzalligi?", "The main advantage of chaining?"],
+    [
+      "Xatoni qaysi bosqichda ekanini topish va tuzatish oson",
+      "Easy to find and fix the step that failed",
+    ],
+    [
+      ["Har doim arzonroq", "Always cheaper"],
+      ["Model kerak emas", "No model needed"],
+      ["Natija har doim qisqa", "Results are always short"],
+    ],
+    [
+      "Bosqichlarni alohida sinash va yaxshilash mumkin.",
+      "Steps can be tested and improved separately.",
+    ],
+  ),
+  pe(
+    [
+      "O‘z-o‘zini tekshirish (self-critique) qanday ishlaydi?",
+      "How does self-critique work?",
+    ],
+    [
+      "Model javobini mezonlar bo‘yicha qayta ko‘rib, xatolarni tuzatadi",
+      "The model reviews its answer against criteria and fixes mistakes",
+    ],
+    [
+      ["Model javobni o‘chiradi", "The model deletes its answer"],
+      ["Inson har doim tekshiradi", "A person always checks"],
+      ["Model boshqa savol beradi", "The model asks another question"],
+    ],
+    [
+      "Aniq mezonlar bilan qayta ko‘rish sifatni oshiradi.",
+      "Reviewing against clear criteria raises quality.",
+    ],
+  ),
+  pe(
+    ["Prefill nima?", "What is prefill?"],
+    [
+      "Model javobining boshini o‘zingiz yozib berish",
+      "Writing the start of the model’s answer yourself",
+    ],
+    [
+      ["Promptni oldindan saqlash", "Saving a prompt in advance"],
+      ["Keshni to‘ldirish", "Filling the cache"],
+      ["System promptni o‘chirish", "Removing the system prompt"],
+    ],
+    [
+      "Masalan, “{” bilan boshlash JSON formatini majbur qiladi.",
+      "Starting with “{”, for example, forces JSON.",
+    ],
+  ),
+  pe(
+    [
+      "Katta vazifani bo‘lishning to‘g‘ri yo‘li?",
+      "The right way to split a big task?",
+    ],
+    [
+      "Har bosqichga bitta aniq maqsad va kirish/chiqish",
+      "Each step gets one clear goal and input/output",
+    ],
+    [
+      ["Tasodifiy bo‘laklarga bo‘lish", "Random pieces"],
+      ["Har jumlani alohida prompt qilish", "One prompt per sentence"],
+      [
+        "Bo‘lmaslik — bitta prompt yetadi",
+        "Don’t split — one prompt is enough",
+      ],
+    ],
+    [
+      "Aniq chegara bilan bosqichlar bir-biriga to‘g‘ri ulanadi.",
+      "Clear boundaries make the steps fit together.",
+    ],
+  ),
+  pe(
+    [
+      "“Avval … keyin … oxirida …” iborasi nimaga xizmat qiladi?",
+      "What does “First … then … finally …” do?",
+    ],
+    ["Fikrlash tartibini belgilaydi", "It sets the order of reasoning"],
+    [
+      ["Javobni qisqartiradi", "It shortens the answer"],
+      ["Tilni o‘zgartiradi", "It changes the language"],
+      ["Hech narsa", "Nothing"],
+    ],
+    [
+      "Tuzilgan qadamlar modelni yo‘ldan chiqmasdan olib boradi.",
+      "Structured steps keep the model on track.",
+    ],
+  ),
+  pe(
+    [
+      "Self-critique uchun eng foydali qo‘shimcha?",
+      "The most useful add-on for self-critique?",
+    ],
+    ["Tekshirish mezonlari ro‘yxati", "A checklist of criteria"],
+    [
+      ["“Yaxshiroq qil” degan so‘z", "The words “make it better”"],
+      ["Yuqori temperature", "A high temperature"],
+      ["Ko‘proq emoji", "More emoji"],
+    ],
+    [
+      "Mezonsiz model nimani tuzatishni bilmaydi.",
+      "Without criteria the model doesn’t know what to fix.",
+    ],
+  ),
+  pe(
+    [
+      "Fikrlash natijasini foydalanuvchiga ko‘rsatish shartmi?",
+      "Must the reasoning be shown to the user?",
+    ],
+    [
+      "Yo‘q — ko‘pincha faqat yakuniy javob ko‘rsatiladi",
+      "No — often only the final answer is shown",
+    ],
+    [
+      ["Ha, doim", "Yes, always"],
+      [
+        "Fikrlash umuman yozilmasligi kerak",
+        "Reasoning should never be written",
+      ],
+      ["Faqat ingliz tilida", "Only in English"],
+    ],
+    [
+      "Fikrlash sifat uchun, javob — foydalanuvchi uchun.",
+      "Reasoning is for quality; the answer is for the user.",
+    ],
+  ),
+];
+
+export const PE_RELIABILITY_POOL: PoolItem[] = [
+  pe(
+    [
+      "Gallyutsinatsiyani kamaytirishning eng oddiy usuli?",
+      "The simplest way to cut hallucinations?",
+    ],
+    [
+      "“Bilmasang, “bilmayman” de” deb ruxsat berish",
+      "Explicitly allowing “I don’t know”",
+    ],
+    [
+      ["Temperature’ni 2 ga qo‘yish", "Setting temperature to 2"],
+      ["Promptni qisqartirish", "Shortening the prompt"],
+      ["Ko‘proq emoji so‘rash", "Asking for more emoji"],
+    ],
+    [
+      "Ruxsatsiz model bo‘shliqni uydirma bilan to‘ldiradi.",
+      "Without permission the model fills gaps with inventions.",
+    ],
+  ),
+  pe(
+    ["Grounding nima?", "What is grounding?"],
+    ["Javobni berilgan manbaga bog‘lash", "Tying the answer to a given source"],
+    [
+      ["Modelni yerga ulash", "Connecting the model to the ground"],
+      ["Javobni qisqartirish", "Shortening the answer"],
+      ["Tilni tanlash", "Choosing the language"],
+    ],
+    [
+      "Model xotiradan emas, ko‘rib turgan matndan foydalanadi.",
+      "The model uses the text it sees, not its memory.",
+    ],
+  ),
+  pe(
+    [
+      "Uzun hujjatda qaysi tartib ishonchliroq?",
+      "Which order is more reliable on a long document?",
+    ],
+    [
+      "Avval iqtiboslar, keyin ularga tayangan javob",
+      "Quotes first, then an answer built on them",
+    ],
+    [
+      ["Avval javob, keyin manba", "Answer first, then sources"],
+      ["Faqat javob", "Just the answer"],
+      ["Hujjatni qisqartirib tashlash", "Cutting the document"],
+    ],
+    ["Iqtiboslarni tekshirish ham oson.", "Quotes are easy to verify too."],
+  ),
+  pe(
+    [
+      "Qaysi natija albatta tekshiriladi?",
+      "Which output must always be checked?",
+    ],
+    ["Dori dozasi bo‘yicha maslahat", "Advice on a medicine dose"],
+    [
+      ["Tug‘ilgan kun g‘oyalari", "Birthday ideas"],
+      ["Slayd rejasi", "A slide outline"],
+      ["Xat ohangini yumshatish", "Softening an email’s tone"],
+    ],
+    [
+      "Xato zarar keltirishi mumkin bo‘lsa — yuqori xavf.",
+      "If a mistake can cause harm, it’s high risk.",
+    ],
+  ),
+  pe(
+    ["Eval nima?", "What is an eval?"],
+    [
+      "Promptni test misollar to‘plamida o‘lchash",
+      "Measuring a prompt on a set of test cases",
+    ],
+    [
+      ["Bitta misolda sinash", "Trying one example"],
+      ["Modelni qayta o‘qitish", "Retraining the model"],
+      ["Javobni tarjima qilish", "Translating the answer"],
+    ],
+    [
+      "To‘plam — dalil, bitta misol — tasodif.",
+      "A set is evidence; one example is luck.",
+    ],
+  ),
+  pe(
+    ["Eval to‘plamiga nimalar kiradi?", "What belongs in an eval set?"],
+    [
+      "Oddiy, chegaraviy, qiyin va g‘alati holatlar",
+      "Typical, edge, hard and odd cases",
+    ],
+    [
+      ["Faqat oson holatlar", "Only easy cases"],
+      ["Faqat bitta holat", "Just one case"],
+      ["Tasodifiy so‘zlar", "Random words"],
+    ],
+    [
+      "Xatolar ko‘pincha chegaraviy holatlarda chiqadi.",
+      "Failures usually show up at the edges.",
+    ],
+  ),
+  pe(
+    ["Regressiya nima?", "What is a regression?"],
+    [
+      "Yangi versiya ilgari ishlagan holatni buzishi",
+      "A new version breaking a case that used to work",
+    ],
+    [
+      ["Javob uzunligi", "The answer’s length"],
+      ["Model nomi", "The model’s name"],
+      ["Statistik grafik turi", "A type of chart"],
+    ],
+    [
+      "Shuning uchun har o‘zgarishdan so‘ng butun eval qayta ishlaydi.",
+      "So the whole eval reruns after every change.",
+    ],
+  ),
+  pe(
+    ["LLM-as-judge’ning ma’lum moyilligi?", "A known LLM-as-judge bias?"],
+    [
+      "Uzun javob va birinchi variantni yoqtirish",
+      "Favouring long answers and the first option",
+    ],
+    [
+      ["Qisqa javoblarni yoqtirish", "Favouring short answers"],
+      ["Moyilligi yo‘q", "It has none"],
+      ["Faqat raqamlarni yoqtirish", "Favouring numbers only"],
+    ],
+    [
+      "Tartibni almashtirib, ikki marta baholang.",
+      "Swap the order and grade twice.",
+    ],
+  ),
+  pe(
+    ["Rubrikaning vazifasi?", "What does a rubric do?"],
+    [
+      "Har mezon uchun aniq tavsif va ball beradi",
+      "Gives each criterion a clear description and score",
+    ],
+    [
+      ["Javobni yozadi", "Writes the answer"],
+      ["Tokenlarni sanaydi", "Counts tokens"],
+      ["Promptni tarjima qiladi", "Translates the prompt"],
+    ],
+    [
+      "Baholash barqaror va solishtiriladigan bo‘ladi.",
+      "Grading becomes stable and comparable.",
+    ],
+  ),
+  pe(
+    [
+      "Bir iteratsiyada nechta o‘zgarish qilinadi?",
+      "How many changes per iteration?",
+    ],
+    ["Bitta", "One"],
+    [
+      ["Iloji boricha ko‘p", "As many as possible"],
+      ["Kamida beshta", "At least five"],
+      ["Farqi yo‘q", "It doesn’t matter"],
+    ],
+    [
+      "Aks holda qaysi o‘zgarish ta’sir qilganini bilmaysiz.",
+      "Otherwise you can’t tell which change helped.",
+    ],
+  ),
+  pe(
+    [
+      "Hakam prompti ballni qachon yozadi?",
+      "When does a judge prompt write the score?",
+    ],
+    ["Sababni yozgandan keyin", "After writing the reason"],
+    [
+      ["Sababdan oldin", "Before the reason"],
+      ["Umuman yozmaydi", "Never"],
+      ["Faqat inson so‘rasa", "Only if a person asks"],
+    ],
+    [
+      "Avval sabab — baho aniqroq va tekshiriladigan.",
+      "Reason first — a sharper, auditable score.",
+    ],
+  ),
+];

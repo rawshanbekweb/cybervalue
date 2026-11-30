@@ -73,6 +73,8 @@ export const LAB_PROGRESS = {
   javascript: { key: "cybervalue:javascript:progress:v1", total: 12 },
   "pe-foundations": { key: "cybervalue:pe-foundations:progress:v1", total: 6 },
   "pe-clarity": { key: "cybervalue:pe-clarity:progress:v1", total: 8 },
+  "pe-reasoning": { key: "cybervalue:pe-reasoning:progress:v1", total: 8 },
+  "pe-reliability": { key: "cybervalue:pe-reliability:progress:v1", total: 7 },
   "javascript-start": {
     key: "cybervalue:javascript-start:progress:v1",
     total: 10,
@@ -147,6 +149,22 @@ export const LAB_META: {
       en: "Prompt engineering: clear instructions",
     },
     href: "/prompt-engineering/clarity",
+  },
+  {
+    id: "pe-reasoning",
+    title: {
+      uz: "Prompt engineering: fikrlash",
+      en: "Prompt engineering: reasoning",
+    },
+    href: "/prompt-engineering/reasoning",
+  },
+  {
+    id: "pe-reliability",
+    title: {
+      uz: "Prompt engineering: ishonchlilik",
+      en: "Prompt engineering: reliability",
+    },
+    href: "/prompt-engineering/reliability",
   },
   {
     id: "javascript-start",

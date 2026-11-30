@@ -95,6 +95,8 @@ import {
   JS_START_POOL,
   PE_FOUNDATIONS_POOL,
   PE_CLARITY_POOL,
+  PE_REASONING_POOL,
+  PE_RELIABILITY_POOL,
   CRYPTO_POOL,
   HTTP_BASICS_POOL,
   HTTPS_POOL,
@@ -703,6 +705,8 @@ const BUILDERS: Record<string, (r: Random) => Question[]> = {
   "jsstart-1": (r) => tenFrom(r, JS_START_POOL),
   "pe-1": (r) => tenFrom(r, PE_FOUNDATIONS_POOL),
   "pe-2": (r) => tenFrom(r, PE_CLARITY_POOL),
+  "pe-3": (r) => tenFrom(r, PE_REASONING_POOL),
+  "pe-4": (r) => tenFrom(r, PE_RELIABILITY_POOL),
   "ssh-1": (r) => tenFrom(r, SSH_POOL),
   "crypto-1": (r) => tenFrom(r, CRYPTO_POOL),
   "http-1": (r) =>

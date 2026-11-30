@@ -41,6 +41,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "/prompt-engineering",
       "/prompt-engineering/foundations",
       "/prompt-engineering/clarity",
+      "/prompt-engineering/reasoning",
+      "/prompt-engineering/reliability",
       "/prompt-engineering/library",
       "/prompt-engineering/glossary",
       "/prompt-engineering/playground",

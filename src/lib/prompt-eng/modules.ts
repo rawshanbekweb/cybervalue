@@ -2,6 +2,8 @@
 // professional workflow. Modules without lessons yet show as "coming soon".
 import { M1_LESSONS } from "./m1-foundations";
 import { M2_LESSONS } from "./m2-clarity";
+import { M3_LESSONS } from "./m3-reasoning";
+import { M4_LESSONS } from "./m4-reliability";
 import type { PeModule, Text } from "./types";
 
 const t = (uz: string, en: string): Text => ({ uz, en });
@@ -70,8 +72,22 @@ export const MODULES: PeModule[] = [
       "Chain-of-thought, vazifani bo‘laklarga ajratish, prompt zanjirlari, o‘z-o‘zini tekshirish va prefill.",
       "Chain-of-thought, breaking tasks down, prompt chaining, self-checking and prefill.",
     ),
-    outcomes: [],
-    lessons: [],
+    outcomes: [
+      t(
+        "Murakkab vazifani qadamlarga bo‘lib, model fikrlashini boshqarasiz",
+        "Break hard tasks into steps and steer the model’s reasoning",
+      ),
+      t(
+        "Bir nechta promptni zanjirga ulaysiz",
+        "Chain several prompts together",
+      ),
+      t(
+        "Model o‘z javobini tekshirishini yo‘lga qo‘yasiz",
+        "Make the model check its own answer",
+      ),
+    ],
+    lessons: M3_LESSONS,
+    checkpoint: "pe-3",
   },
   {
     slug: "reliability",
@@ -82,8 +98,22 @@ export const MODULES: PeModule[] = [
       "Gallyutsinatsiyani kamaytirish, manbaga tayanish, “bilmasam ayt”, rubrikalar va promptlarni sinovdan o‘tkazish (evals).",
       "Reducing hallucinations, grounding in sources, “say when you don’t know”, rubrics and testing prompts (evals).",
     ),
-    outcomes: [],
-    lessons: [],
+    outcomes: [
+      t(
+        "Uydirmalarni manba va “bilmayman” qoidasi bilan kamaytirasiz",
+        "Cut inventions with sources and an “I don’t know” rule",
+      ),
+      t(
+        "Promptni test to‘plamida (eval) o‘lchaysiz",
+        "Measure a prompt on a test set (an eval)",
+      ),
+      t(
+        "Rubrika va LLM-as-judge bilan baholaysiz",
+        "Grade with rubrics and LLM-as-judge",
+      ),
+    ],
+    lessons: M4_LESSONS,
+    checkpoint: "pe-4",
   },
   {
     slug: "advanced",
