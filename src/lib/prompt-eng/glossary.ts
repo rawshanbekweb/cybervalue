@@ -306,4 +306,350 @@ export const GLOSSARY: Term[] = [
       "Information identifying a person — name, phone, passport, address — to share with models carefully.",
     ),
   },
+  {
+    term: "Tokenizer",
+    also: "Tokenizator",
+    def: t(
+      "Matnni tokenlarga bo‘luvchi dastur; har model o‘z tokenizatoriga ega.",
+      "The program that splits text into tokens; each model has its own.",
+    ),
+  },
+  {
+    term: "Logit",
+    def: t(
+      "Har mumkin bo‘lgan token uchun model hisoblagan xom ball; ehtimollikka aylantiriladi.",
+      "The raw score a model computes for each possible token, later turned into a probability.",
+    ),
+  },
+  {
+    term: "Softmax",
+    def: t(
+      "Logitlarni yig‘indisi 1 ga teng ehtimolliklarga aylantiruvchi funksiya.",
+      "The function that turns logits into probabilities that sum to 1.",
+    ),
+  },
+  {
+    term: "Greedy decoding",
+    also: "Ochko‘z tanlash",
+    def: t(
+      "Har qadamda eng ehtimolli tokenni tanlash (temperature 0 ga yaqin).",
+      "Always picking the most likely token (temperature near 0).",
+    ),
+  },
+  {
+    term: "Top-k",
+    def: t(
+      "Faqat eng ehtimolli k ta token orasidan tanlash.",
+      "Sampling only from the k most likely tokens.",
+    ),
+  },
+  {
+    term: "Max tokens",
+    also: "Javob chegarasi",
+    def: t(
+      "Model yozishi mumkin bo‘lgan eng ko‘p chiqish tokenlari soni.",
+      "The most output tokens the model may write.",
+    ),
+  },
+  {
+    term: "Stop sequence",
+    also: "To‘xtash ketma-ketligi",
+    def: t(
+      "Model shu matnga yetganda yozishni to‘xtatadi.",
+      "Text at which the model stops writing.",
+    ),
+  },
+  {
+    term: "Seed",
+    def: t(
+      "Tasodifiy tanlovni takrorlanadigan qiluvchi son (ba’zi API’larda).",
+      "A number that makes random sampling repeatable (in some APIs).",
+    ),
+  },
+  {
+    term: "Instruksiya",
+    also: "Instruction",
+    def: t(
+      "Modelga nima qilishni aytuvchi qism — promptning yadrosi.",
+      "The part that tells the model what to do — the core of a prompt.",
+    ),
+  },
+  {
+    term: "Kontekst",
+    also: "Context",
+    def: t(
+      "Vazifa uchun fon: kim, nima uchun, qanday vaziyatda.",
+      "Background for the task: who, why and in what situation.",
+    ),
+  },
+  {
+    term: "Auditoriya",
+    also: "Audience",
+    def: t(
+      "Natijani kim o‘qishi; so‘z tanlovi va chuqurlikni belgilaydi.",
+      "Who reads the result; it sets wording and depth.",
+    ),
+  },
+  {
+    term: "One-shot",
+    def: t(
+      "Promptda bitta namuna berish.",
+      "Giving a single example in the prompt.",
+    ),
+  },
+  {
+    term: "Persona",
+    def: t(
+      "Modelga beriladigan xarakter yoki kasbiy rol.",
+      "A character or professional role given to the model.",
+    ),
+  },
+  {
+    term: "Meta-prompt",
+    def: t(
+      "Boshqa promptni yozish yoki yaxshilash uchun ishlatiladigan prompt.",
+      "A prompt used to write or improve another prompt.",
+    ),
+  },
+  {
+    term: "Self-consistency",
+    also: "O‘z-o‘ziga moslik",
+    def: t(
+      "Bir savolga bir necha marta javob olib, eng ko‘p uchragan javobni tanlash.",
+      "Sampling several answers to one question and taking the most common.",
+    ),
+  },
+  {
+    term: "Tree of thoughts",
+    also: "Fikrlar daraxti",
+    def: t(
+      "Bir nechta yechim yo‘lini parallel ko‘rib, eng yaxshisini tanlash usuli.",
+      "Exploring several solution paths in parallel and choosing the best.",
+    ),
+  },
+  {
+    term: "ReAct",
+    def: t(
+      "Fikrlash (Reason) va harakat (Act, vosita chaqirish) navbatma-navbat keladigan agent uslubi.",
+      "An agent style alternating reasoning and acting (tool calls).",
+    ),
+  },
+  {
+    term: "Self-critique",
+    also: "O‘z-o‘zini tekshirish",
+    def: t(
+      "Model o‘z javobini mezonlar bo‘yicha qayta ko‘rib, tuzatishi.",
+      "The model reviewing and fixing its own answer against criteria.",
+    ),
+  },
+  {
+    term: "Extended thinking",
+    also: "Kengaytirilgan fikrlash",
+    def: t(
+      "Model javobdan oldin ichki fikrlashga ko‘proq token sarflaydigan rejim.",
+      "A mode where the model spends more tokens reasoning before answering.",
+    ),
+  },
+  {
+    term: "Chunking",
+    also: "Bo‘laklash",
+    def: t(
+      "Hujjatni RAG uchun kichik qismlarga bo‘lish.",
+      "Splitting documents into small pieces for RAG.",
+    ),
+  },
+  {
+    term: "Vektor baza",
+    also: "Vector database",
+    def: t(
+      "Embeddinglarni saqlaydigan va o‘xshashlarini tez topadigan baza.",
+      "A database storing embeddings and finding similar ones fast.",
+    ),
+  },
+  {
+    term: "Semantik qidiruv",
+    also: "Semantic search",
+    def: t(
+      "So‘z emas, ma’no bo‘yicha qidirish.",
+      "Searching by meaning, not exact words.",
+    ),
+  },
+  {
+    term: "Reranking",
+    also: "Qayta saralash",
+    def: t(
+      "Topilgan bo‘laklarni savolga mosligi bo‘yicha qayta tartiblash.",
+      "Reordering retrieved chunks by relevance to the question.",
+    ),
+  },
+  {
+    term: "Iqtibos",
+    also: "Citation",
+    def: t(
+      "Javobdagi fikr qaysi manbadan olinganini ko‘rsatish.",
+      "Showing which source a claim in the answer comes from.",
+    ),
+  },
+  {
+    term: "Function calling",
+    also: "Funksiya chaqiruvi",
+    def: t(
+      "Tool use’ning boshqa nomi: model funksiya nomi va argumentlarini qaytaradi.",
+      "Another name for tool use: the model returns a function name and arguments.",
+    ),
+  },
+  {
+    term: "JSON Schema",
+    def: t(
+      "JSON ma’lumot tuzilmasi va turlarini tavsiflovchi standart.",
+      "A standard describing the structure and types of JSON data.",
+    ),
+  },
+  {
+    term: "Validatsiya",
+    also: "Validation",
+    def: t(
+      "Model natijasi sxema va qoidalarga mosligini dasturda tekshirish.",
+      "Checking in code that model output fits the schema and rules.",
+    ),
+  },
+  {
+    term: "MCP",
+    also: "Model Context Protocol",
+    def: t(
+      "Modellarni vositalar va ma’lumot manbalariga ulash uchun ochiq protokol.",
+      "An open protocol for connecting models to tools and data sources.",
+    ),
+  },
+  {
+    term: "Human-in-the-loop",
+    also: "Inson nazorati",
+    def: t(
+      "Muhim qadamlarda inson tasdig‘i talab qilinadigan jarayon.",
+      "A process where a person must approve important steps.",
+    ),
+  },
+  {
+    term: "Prompt leaking",
+    also: "Prompt sizishi",
+    def: t(
+      "System prompt yoki maxfiy ko‘rsatmalarning foydalanuvchiga oshkor bo‘lishi.",
+      "System prompts or hidden instructions being revealed to users.",
+    ),
+  },
+  {
+    term: "Data exfiltration",
+    also: "Ma’lumot o‘g‘irlash",
+    def: t(
+      "Ma’lumotni ruxsatsiz tashqariga chiqarish — masalan, havola yoki vosita orqali.",
+      "Moving data out without permission — e.g. via a link or a tool.",
+    ),
+  },
+  {
+    term: "Least privilege",
+    also: "Eng kam huquq",
+    def: t(
+      "Faqat zarur minimal huquqlarni berish tamoyili.",
+      "The principle of granting only the minimum rights needed.",
+    ),
+  },
+  {
+    term: "Red teaming",
+    def: t(
+      "Tizimni hujumchi nigohi bilan sinab, zaifliklarini oldindan topish.",
+      "Testing a system as an attacker would, to find weaknesses first.",
+    ),
+  },
+  {
+    term: "OWASP LLM Top 10",
+    def: t(
+      "LLM ilovalaridagi eng muhim 10 xavf ro‘yxati; birinchi o‘rinda prompt injection.",
+      "A list of the top 10 risks in LLM apps, led by prompt injection.",
+    ),
+  },
+  {
+    term: "Kontent filtri",
+    also: "Content filter",
+    def: t(
+      "Kirish yoki chiqishdagi zararli kontentni aniqlovchi qatlam.",
+      "A layer that detects harmful content in inputs or outputs.",
+    ),
+  },
+  {
+    term: "Test to‘plami",
+    also: "Test set",
+    def: t(
+      "Promptni baholash uchun tanlangan kirish misollari va mezonlar.",
+      "Input examples and criteria chosen to evaluate a prompt.",
+    ),
+  },
+  {
+    term: "Regressiya",
+    also: "Regression",
+    def: t(
+      "Yangi versiya ilgari ishlagan holatni buzishi.",
+      "A new version breaking a case that used to work.",
+    ),
+  },
+  {
+    term: "A/B test",
+    def: t(
+      "Ikki versiyani real foydalanuvchilarda solishtirish.",
+      "Comparing two versions on real users.",
+    ),
+  },
+  {
+    term: "Golden answer",
+    also: "Namunaviy javob",
+    def: t(
+      "Eval’da to‘g‘ri deb qabul qilingan mos yozuv javob.",
+      "The reference answer an eval treats as correct.",
+    ),
+  },
+  {
+    term: "Prompt caching",
+    also: "Prompt keshlash",
+    def: t(
+      "Takrorlanadigan prompt qismini keshlab, narx va kechikishni kamaytirish.",
+      "Caching a repeated prompt prefix to cut cost and latency.",
+    ),
+  },
+  {
+    term: "Batch",
+    def: t(
+      "Ko‘p so‘rovni birga, arzonroq va sekinroq yuborish rejimi.",
+      "Sending many requests together — cheaper but slower.",
+    ),
+  },
+  {
+    term: "Streaming",
+    def: t(
+      "Javobni tayyor bo‘lishini kutmay, bo‘lak-bo‘lak olish.",
+      "Receiving the answer piece by piece as it’s generated.",
+    ),
+  },
+  {
+    term: "Rate limit",
+    also: "So‘rov chegarasi",
+    def: t(
+      "Ma’lum vaqtda yuborish mumkin bo‘lgan so‘rov yoki token soni chegarasi.",
+      "A cap on requests or tokens in a given time.",
+    ),
+  },
+  {
+    term: "Bias",
+    also: "Moyillik",
+    def: t(
+      "Modelning ma’lum guruh yoki fikrga nisbatan tizimli og‘ishi.",
+      "A model’s systematic skew toward certain groups or views.",
+    ),
+  },
+  {
+    term: "Anonimlashtirish",
+    also: "Anonymisation",
+    def: t(
+      "Shaxsni aniqlovchi ma’lumotni olib tashlash yoki almashtirish.",
+      "Removing or replacing personally identifying data.",
+    ),
+  },
 ];

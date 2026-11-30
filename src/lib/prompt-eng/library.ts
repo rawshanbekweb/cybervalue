@@ -2,6 +2,9 @@
 // template marks the parts to fill in as {{like_this}}. Both languages are
 // written as natural prompts, not word-for-word translations.
 import type { Text } from "../anim-lab/types";
+import { LIBRARY_2 } from "./library-2";
+import { LIBRARY_3 } from "./library-3";
+import { LIBRARY_4 } from "./library-4";
 
 export type LibraryCategory =
   | "education"
@@ -37,7 +40,7 @@ export const CATEGORIES: { id: LibraryCategory; label: Text }[] = [
   { id: "images", label: t("Tasvir generatsiyasi", "Image generation") },
 ];
 
-export const LIBRARY: LibraryPrompt[] = [
+const BASE: LibraryPrompt[] = [
   // --- Education ---------------------------------------------------------------
   {
     id: "lesson-plan",
@@ -494,4 +497,11 @@ export const LIBRARY: LibraryPrompt[] = [
     ),
     techniques: ["constraints", "format"],
   },
+];
+
+export const LIBRARY: LibraryPrompt[] = [
+  ...BASE,
+  ...LIBRARY_2,
+  ...LIBRARY_3,
+  ...LIBRARY_4,
 ];

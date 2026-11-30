@@ -134,7 +134,7 @@ test("ready modules have progress, checkpoints and the right totals", () => {
 });
 
 test("the library and glossary are complete in both languages", () => {
-  assert.ok(LIBRARY.length >= 30);
+  assert.ok(LIBRARY.length >= 100);
   assert.equal(new Set(LIBRARY.map((p) => p.id)).size, LIBRARY.length);
   const ids = new Set(CATEGORIES.map((c) => c.id));
   for (const p of LIBRARY) {
@@ -148,6 +148,6 @@ test("the library and glossary are complete in both languages", () => {
       LIBRARY.some((p) => p.category === c.id),
       `${c.id} has prompts`,
     );
-  assert.ok(GLOSSARY.length >= 40);
+  assert.ok(GLOSSARY.length >= 80);
   assert.equal(new Set(GLOSSARY.map((g) => g.term)).size, GLOSSARY.length);
 });
