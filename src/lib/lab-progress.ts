@@ -77,6 +77,8 @@ export const LAB_PROGRESS = {
   "pe-reliability": { key: "cybervalue:pe-reliability:progress:v1", total: 7 },
   "pe-advanced": { key: "cybervalue:pe-advanced:progress:v1", total: 8 },
   "pe-security": { key: "cybervalue:pe-security:progress:v1", total: 7 },
+  "pe-practice": { key: "cybervalue:pe-practice:progress:v1", total: 7 },
+  "pe-workflow": { key: "cybervalue:pe-workflow:progress:v1", total: 6 },
   "javascript-start": {
     key: "cybervalue:javascript-start:progress:v1",
     total: 10,
@@ -183,6 +185,22 @@ export const LAB_META: {
       en: "Prompt engineering: security",
     },
     href: "/prompt-engineering/security",
+  },
+  {
+    id: "pe-practice",
+    title: {
+      uz: "Prompt engineering: sohalar bo‘yicha amaliyot",
+      en: "Prompt engineering: practice by field",
+    },
+    href: "/prompt-engineering/practice",
+  },
+  {
+    id: "pe-workflow",
+    title: {
+      uz: "Prompt engineering: professional jarayon",
+      en: "Prompt engineering: professional workflow",
+    },
+    href: "/prompt-engineering/workflow",
   },
   {
     id: "javascript-start",

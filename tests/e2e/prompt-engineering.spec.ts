@@ -47,7 +47,7 @@ test("the prompt engineering hub, its redirect and tools", async ({ page }) => {
   );
   await expect(page.locator(".pe-module")).toHaveCount(8);
   await expect(
-    page.getByRole("link", { name: "Prompt engineering" }).first(),
+    page.getByRole("link", { name: "Prompting", exact: true }),
   ).toBeVisible();
   await audit(page, "hub");
 

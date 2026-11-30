@@ -41,7 +41,7 @@ export async function SiteShell({
       : []),
     ...(open.challenges ? [{ href: "/challenges", label: "CTF" }] : []),
     ...(open.prompt
-      ? [{ href: "/prompt-engineering", label: "Prompt engineering" }]
+      ? [{ href: "/prompt-engineering", label: "Prompting" }]
       : []),
     { href: "/about", label: "About" },
   ];

@@ -244,6 +244,34 @@ export const CHECKPOINT_META: readonly CheckpointMeta[] = [
     href: "/prompt-engineering/security#checkpoints",
     pass: 70,
   },
+  {
+    id: "pe-7",
+    lab: {
+      uz: "Prompt engineering: amaliyot",
+      en: "Prompt engineering: practice",
+    },
+    title: {
+      uz: "Nazorat: sohalar bo‘yicha amaliyot",
+      en: "Checkpoint: practice by field",
+    },
+    covers: { uz: "7-moduldan 10 savol", en: "10 questions from module 7" },
+    href: "/prompt-engineering/practice#checkpoints",
+    pass: 70,
+  },
+  {
+    id: "pe-8",
+    lab: {
+      uz: "Prompt engineering: professional jarayon",
+      en: "Prompt engineering: professional workflow",
+    },
+    title: {
+      uz: "Nazorat: professional ish jarayoni",
+      en: "Checkpoint: the professional workflow",
+    },
+    covers: { uz: "8-moduldan 10 savol", en: "10 questions from module 8" },
+    href: "/prompt-engineering/workflow#checkpoints",
+    pass: 70,
+  },
 
   {
     id: "ssh-1",

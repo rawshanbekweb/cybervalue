@@ -6,6 +6,8 @@ import { M3_LESSONS } from "./m3-reasoning";
 import { M4_LESSONS } from "./m4-reliability";
 import { M5_LESSONS } from "./m5-advanced";
 import { M6_LESSONS } from "./m6-security";
+import { M7_LESSONS } from "./m7-practice";
+import { M8_LESSONS } from "./m8-workflow";
 import type { PeModule, Text } from "./types";
 
 const t = (uz: string, en: string): Text => ({ uz, en });
@@ -178,8 +180,19 @@ export const MODULES: PeModule[] = [
       "Ta’lim, dasturlash, kiberxavfsizlik, biznes yozishmalari va tasvir generatsiyasi uchun promptlar.",
       "Prompts for teaching, coding, cybersecurity, business writing and image generation.",
     ),
-    outcomes: [],
-    lessons: [],
+    outcomes: [
+      t(
+        "Ta’lim, dasturlash va biznes uchun ishonchli promptlar yozasiz",
+        "Write dependable prompts for teaching, coding and business",
+      ),
+      t(
+        "Xavfsizlik tahlilida modeldan to‘g‘ri foydalanasiz",
+        "Use models properly in security analysis",
+      ),
+      t("Tasvir uchun prompt tuzasiz", "Compose prompts for images"),
+    ],
+    lessons: M7_LESSONS,
+    checkpoint: "pe-7",
   },
   {
     slug: "workflow",
@@ -190,8 +203,16 @@ export const MODULES: PeModule[] = [
       "Prompt kutubxonasi, versiyalash, A/B sinov, narx va tezlik, etika va mas’uliyat.",
       "A prompt library, versioning, A/B tests, cost and latency, ethics and responsibility.",
     ),
-    outcomes: [],
-    lessons: [],
+    outcomes: [
+      t(
+        "Promptlarni shablon va versiya bilan boshqarasiz",
+        "Manage prompts with templates and versions",
+      ),
+      t("Narx va tezlikni optimallashtirasiz", "Optimise cost and latency"),
+      t("AI’dan mas’uliyatli foydalanasiz", "Use AI responsibly"),
+    ],
+    lessons: M8_LESSONS,
+    checkpoint: "pe-8",
   },
 ];
 
