@@ -146,6 +146,20 @@ export const CHECKPOINT_META: readonly CheckpointMeta[] = [
     href: "/akademiya/javascript#checkpoints",
     pass: 70,
   },
+  {
+    id: "jsstart-1",
+    lab: { uz: "JavaScript: birinchi qadamlar", en: "JavaScript: first steps" },
+    title: {
+      uz: "Nazorat: JavaScript’dagi birinchi qadamlar",
+      en: "Checkpoint: first steps in JavaScript",
+    },
+    covers: {
+      uz: "Barcha darslardan 10 ta oson savol",
+      en: "10 easy questions from every lesson",
+    },
+    href: "/akademiya/javascript-start#checkpoints",
+    pass: 70,
+  },
 
   {
     id: "ssh-1",

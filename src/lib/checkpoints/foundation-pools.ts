@@ -1916,3 +1916,144 @@ export const JS_POOL: PoolItem[] = [
     ),
   },
 ];
+
+export const JS_START_POOL: PoolItem[] = [
+  {
+    ask: g(
+      "Ekranga yozuv chiqaradigan buyruq qaysi?",
+      "Which instruction shows text on the screen?",
+    ),
+    right: g('console.log("Salom")', 'console.log("Hello")'),
+    wrong: [
+      g("print(Salom)", "print(Hello)"),
+      g('say "Salom"', 'say "Hello"'),
+      g("log.console(Salom)", "log.console(Hello)"),
+    ],
+    explain: g(
+      "console.log va matn qo‘shtirnoq ichida.",
+      "console.log, with the text in quotes.",
+    ),
+  },
+  {
+    ask: g(
+      "console.log(4 * 5) nimani chiqaradi?",
+      "What does console.log(4 * 5) print?",
+    ),
+    right: g("20", "20"),
+    wrong: [g("9", "9"), g("45", "45"), g("4 * 5", "4 * 5")],
+    explain: g("* — ko‘paytirish: 4 × 5 = 20.", "* multiplies: 4 × 5 = 20."),
+  },
+  {
+    ask: g(
+      'console.log("3" + "4") nimani chiqaradi?',
+      'What does console.log("3" + "4") print?',
+    ),
+    right: g("34", "34"),
+    wrong: [g("7", "7"), g("12", "12"), g("Xato", "An error")],
+    explain: g(
+      "Qo‘shtirnoq ichidagi raqamlar — matn, ular yopishadi.",
+      "Digits in quotes are text, and text sticks together.",
+    ),
+  },
+  {
+    ask: g(
+      'let ism = "Ali"; — bu qator nima qiladi?',
+      'let ism = "Ali"; — what does this line do?',
+    ),
+    right: g(
+      '“ism” nomli qutiga "Ali" ni soladi',
+      'Puts "Ali" in a box named “ism”',
+    ),
+    wrong: [
+      g("Ekranga Ali yozadi", "Shows Ali on the screen"),
+      g("Alini o‘chiradi", "Deletes Ali"),
+      g("Hech narsa qilmaydi", "Does nothing"),
+    ],
+    explain: g(
+      "let — o‘zgaruvchi (quti) yaratadi.",
+      "let creates a variable (a box).",
+    ),
+  },
+  {
+    ask: g(
+      "let ochko = 10; ochko = ochko + 5; — ochko endi nechchi?",
+      "let ochko = 10; ochko = ochko + 5; — what is ochko now?",
+    ),
+    right: g("15", "15"),
+    wrong: [g("10", "10"), g("5", "5"), g("105", "105")],
+    explain: g("Eski qiymatga 5 qo‘shildi.", "5 was added to the old value."),
+  },
+  {
+    ask: g(
+      "console.log(8 > 3) nimani chiqaradi?",
+      "What does console.log(8 > 3) print?",
+    ),
+    right: g("true", "true"),
+    wrong: [g("false", "false"), g("8", "8"), g("3", "3")],
+    explain: g(
+      "8 haqiqatan 3 dan katta — rost.",
+      "8 really is bigger than 3 — true.",
+    ),
+  },
+  {
+    ask: g(
+      "if (shart) { ... } ichidagi kod qachon ishlaydi?",
+      "When does the code inside if (condition) { ... } run?",
+    ),
+    right: g("Shart true bo‘lganda", "When the condition is true"),
+    wrong: [
+      g("Har doim", "Always"),
+      g("Shart false bo‘lganda", "When the condition is false"),
+      g("Hech qachon", "Never"),
+    ],
+    explain: g(
+      "else qismi esa shart false bo‘lganda ishlaydi.",
+      "The else part runs when the condition is false.",
+    ),
+  },
+  {
+    ask: g(
+      "for (let i = 1; i <= 3; i++) — sikl necha marta aylanadi?",
+      "for (let i = 1; i <= 3; i++) — how many times does it loop?",
+    ),
+    right: g("3 marta", "3 times"),
+    wrong: [
+      g("1 marta", "Once"),
+      g("2 marta", "2 times"),
+      g("4 marta", "4 times"),
+    ],
+    explain: g("i = 1, 2, 3.", "i = 1, 2, 3."),
+  },
+  {
+    ask: g(
+      "function salom() { ... } yozilgan. Uni qanday ishga tushiramiz?",
+      "function salom() { ... } is written. How do we run it?",
+    ),
+    right: g("salom();", "salom();"),
+    wrong: [
+      g("salom", "salom"),
+      g("run salom", "run salom"),
+      g("O‘zi ishlaydi", "It runs by itself"),
+    ],
+    explain: g(
+      "Funksiya nomi va () bilan chaqiriladi.",
+      "A function is called by its name and ().",
+    ),
+  },
+  {
+    ask: g(
+      'function salom(ism) { console.log("Salom, " + ism); } salom("Vali"); — nima chiqadi?',
+      'function salom(ism) { console.log("Salom, " + ism); } salom("Vali"); — what is printed?',
+    ),
+    right: g("Salom, Vali", "Salom, Vali"),
+    wrong: [
+      g("Salom, ism", "Salom, ism"),
+      g("Vali", "Vali"),
+      g("Hech narsa", "Nothing"),
+    ],
+    explain: g(
+      'Chaqirilganda ism = "Vali" bo‘ladi.',
+      'When called, ism = "Vali".',
+    ),
+  },
+];

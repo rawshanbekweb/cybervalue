@@ -151,7 +151,7 @@ function StepNote({ step }: { step: Step | undefined }) {
   }
 }
 
-function JsWidget({
+export function JsWidget({
   widget,
   onSolved,
 }: { widget: Extract<Widget, { type: "js" }> } & WidgetProps) {

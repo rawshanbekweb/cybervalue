@@ -87,3 +87,24 @@ test("the JavaScript lab runs code and plays it back through memory and the call
   await pass(page);
   await audit(page, "the call stack mid-run");
 });
+
+test("the beginners' JavaScript lab changes one thing at a time", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/akademiya/javascript-start#lesson/3");
+  await run(page, 'let ism = "Madina";\nconsole.log("Salom, " + ism);');
+  await expect(page.locator(".js-console-body")).toContainText("Salom, Madina");
+  await expect(page.locator(".js-frame")).toContainText("Madina");
+  await expect(page.locator(".bb-goals li.met")).toHaveCount(3);
+  await pass(page);
+  await audit(page, "beginners' lesson 3");
+
+  await page.goto("/akademiya/javascript-start#lesson/7");
+  await run(
+    page,
+    'for (let i = 1; i <= 5; i++) {\n  console.log("Salom!");\n}',
+  );
+  await expect(page.locator(".js-console-body .js-out")).toHaveCount(5);
+  await pass(page);
+});

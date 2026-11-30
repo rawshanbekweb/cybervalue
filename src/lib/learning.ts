@@ -68,6 +68,7 @@ import { LESSONS as HTTPS_LESSONS } from "@/lib/https-basics/curriculum";
 import { LESSONS as BASH_LESSONS } from "@/lib/bash-basics/curriculum";
 import { LESSONS as GIT_LESSONS } from "@/lib/git-basics/curriculum";
 import { LESSONS as JS_LESSONS } from "@/lib/js-basics/curriculum";
+import { LESSONS as JS_START_LESSONS } from "@/lib/js-start/curriculum";
 import { LESSONS as CRYPTO_LESSONS } from "@/lib/crypto-basics/curriculum";
 import { LESSONS as SSH_LESSONS } from "@/lib/ssh-basics/curriculum";
 import {
@@ -209,6 +210,23 @@ export function getLearningTracks() {
       level: "Beginner",
       lessons: GIT_LESSONS.map(({ id, title }) => ({ id, title: title.en })),
       modules: GIT_LESSONS.map(({ group }) => group.en).filter(
+        (group, i, all) => all.indexOf(group) === i,
+      ),
+    },
+    {
+      id: "javascript-start",
+      title: "JavaScript: first steps",
+      category: "Development",
+      description:
+        "A gentle start for complete beginners: text, sums, variables, if, loops and a first function. Every lesson starts from working code — change one small thing, press Run and watch it run step by step.",
+      href: "/akademiya/javascript-start",
+      progressKey: LAB_PROGRESS["javascript-start"].key,
+      level: "Beginner",
+      lessons: JS_START_LESSONS.map(({ id, title }) => ({
+        id,
+        title: title.en,
+      })),
+      modules: JS_START_LESSONS.map(({ group }) => group.en).filter(
         (group, i, all) => all.indexOf(group) === i,
       ),
     },

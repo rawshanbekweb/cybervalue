@@ -90,6 +90,12 @@ export const SECTIONS = [
     href: "/akademiya/git",
   },
   {
+    id: "javascript-start",
+    group: "lab",
+    label: "JavaScript: first steps (beginners)",
+    href: "/akademiya/javascript-start",
+  },
+  {
     id: "javascript",
     group: "lab",
     label: "JavaScript basics and functions (animated)",

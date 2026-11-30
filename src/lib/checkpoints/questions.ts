@@ -92,6 +92,7 @@ import {
   BASH_POOL,
   GIT_POOL,
   JS_POOL,
+  JS_START_POOL,
   CRYPTO_POOL,
   HTTP_BASICS_POOL,
   HTTPS_POOL,
@@ -697,6 +698,7 @@ const BUILDERS: Record<string, (r: Random) => Question[]> = {
   "bash-1": (r) => tenFrom(r, BASH_POOL),
   "git-1": (r) => tenFrom(r, GIT_POOL),
   "js-1": (r) => tenFrom(r, JS_POOL),
+  "jsstart-1": (r) => tenFrom(r, JS_START_POOL),
   "ssh-1": (r) => tenFrom(r, SSH_POOL),
   "crypto-1": (r) => tenFrom(r, CRYPTO_POOL),
   "http-1": (r) =>

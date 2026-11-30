@@ -165,3 +165,36 @@ test("lesson 9 starts with the scope error it teaches", () => {
   assert.equal(start.error?.kind, "ReferenceError");
   assert.equal(start.error?.message, "qadam is not defined");
 });
+
+const START_SOLUTIONS: Record<number, string> = {
+  1: 'console.log("Salom, men Aziza");',
+  2: 'console.log(2 + 3);\nconsole.log("2" + "3");\nconsole.log(12 * 3);\nconsole.log(20 / 5);',
+  3: 'let ism = "Madina";\nconsole.log("Salom, " + ism);',
+  4: "let ochko = 0;\nochko = ochko + 10;\nochko = ochko + 10;\nochko = ochko + 10;\nconsole.log(ochko);",
+  6: 'const yosh = 5;\nif (yosh >= 7) {\n  console.log("Maktabga boradi");\n} else {\n  console.log("Bog‘chaga boradi");\n}',
+  7: 'for (let i = 1; i <= 5; i++) {\n  console.log("Salom!");\n}',
+  8: 'function salom() {\n  console.log("Salom, do‘stim!");\n}\nsalom();\nsalom();\nsalom();',
+  9: 'function salom(ism) {\n  console.log("Salom, " + ism + "!");\n}\nsalom("Ali");\nsalom("Madina");\nsalom("Sardor");',
+};
+
+test("the beginners' lab: every code lesson works from its start and can be solved", async () => {
+  const { LESSONS: START } = await import("../src/lib/js-start/curriculum");
+  assert.equal(START.length, 10);
+  for (const lesson of START) {
+    if (lesson.widget.type !== "js") continue;
+    const start = runJs(lesson.widget.start);
+    // Gentle: the starting code always runs.
+    assert.equal(
+      start.error,
+      undefined,
+      `lesson ${lesson.id} starts without errors`,
+    );
+    assert.ok(
+      !lesson.widget.goals.every((g) => g.check(start)),
+      `lesson ${lesson.id} isn't solved from the start`,
+    );
+    const solved = runJs(START_SOLUTIONS[lesson.id]);
+    for (const goal of lesson.widget.goals)
+      assert.ok(goal.check(solved), `lesson ${lesson.id}: ${goal.label.en}`);
+  }
+});
