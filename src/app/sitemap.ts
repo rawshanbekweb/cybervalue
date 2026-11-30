@@ -36,6 +36,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "/akademiya/bash/video",
       "/akademiya/git",
       "/akademiya/git/video",
+      "/akademiya/javascript",
+      "/akademiya/javascript-start",
       "/akademiya/ssh",
       "/akademiya/crypto",
       "/akademiya/crypto/video",
