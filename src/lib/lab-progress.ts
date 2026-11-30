@@ -70,6 +70,7 @@ export const LAB_PROGRESS = {
   https: { key: "cybervalue:https:progress:v1", total: 9 },
   bash: { key: "cybervalue:bash:progress:v1", total: 9 },
   git: { key: "cybervalue:git:progress:v1", total: 12 },
+  javascript: { key: "cybervalue:javascript:progress:v1", total: 12 },
   ssh: { key: "cybervalue:ssh:progress:v1", total: 8 },
   crypto: { key: "cybervalue:crypto:progress:v1", total: 11 },
   scams: { key: "cybervalue:scams:progress:v1", total: 8 },
@@ -124,6 +125,11 @@ export const LAB_META: {
     id: "git",
     title: { uz: "Git va GitHub", en: "Git and GitHub" },
     href: "/akademiya/git",
+  },
+  {
+    id: "javascript",
+    title: { uz: "JavaScript asoslari", en: "JavaScript basics" },
+    href: "/akademiya/javascript",
   },
   {
     id: "ssh",

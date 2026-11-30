@@ -1719,3 +1719,200 @@ export const GIT_POOL: PoolItem[] = [
     ),
   },
 ];
+
+export const JS_POOL: PoolItem[] = [
+  {
+    ask: g(
+      "console.log(2 + 3) nimani chiqaradi?",
+      "What does console.log(2 + 3) print?",
+    ),
+    right: g("5", "5"),
+    wrong: [g("23", "23"), g("2 + 3", "2 + 3"), g("undefined", "undefined")],
+    explain: g(
+      "Qavs ichidagi ifoda avval hisoblanadi, keyin natija chiqadi.",
+      "The expression in the brackets is worked out first, then the result is printed.",
+    ),
+  },
+  {
+    ask: g(
+      'console.log("5" + 3) nimani chiqaradi?',
+      'What does console.log("5" + 3) print?',
+    ),
+    right: g("53", "53"),
+    wrong: [g("8", "8"), g("2", "2"), g("TypeError", "TypeError")],
+    explain: g(
+      "Bir tomoni matn bo‘lsa, + ularni yopishtiradi: son ham matnga aylanadi.",
+      "If one side is text, + joins them: the number becomes text too.",
+    ),
+  },
+  {
+    ask: g(
+      "const x = 1; x = 2; — nima bo‘ladi?",
+      "const x = 1; x = 2; — what happens?",
+    ),
+    right: g(
+      "TypeError: const o‘zgaruvchiga qayta qiymat berib bo‘lmaydi",
+      "TypeError: a const can’t be assigned again",
+    ),
+    wrong: [
+      g("x 2 ga teng bo‘ladi", "x becomes 2"),
+      g("x 1 bo‘lib qoladi, xato chiqmaydi", "x stays 1 with no error"),
+      g("x undefined bo‘ladi", "x becomes undefined"),
+    ],
+    explain: g(
+      "O‘zgaradigan qiymat uchun let ishlating.",
+      "Use let for a value that changes.",
+    ),
+  },
+  {
+    ask: g('typeof "42" nima qaytaradi?', 'What does typeof "42" return?'),
+    right: g('"string"', '"string"'),
+    wrong: [
+      g('"number"', '"number"'),
+      g('"object"', '"object"'),
+      g("42", "42"),
+    ],
+    explain: g(
+      "Qo‘shtirnoq ichidagi hamma narsa matn — string.",
+      "Anything in quotes is text — a string.",
+    ),
+  },
+  {
+    ask: g('5 === "5" natijasi?', 'What is 5 === "5"?'),
+    right: g("false", "false"),
+    wrong: [
+      g("true", "true"),
+      g("undefined", "undefined"),
+      g("Xato", "An error"),
+    ],
+    explain: g(
+      "=== qiymat bilan birga turni ham tekshiradi: son va matn har xil.",
+      "=== checks the type as well as the value: a number and a string differ.",
+    ),
+  },
+  {
+    ask: g(
+      "for (let i = 0; i < 3; i++) — sikl tanasi necha marta bajariladi?",
+      "for (let i = 0; i < 3; i++) — how many times does the body run?",
+    ),
+    right: g("3 marta (i = 0, 1, 2)", "3 times (i = 0, 1, 2)"),
+    wrong: [
+      g("2 marta", "2 times"),
+      g("4 marta", "4 times"),
+      g("Cheksiz", "Forever"),
+    ],
+    explain: g(
+      "i 3 ga yetganda i < 3 yolg‘on bo‘ladi va sikl to‘xtaydi.",
+      "When i reaches 3, i < 3 is false and the loop stops.",
+    ),
+  },
+  {
+    ask: g(
+      "function f() { ... } — bu qator nima qiladi?",
+      "function f() { ... } — what does this line do?",
+    ),
+    right: g(
+      "Funksiyani e’lon qiladi; ichidagi kod f() chaqirilganda ishlaydi",
+      "Declares the function; its code runs when f() is called",
+    ),
+    wrong: [
+      g("Funksiyani darhol bajaradi", "Runs the function at once"),
+      g("f nomli o‘zgaruvchini o‘chiradi", "Deletes a variable named f"),
+      g("Funksiyani konsolga chiqaradi", "Prints the function to the console"),
+    ],
+    explain: g(
+      "E’lon qilish — retseptni yozish, chaqirish — pishirish.",
+      "Declaring is writing the recipe; calling is cooking it.",
+    ),
+  },
+  {
+    ask: g(
+      "function k(n) { return n * n; } — console.log(k(4)) nimani chiqaradi?",
+      "function k(n) { return n * n; } — what does console.log(k(4)) print?",
+    ),
+    right: g("16", "16"),
+    wrong: [g("8", "8"), g("n * n", "n * n"), g("undefined", "undefined")],
+    explain: g(
+      "n = 4 bo‘ladi, return 4 * 4 ni chaqirilgan joyga qaytaradi.",
+      "n becomes 4 and return hands 4 * 4 back to the call.",
+    ),
+  },
+  {
+    ask: g(
+      "return bo‘lmagan funksiya nima qaytaradi?",
+      "What does a function without return give back?",
+    ),
+    right: g("undefined", "undefined"),
+    wrong: [
+      g("0", "0"),
+      g("null", "null"),
+      g("Oxirgi qatordagi qiymatni", "The value on its last line"),
+    ],
+    explain: g(
+      "console.log faqat ko‘rsatadi; qiymat qaytarish uchun return kerak.",
+      "console.log only shows; returning a value needs return.",
+    ),
+  },
+  {
+    ask: g(
+      "Funksiya ichida let bilan e’lon qilingan o‘zgaruvchini tashqarida o‘qisak?",
+      "What if we read, outside, a variable declared with let inside a function?",
+    ),
+    right: g(
+      "ReferenceError: … is not defined",
+      "ReferenceError: … is not defined",
+    ),
+    wrong: [
+      g("Oxirgi qiymati chiqadi", "Its last value is printed"),
+      g("undefined chiqadi", "undefined is printed"),
+      g("0 chiqadi", "0 is printed"),
+    ],
+    explain: g(
+      "Lokal o‘zgaruvchi faqat funksiya ishlayotganda va uning ichida bor.",
+      "A local variable exists only inside the function, while it runs.",
+    ),
+  },
+  {
+    ask: g(
+      "const ikki = (x) => x * 2; — ikki(5) nima qaytaradi?",
+      "const double = (x) => x * 2; — what does double(5) return?",
+    ),
+    right: g("10", "10"),
+    wrong: [g("undefined", "undefined"), g("52", "52"), g("x * 2", "x * 2")],
+    explain: g(
+      "Arrow funksiyada tana bitta ifoda bo‘lsa, uning qiymati avtomatik qaytadi.",
+      "When an arrow function’s body is one expression, its value is returned automatically.",
+    ),
+  },
+  {
+    ask: g(
+      "[1, 2, 3].map((n) => n * 10) natijasi?",
+      "What is [1, 2, 3].map((n) => n * 10)?",
+    ),
+    right: g("[10, 20, 30]", "[10, 20, 30]"),
+    wrong: [g("60", "60"), g("[1, 2, 3]", "[1, 2, 3]"), g("[10]", "[10]")],
+    explain: g(
+      "map har element uchun funksiyani chaqirib, natijalardan yangi massiv yasaydi.",
+      "map calls the function for each item and builds a new array from the results.",
+    ),
+  },
+  {
+    ask: g(
+      "Rekursiv funksiyada to‘xtash sharti bo‘lmasa nima bo‘ladi?",
+      "What happens if a recursive function has no stopping condition?",
+    ),
+    right: g(
+      "RangeError: Maximum call stack size exceeded",
+      "RangeError: Maximum call stack size exceeded",
+    ),
+    wrong: [
+      g("Funksiya 0 qaytaradi", "The function returns 0"),
+      g("Hech narsa, u o‘zi to‘xtaydi", "Nothing, it stops by itself"),
+      g("SyntaxError", "SyntaxError"),
+    ],
+    explain: g(
+      "Har chaqiruv stack’ka frame qo‘shadi; ular cheksiz ko‘paysa, stack to‘lib ketadi.",
+      "Each call adds a frame to the stack; if they never stop, the stack overflows.",
+    ),
+  },
+];

@@ -67,6 +67,7 @@ import { LESSONS as HTTP_BASICS_LESSONS } from "@/lib/http-basics/curriculum";
 import { LESSONS as HTTPS_LESSONS } from "@/lib/https-basics/curriculum";
 import { LESSONS as BASH_LESSONS } from "@/lib/bash-basics/curriculum";
 import { LESSONS as GIT_LESSONS } from "@/lib/git-basics/curriculum";
+import { LESSONS as JS_LESSONS } from "@/lib/js-basics/curriculum";
 import { LESSONS as CRYPTO_LESSONS } from "@/lib/crypto-basics/curriculum";
 import { LESSONS as SSH_LESSONS } from "@/lib/ssh-basics/curriculum";
 import {
@@ -208,6 +209,20 @@ export function getLearningTracks() {
       level: "Beginner",
       lessons: GIT_LESSONS.map(({ id, title }) => ({ id, title: title.en })),
       modules: GIT_LESSONS.map(({ group }) => group.en).filter(
+        (group, i, all) => all.indexOf(group) === i,
+      ),
+    },
+    {
+      id: "javascript",
+      title: "JavaScript basics and functions",
+      category: "Development",
+      description:
+        "Variables, types, operators, conditions and loops, then functions: parameters, return, scope, arrow functions, callbacks and recursion — with every run played back step by step through memory and the call stack.",
+      href: "/akademiya/javascript",
+      progressKey: LAB_PROGRESS.javascript.key,
+      level: "Beginner",
+      lessons: JS_LESSONS.map(({ id, title }) => ({ id, title: title.en })),
+      modules: JS_LESSONS.map(({ group }) => group.en).filter(
         (group, i, all) => all.indexOf(group) === i,
       ),
     },
