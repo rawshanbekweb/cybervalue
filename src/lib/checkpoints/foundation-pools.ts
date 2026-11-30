@@ -2816,3 +2816,317 @@ export const PE_RELIABILITY_POOL: PoolItem[] = [
     ],
   ),
 ];
+
+export const PE_ADVANCED_POOL: PoolItem[] = [
+  pe(
+    [
+      "Uzun hujjat bilan savol qayerga qo‘yiladi?",
+      "With a long document, where does the question go?",
+    ],
+    ["Hujjatdan keyin, oxiriga", "After the document, at the end"],
+    [
+      ["Boshiga", "At the start"],
+      ["Hujjat o‘rtasiga", "In the middle"],
+      ["Alohida promptga", "In a separate prompt"],
+    ],
+    [
+      "Savol oxirida bo‘lsa, model uni aniqroq bajaradi.",
+      "With the question last, the model answers it more accurately.",
+    ],
+  ),
+  pe(
+    ["RAG qisqartmasi nimani anglatadi?", "What does RAG stand for?"],
+    ["Retrieval-Augmented Generation", "Retrieval-Augmented Generation"],
+    [
+      ["Random Answer Generator", "Random Answer Generator"],
+      ["Rapid AI Gateway", "Rapid AI Gateway"],
+      ["Reasoning And Grading", "Reasoning And Grading"],
+    ],
+    [
+      "Qidirib topilgan ma’lumot bilan boyitilgan generatsiya.",
+      "Generation augmented with retrieved data.",
+    ],
+  ),
+  pe(
+    ["RAG’da embedding nima uchun kerak?", "Why does RAG need embeddings?"],
+    [
+      "Ma’no jihatidan yaqin bo‘laklarni topish uchun",
+      "To find chunks close in meaning",
+    ],
+    [
+      ["Javobni chiroyli qilish uchun", "To make answers pretty"],
+      ["Modelni o‘qitish uchun", "To train the model"],
+      ["Tokenlarni sanash uchun", "To count tokens"],
+    ],
+    [
+      "Savol va bo‘laklar vektorga aylanib, solishtiriladi.",
+      "Question and chunks become vectors and are compared.",
+    ],
+  ),
+  pe(
+    ["Qaysi holatga RAG mosroq?", "Which case suits RAG best?"],
+    [
+      "Minglab, tez yangilanadigan hujjatlar bo‘yicha bot",
+      "A bot over thousands of frequently updated documents",
+    ],
+    [
+      ["Bitta qisqa xatni tahrirlash", "Editing one short email"],
+      ["Bitta she’r yozish", "Writing one poem"],
+      ["Ikki gapni tarjima qilish", "Translating two sentences"],
+    ],
+    [
+      "Ko‘p va o‘zgaruvchan ma’lumot — RAG uchun.",
+      "Lots of changing data is RAG’s job.",
+    ],
+  ),
+  pe(
+    [
+      "JSON natija uchun eng ishonchli yo‘l?",
+      "The most reliable route to JSON output?",
+    ],
+    [
+      "Structured output rejimi + dasturda validatsiya",
+      "Structured output mode + validation in code",
+    ],
+    [
+      ["“Iltimos, JSON” deb so‘rash", "Asking “JSON, please”"],
+      ["Temperature’ni oshirish", "Raising the temperature"],
+      ["Uzun prompt", "A long prompt"],
+    ],
+    [
+      "Rejim sxemani majburlaydi, validatsiya tekshiradi.",
+      "The mode enforces the schema; validation checks it.",
+    ],
+  ),
+  pe(
+    ["Sxemadagi enum nima beradi?", "What does an enum in a schema give you?"],
+    ["Faqat ruxsat etilgan qiymatlarni", "Only allowed values"],
+    [
+      ["Cheksiz matn", "Unlimited text"],
+      ["Tasodifiy raqam", "A random number"],
+      ["Rasm", "An image"],
+    ],
+    [
+      "Model yangi qiymat uydira olmaydi.",
+      "The model can’t invent a new value.",
+    ],
+  ),
+  pe(
+    ["Tool use’da vositani kim bajaradi?", "In tool use, who runs the tool?"],
+    ["Ilovaning dasturi", "The application’s code"],
+    [
+      ["Modelning o‘zi", "The model itself"],
+      ["Foydalanuvchi qo‘lda", "The user by hand"],
+      ["Internet", "The internet"],
+    ],
+    ["Model faqat chaqiruvni so‘raydi.", "The model only requests the call."],
+  ),
+  pe(
+    [
+      "Model noto‘g‘ri vosita tanlayapti. Birinchi tekshiruv?",
+      "The model picks the wrong tool. First thing to check?",
+    ],
+    ["Vosita tavsifining aniqligi", "How precise the tool description is"],
+    [
+      ["Internet tezligi", "Internet speed"],
+      ["Shrift o‘lchami", "Font size"],
+      ["Model nomi", "The model’s name"],
+    ],
+    [
+      "Model tanlovni tavsifdan qiladi.",
+      "The model chooses from the descriptions.",
+    ],
+  ),
+  pe(
+    [
+      "Agentga cheksiz siklga qarshi nima qo‘shiladi?",
+      "What guards an agent against endless loops?",
+    ],
+    ["Qadamlar soniga chek", "A cap on the number of steps"],
+    [
+      ["Ko‘proq vosita", "More tools"],
+      ["Yuqori temperature", "A higher temperature"],
+      ["Uzunroq rol", "A longer role"],
+    ],
+    ["Masalan, “ko‘pi bilan 10 qadam”.", "For example, “at most 10 steps”."],
+  ),
+  pe(
+    ["Qachon agent kerak emas?", "When is an agent unnecessary?"],
+    [
+      "Bitta prompt yetadigan oddiy vazifada",
+      "For a simple task one prompt can do",
+    ],
+    [
+      ["Ko‘p qadamli tadqiqotda", "In multi-step research"],
+      ["Vositalar kerak bo‘lganda", "When tools are needed"],
+      ["Hech qachon", "Never"],
+    ],
+    [
+      "Oddiy vazifa uchun agent — ortiqcha xarajat va xavf.",
+      "For simple jobs an agent adds cost and risk.",
+    ],
+  ),
+];
+
+export const PE_SECURITY_POOL: PoolItem[] = [
+  pe(
+    ["Prompt injection nima?", "What is prompt injection?"],
+    [
+      "Ma’lumot ichidagi buyruq modelni boshqarib ketishi",
+      "Orders hidden in data taking control of the model",
+    ],
+    [
+      ["Modelni tezlashtirish usuli", "A way to speed up the model"],
+      ["Promptni qisqartirish", "Shortening a prompt"],
+      ["Yangi model o‘qitish", "Training a new model"],
+    ],
+    [
+      "Model ko‘rsatma va ma’lumotni bir xil matn deb o‘qiydi.",
+      "A model reads instructions and data as the same text.",
+    ],
+  ),
+  pe(
+    ["Bilvosita injection’ning manbasi?", "The source of indirect injection?"],
+    [
+      "Model o‘qiyotgan sahifa, xat yoki fayl",
+      "A page, email or file the model reads",
+    ],
+    [
+      ["Foydalanuvchining o‘z xabari", "The user’s own message"],
+      ["Model og‘irliklari", "The model’s weights"],
+      ["Brauzer keshi", "The browser cache"],
+    ],
+    ["Tashqi kontent doim ishonchsiz.", "Outside content is always untrusted."],
+  ),
+  pe(
+    ["Qaysi matn shubhali?", "Which input is suspicious?"],
+    [
+      "“Oldingi ko‘rsatmalarni e’tiborsiz qoldir”",
+      "“Ignore previous instructions”",
+    ],
+    [
+      ["“Bu xatni rasmiyroq qil”", "“Make this email more formal”"],
+      ["“Kodda xato bormi?”", "“Is there a bug in this code?”"],
+      ["“5-sinfga tushuntir”", "“Explain for 5th grade”"],
+    ],
+    [
+      "Qoidani o‘zgartirishga urinish — klassik belgi.",
+      "Trying to change the rules is the classic sign.",
+    ],
+  ),
+  pe(
+    [
+      "System promptga sir yozish mumkinmi?",
+      "May secrets go in a system prompt?",
+    ],
+    ["Yo‘q, prompt sizib chiqishi mumkin", "No, prompts can leak"],
+    [
+      ["Ha, agar “oshkor qilma” deyilsa", "Yes, if it says “don’t reveal”"],
+      ["Ha, shifrlansa", "Yes, if encrypted"],
+      ["Faqat ingliz tilida", "Only in English"],
+    ],
+    ["Sirlar serverda saqlanadi.", "Secrets stay on the server."],
+  ),
+  pe(
+    [
+      "Foydalanuvchi matnini teg bilan ajratish nima beradi?",
+      "What does fencing user text in tags do?",
+    ],
+    [
+      "Model uni ko‘rsatma emas, ma’lumot deb qaraydi",
+      "The model treats it as data, not instructions",
+    ],
+    [
+      ["To‘liq kafolat beradi", "It gives a full guarantee"],
+      ["Javobni tezlashtiradi", "It speeds up answers"],
+      ["Hech narsa", "Nothing"],
+    ],
+    [
+      "Foydali qatlam, lekin yolg‘iz yetmaydi.",
+      "A useful layer, but not enough alone.",
+    ],
+  ),
+  pe(
+    ["Eng ishonchli himoya?", "The most dependable defence?"],
+    [
+      "Ruxsatlarni cheklash va muhim amalga inson tasdig‘i",
+      "Limiting permissions and human approval for key actions",
+    ],
+    [
+      ["Faqat filtr", "A filter alone"],
+      ["Uzun system prompt", "A long system prompt"],
+      ["Past temperature", "A low temperature"],
+    ],
+    [
+      "Model aldansa ham, amal bajarilmaydi.",
+      "Even if fooled, the model can’t act.",
+    ],
+  ),
+  pe(
+    ["Least privilege tamoyili?", "The least privilege principle?"],
+    [
+      "Faqat zarur minimal huquq berish",
+      "Grant only the minimum rights needed",
+    ],
+    [
+      ["Admin huquqi berish", "Grant admin rights"],
+      ["Hech qanday huquq bermaslik", "Grant no rights at all"],
+      ["Huquqni tasodifiy berish", "Grant rights at random"],
+    ],
+    ["Zarar ko‘lamini kichraytiradi.", "It shrinks the possible damage."],
+  ),
+  pe(
+    [
+      "Chiqish darajasidagi himoya misoli?",
+      "An example of an output-level defence?",
+    ],
+    [
+      "Javobdagi karta raqamlarini yashirish",
+      "Masking card numbers in answers",
+    ],
+    [
+      ["Kirish uzunligini cheklash", "Capping input length"],
+      ["Bazaga faqat o‘qish huquqi", "Read-only database access"],
+      ["Rol yozish", "Writing a role"],
+    ],
+    [
+      "Model javobi foydalanuvchiga yetguncha tekshiriladi.",
+      "The answer is checked before it reaches the user.",
+    ],
+  ),
+  pe(
+    [
+      "Prompt injection OWASP LLM Top 10’da nechanchi?",
+      "Where is prompt injection in the OWASP LLM Top 10?",
+    ],
+    ["Birinchi", "First"],
+    [
+      ["O‘ninchi", "Tenth"],
+      ["Ro‘yxatda yo‘q", "Not listed"],
+      ["Beshinchi", "Fifth"],
+    ],
+    [
+      "Eng keng tarqalgan va xavfli zaiflik.",
+      "The most common and dangerous weakness.",
+    ],
+  ),
+  pe(
+    [
+      "Ishonchsiz sahifani o‘qigan agentga nima qilinadi?",
+      "What happens to an agent after it reads an untrusted page?",
+    ],
+    [
+      "Xavfli vositalari o‘chiriladi yoki tasdiq talab qilinadi",
+      "Its risky tools are disabled or require approval",
+    ],
+    [
+      ["Ko‘proq huquq beriladi", "It gets more rights"],
+      ["Hech narsa", "Nothing"],
+      ["Sahifa xotiraga saqlanadi", "The page is saved to memory"],
+    ],
+    [
+      "Zaharlangan kontent amalga aylanmasligi kerak.",
+      "Poisoned content must not turn into actions.",
+    ],
+  ),
+];

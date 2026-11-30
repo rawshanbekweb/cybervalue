@@ -216,6 +216,34 @@ export const CHECKPOINT_META: readonly CheckpointMeta[] = [
     href: "/prompt-engineering/reliability#checkpoints",
     pass: 70,
   },
+  {
+    id: "pe-5",
+    lab: {
+      uz: "Prompt engineering: ilg‘or texnikalar",
+      en: "Prompt engineering: advanced techniques",
+    },
+    title: {
+      uz: "Nazorat: RAG, vositalar va agentlar",
+      en: "Checkpoint: RAG, tools and agents",
+    },
+    covers: { uz: "5-moduldan 10 savol", en: "10 questions from module 5" },
+    href: "/prompt-engineering/advanced#checkpoints",
+    pass: 70,
+  },
+  {
+    id: "pe-6",
+    lab: {
+      uz: "Prompt engineering: xavfsizlik",
+      en: "Prompt engineering: security",
+    },
+    title: {
+      uz: "Nazorat: prompt injection va himoya",
+      en: "Checkpoint: prompt injection and defence",
+    },
+    covers: { uz: "6-moduldan 10 savol", en: "10 questions from module 6" },
+    href: "/prompt-engineering/security#checkpoints",
+    pass: 70,
+  },
 
   {
     id: "ssh-1",

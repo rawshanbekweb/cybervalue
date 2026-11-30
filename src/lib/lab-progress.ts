@@ -75,6 +75,8 @@ export const LAB_PROGRESS = {
   "pe-clarity": { key: "cybervalue:pe-clarity:progress:v1", total: 8 },
   "pe-reasoning": { key: "cybervalue:pe-reasoning:progress:v1", total: 8 },
   "pe-reliability": { key: "cybervalue:pe-reliability:progress:v1", total: 7 },
+  "pe-advanced": { key: "cybervalue:pe-advanced:progress:v1", total: 8 },
+  "pe-security": { key: "cybervalue:pe-security:progress:v1", total: 7 },
   "javascript-start": {
     key: "cybervalue:javascript-start:progress:v1",
     total: 10,
@@ -165,6 +167,22 @@ export const LAB_META: {
       en: "Prompt engineering: reliability",
     },
     href: "/prompt-engineering/reliability",
+  },
+  {
+    id: "pe-advanced",
+    title: {
+      uz: "Prompt engineering: ilg‘or texnikalar",
+      en: "Prompt engineering: advanced techniques",
+    },
+    href: "/prompt-engineering/advanced",
+  },
+  {
+    id: "pe-security",
+    title: {
+      uz: "Prompt engineering: xavfsizlik",
+      en: "Prompt engineering: security",
+    },
+    href: "/prompt-engineering/security",
   },
   {
     id: "javascript-start",

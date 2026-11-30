@@ -4,6 +4,8 @@ import { M1_LESSONS } from "./m1-foundations";
 import { M2_LESSONS } from "./m2-clarity";
 import { M3_LESSONS } from "./m3-reasoning";
 import { M4_LESSONS } from "./m4-reliability";
+import { M5_LESSONS } from "./m5-advanced";
+import { M6_LESSONS } from "./m6-security";
 import type { PeModule, Text } from "./types";
 
 const t = (uz: string, en: string): Text => ({ uz, en });
@@ -124,8 +126,22 @@ export const MODULES: PeModule[] = [
       "Uzun kontekst, RAG, vositalar (tool use), structured output va agentlar.",
       "Long context, RAG, tool use, structured output and agents.",
     ),
-    outcomes: [],
-    lessons: [],
+    outcomes: [
+      t(
+        "Uzun hujjatlar va RAG uchun prompt tuzasiz",
+        "Write prompts for long documents and RAG",
+      ),
+      t(
+        "Dastur o‘qiydigan JSON natija olasiz",
+        "Get JSON output that code can read",
+      ),
+      t(
+        "Vositalar va agentlarni xavfsiz loyihalaysiz",
+        "Design tools and agents safely",
+      ),
+    ],
+    lessons: M5_LESSONS,
+    checkpoint: "pe-5",
   },
   {
     slug: "security",
@@ -139,8 +155,19 @@ export const MODULES: PeModule[] = [
       "Prompt injection, bilvosita injection, ma’lumot sizishi, guardrails va xavfsiz LLM ilovalari.",
       "Prompt injection, indirect injection, data leaks, guardrails and safe LLM apps.",
     ),
-    outcomes: [],
-    lessons: [],
+    outcomes: [
+      t(
+        "Direct va indirect prompt injection’ni taniysiz",
+        "Recognise direct and indirect prompt injection",
+      ),
+      t("Himoyalangan system prompt yozasiz", "Write a hardened system prompt"),
+      t(
+        "LLM ilovasiga ko‘p qatlamli himoya qurasiz",
+        "Build layered defences into an LLM app",
+      ),
+    ],
+    lessons: M6_LESSONS,
+    checkpoint: "pe-6",
   },
   {
     slug: "practice",
