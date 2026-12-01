@@ -454,7 +454,7 @@ export function PeLibrary() {
             </span>
             <h2>{text(p.title)}</h2>
             <p>{text(p.use)}</p>
-            <pre>{p.prompt[locale]}</pre>
+            <pre tabIndex={0}>{p.prompt[locale]}</pre>
             <div className="pe-row">
               <button
                 type="button"

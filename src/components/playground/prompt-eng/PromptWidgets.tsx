@@ -406,7 +406,9 @@ export function CompareWidget({
                 <span className="pe-badge">{t("better")}</span>
               )}
             </h4>
-            <pre className="pe-prompt-text">{r[side].prompt}</pre>
+            <pre className="pe-prompt-text" tabIndex={0}>
+              {r[side].prompt}
+            </pre>
             {choice ? (
               <div className="pe-output">
                 <span className="pe-output-label">{t("Model’s answer")}</span>
@@ -488,7 +490,9 @@ export function EvalWidget({
                 </span>
               )}
             </h4>
-            <pre className="pe-prompt-text">{v.prompt}</pre>
+            <pre className="pe-prompt-text" tabIndex={0}>
+              {v.prompt}
+            </pre>
           </article>
         ))}
       </div>

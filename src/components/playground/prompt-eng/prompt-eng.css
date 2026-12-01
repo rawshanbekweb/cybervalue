@@ -1026,3 +1026,27 @@
   width: min(1120px, calc(100% - 32px));
   margin: 8px auto 48px;
 }
+.pe-course-progress progress,
+.pe-mod-progress progress {
+  appearance: none;
+  height: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: #1b1b24;
+  overflow: hidden;
+}
+.pe-course-progress progress::-webkit-progress-bar,
+.pe-mod-progress progress::-webkit-progress-bar {
+  background: #1b1b24;
+  border-radius: 999px;
+}
+.pe-course-progress progress::-webkit-progress-value,
+.pe-mod-progress progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #8052ff, #4cc9f0);
+  border-radius: 999px;
+}
+.pe-course-progress progress::-moz-progress-bar,
+.pe-mod-progress progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #8052ff, #4cc9f0);
+  border-radius: 999px;
+}

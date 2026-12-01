@@ -175,3 +175,33 @@ test("the builder, trainer, defence lab and cheat sheet", async ({ page }) => {
   await expect(page.locator(".pe-cheat")).toHaveCount(8);
   await audit(page, "cheat sheet");
 });
+
+test("the hub resumes at the first unfinished lesson", async ({ page }) => {
+  await page.goto("/prompt-engineering");
+  await expect(
+    page.locator(".pe-hero").getByRole("link", { name: "Start the course" }),
+  ).toHaveAttribute("href", "/prompt-engineering/foundations#lesson/1");
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "cybervalue:pe-foundations:progress:v1",
+      JSON.stringify({ 1: true, 2: true }),
+    ),
+  );
+  await page.reload();
+  const resume = page
+    .locator(".pe-hero")
+    .getByRole("link", { name: "Continue the course" });
+  await expect(resume).toHaveAttribute(
+    "href",
+    "/prompt-engineering/foundations#lesson/3",
+  );
+  await expect(page.locator(".pe-course-progress")).toContainText(
+    "2 of 57 lessons",
+  );
+  await page.goto("/prompt-engineering/workflow");
+  await expect(
+    page
+      .getByRole("navigation", { name: "Course modules" })
+      .getByRole("link", { name: /Final exam/ }),
+  ).toBeVisible();
+});
