@@ -55,7 +55,7 @@ export const CHECKS: Check[] = [
     test: (p) =>
       has(
         p,
-        /\b(yoz|yozing|tuz|tuzing|tushuntir|tushuntiring|tahlil qil|tahlil qiling|ber|bering|tarjima qil|qisqartir|xulosa(la| qil)|ro‘yxat(la)?|taqqosla|tekshir|baho(la)?|tayyorla|yarat|toping|top|aniqla|tavsiya qil|write|explain|summari[sz]e|list|analy[sz]e|translate|compare|create|draft|review|classify|extract|rewrite|generate|suggest|give me|find)\b/i,
+        /\b(yoz|yozing|tuz|tuzing|tushuntir|tushuntiring|tahlil qil|tahlil qiling|ber|bering|tarjima qil|qisqartir|xulosa(la| qil)|ro‘yxat(la)?|taqqosla|tasnifla|tekshir|baho(la)?|tayyorla|yarat|toping|top|aniqla|tavsiya qil|javob ber|write|explain|answer|grade|plan|summari[sz]e|list|analy[sz]e|translate|compare|create|draft|review|classify|extract|rewrite|generate|suggest|give me|find)\b/i,
       ),
   },
   {
@@ -69,7 +69,7 @@ export const CHECKS: Check[] = [
       words(p).length >= 25 &&
       has(
         p,
-        /\b(uchun|maqsad|chunki|sababi|vaziyat|kontekst|loyiha|biz|bizning|men .{0,30}(ishlayman|o‘qituvchiman|dasturchiman)|because|so that|in order to|goal|purpose|context|background|we are|our|i am|i[’']m|i work|preparing|for use in|will be (used|read|shown))\b/i,
+        /\b(uchun|maqsad|chunki|sababi|vaziyat|kontekst|loyiha|biz|bizning|bizda|men .{0,30}(ishlayman|o‘qituvchiman|dasturchiman)|because|so that|in order to|goal|purpose|context|background|we|we are|our|i am|i[’']m|i work|preparing|for use in|will be (used|read|shown))\b/i,
       ),
   },
   {
@@ -95,7 +95,7 @@ export const CHECKS: Check[] = [
     test: (p) =>
       has(
         p,
-        /\b(ro‘yxat|jadval|json|markdown|paragraf|band|punkt|sarlavha|format|ustun|csv|xml|bullet|list|table|heading|paragraph|columns?|yaml|numbered|nuqtali|raqamlangan)\b/i,
+        /\b(ro‘yxat|jadval|json|markdown|paragraf|band|punkt|sarlavha|formati?|ustun|csv|xml|bullet|list|table|heading|paragraph|columns?|yaml|numbered|nuqtali|raqamlangan)\b/i,
       ),
   },
   {
@@ -108,7 +108,7 @@ export const CHECKS: Check[] = [
     test: (p) =>
       has(
         p,
-        /(\d+\s*(ta|so‘z|so'z|jumla|gap|qator|belgi|daqiqa|words?|sentences?|lines?|characters?|bullets?|items?|points?|tips?|ideas?|questions?|minutes?|paragraphs?|[a-z]+ (tips|ideas|points|questions|examples)))|\b(oshmasin|ko‘pi bilan|kamida|qilma|ishlatma|yozma|faqat|maksimum|minimum|at most|no more than|at least|don’t|do not|avoid|only|never|without)\b/i,
+        /(\d+[\s-]*(ta|so‘z|so'z|jumla|gap|qator|belgi|daqiqa|words?|sentences?|lines?|characters?|bullets?|items?|points?|tips?|ideas?|questions?|minutes?|paragraphs?|[a-z]+ (tips|ideas|points|questions|examples)))|\b(oshmasin|ko‘pi bilan|kamida|qilma|ishlatma|yozma|qo‘shma|bo‘lmasin|faqat|maksimum|minimum|at most|no more than|at least|don’t|do not|avoid|only|never|without|no)\b/i,
       ),
   },
   {

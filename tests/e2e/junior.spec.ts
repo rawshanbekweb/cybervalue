@@ -252,11 +252,16 @@ test("the main navigation marks only the most specific section as current", asyn
 }) => {
   const nav = page.getByRole("navigation", { name: "Main navigation" });
   await page.goto("/junior");
-  await expect(nav.locator('[aria-current="page"]')).toHaveText(
+  await expect(nav.locator('[aria-current="page"] .nav-link-label')).toHaveText(
     "Academy Junior",
   );
   await page.goto("/akademiya/ctf");
-  await expect(nav.locator('[aria-current="page"]')).toHaveText("Academy");
+  await expect(nav.locator('[aria-current="page"] .nav-link-label')).toHaveText(
+    "Academy",
+  );
+  await expect(nav.getByRole("button", { name: "Learning" })).toHaveClass(
+    /is-current/,
+  );
   await page.goto("/");
   await expect(nav.locator('[aria-current="page"]')).toHaveCount(0);
 });
