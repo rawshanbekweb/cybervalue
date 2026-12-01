@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   BookA,
@@ -96,40 +96,115 @@ const TOOLS = [
 export function PeModuleLab({ slug }: { slug: string }) {
   const { t, text } = useT();
   const mod = MODULES.find((m) => m.slug === slug)!;
+  const index = MODULES.indexOf(mod);
+  const prev = MODULES[index - 1];
+  const next = MODULES[index + 1];
   return (
-    <AnimLab
-      lessons={mod.lessons}
-      progressKey={progressKey(mod)}
-      checkpoints={mod.checkpoint ? [mod.checkpoint] : []}
-      back={{ href: PE_BASE, label: t("Prompt engineering") }}
-      eyebrow={t("PROMPT ENGINEERING · MODULE {n}", { n: mod.number })}
-      title={`${text(mod.title)}.`}
-      subtitle={t("A professional course, in your browser.")}
-      description={text(mod.summary)}
-      badge={t("MODULE {n} / {total}", {
-        n: mod.number,
-        total: MODULES.length,
-      })}
-      icon={<MessageSquareText size={22} />}
-      renderWidget={(widget: PeWidget, props) => {
-        switch (widget.type) {
-          case "sampler":
-            return <SamplerWidget widget={widget} {...props} />;
-          case "tokens":
-            return <TokensWidget widget={widget} {...props} />;
-          case "analyze":
-            return (
-              <AnalyzeWidget key={widget.start} widget={widget} {...props} />
-            );
-          case "compare":
-            return <CompareWidget widget={widget} {...props} />;
-          case "eval":
-            return <EvalWidget widget={widget} {...props} />;
-          default:
-            return <CommonWidgetView widget={widget} {...props} />;
-        }
-      }}
-    />
+    <>
+      <AnimLab
+        lessons={mod.lessons}
+        progressKey={progressKey(mod)}
+        checkpoints={mod.checkpoint ? [mod.checkpoint] : []}
+        back={{ href: PE_BASE, label: t("Prompt engineering") }}
+        eyebrow={t("PROMPT ENGINEERING · MODULE {n}", { n: mod.number })}
+        title={`${text(mod.title)}.`}
+        subtitle={t("A professional course, in your browser.")}
+        description={text(mod.summary)}
+        badge={t("MODULE {n} / {total}", {
+          n: mod.number,
+          total: MODULES.length,
+        })}
+        icon={<MessageSquareText size={22} />}
+        renderWidget={(widget: PeWidget, props) => {
+          switch (widget.type) {
+            case "sampler":
+              return <SamplerWidget widget={widget} {...props} />;
+            case "tokens":
+              return <TokensWidget widget={widget} {...props} />;
+            case "analyze":
+              return (
+                <AnalyzeWidget key={widget.start} widget={widget} {...props} />
+              );
+            case "compare":
+              return <CompareWidget widget={widget} {...props} />;
+            case "eval":
+              return <EvalWidget widget={widget} {...props} />;
+            default:
+              return <CommonWidgetView widget={widget} {...props} />;
+          }
+        }}
+      />
+      <nav className="pe-module-nav" aria-label={t("Course modules")}>
+        {prev ? (
+          <Link className="pe-ghost" href={`${PE_BASE}/${prev.slug}`}>
+            ← {t("Module {n}", { n: prev.number })}: {text(prev.title)}
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <Link className="pe-ghost" href={`${PE_BASE}/${next.slug}`}>
+            {t("Module {n}", { n: next.number })}: {text(next.title)} →
+          </Link>
+        ) : (
+          <Link
+            className="nl-primary"
+            href="/intermediate/exam/prompt-engineering"
+          >
+            {t("Final exam")} →
+          </Link>
+        )}
+      </nav>
+    </>
+  );
+}
+
+/** Where the learner is in the whole course, read from this browser. */
+function readCourse() {
+  let done = 0;
+  let next = "";
+  for (const m of MODULES) {
+    let raw: unknown = {};
+    try {
+      raw = JSON.parse(window.localStorage.getItem(progressKey(m)) ?? "{}");
+    } catch {
+      raw = {};
+    }
+    const passed = restoreLessons(raw, m.lessons);
+    done += Object.keys(passed).length;
+    const open = m.lessons.find((l) => !passed[l.id]);
+    if (!next && open) next = `${PE_BASE}/${m.slug}#lesson/${open.id}`;
+  }
+  return `${done}|${next}`;
+}
+const noSubscribe = () => () => {};
+
+function CourseResume() {
+  const { t } = useT();
+  const snapshot = useSyncExternalStore(noSubscribe, readCourse, () => "0|");
+  const [count, next] = snapshot.split("|");
+  const done = Number(count);
+  const total = MODULES.reduce((n, m) => n + m.lessons.length, 0);
+  const href = next || `${PE_BASE}/${MODULES[0].slug}`;
+  return (
+    <>
+      <Link className="nl-primary" href={href}>
+        {done === 0
+          ? t("Start the course")
+          : done >= total
+            ? t("Review the course")
+            : t("Continue the course")}
+      </Link>
+      {done > 0 && (
+        <span className="pe-course-progress">
+          <progress value={done} max={total} aria-label={t("Progress")} />
+          <small>
+            {t("{done} of {total} lessons", { done, total })} ·{" "}
+            {Math.round((done / total) * 100)}%
+          </small>
+        </span>
+      )}
+    </>
   );
 }
 
@@ -186,9 +261,7 @@ export function PeHub() {
           </span>
         </div>
         <div className="pe-row">
-          <Link className="nl-primary" href={`${PE_BASE}/${MODULES[0].slug}`}>
-            {t("Start the course")}
-          </Link>
+          <CourseResume />
           <Link
             className="pe-ghost"
             href="/intermediate/exam/prompt-engineering"

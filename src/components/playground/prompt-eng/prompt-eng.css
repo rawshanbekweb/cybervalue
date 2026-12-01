@@ -1004,3 +1004,25 @@
 .pe-hub section > h2 {
   font-size: 1.6rem;
 }
+
+.pe-course-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.pe-course-progress progress {
+  width: 140px;
+  accent-color: #8052ff;
+}
+.pe-course-progress small {
+  color: #c4c4cc;
+}
+
+.pe-module-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(1120px, calc(100% - 32px));
+  margin: 8px auto 48px;
+}

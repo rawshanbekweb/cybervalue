@@ -336,3 +336,11 @@
     padding-bottom: calc(min(90vw, 420px) + 12px);
   }
 }
+.cv-pe-band {
+  border-color: #4cc9f066;
+  background:
+    linear-gradient(120deg, #4cc9f01a, transparent 60%), var(--surface);
+}
+.cv-pe-band > svg {
+  color: #7dd8f5;
+}
