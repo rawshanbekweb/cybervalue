@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Inter } from "next/font/google";
 import { ArrowUpRight } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
+import type { NavItem, NavLink } from "@/components/navigation";
 import { LocaleProvider } from "@/components/locale-provider";
 import { ServiceWorker } from "@/components/service-worker";
 import { site } from "@/lib/site";
@@ -32,16 +33,52 @@ export async function SiteShell({
   const t = createTranslator(locale);
   const open = config.sections;
   // The directions up front; the author's portfolio lives under About.
-  const navigation = [
-    ...(open.kids ? [{ href: "/kids", label: "Academy Kids" }] : []),
-    ...(open.junior ? [{ href: "/junior", label: "Academy Junior" }] : []),
-    ...(open.academy ? [{ href: "/akademiya", label: "Academy" }] : []),
-    ...(open.intermediate
-      ? [{ href: "/intermediate", label: "Academy Intermediate" }]
+  // The academy levels share one dropdown so the header stays short.
+  const academy: NavLink[] = [
+    ...(open.kids
+      ? [
+          {
+            href: "/kids",
+            label: "Academy Kids",
+            desc: "Ages 7–10: hack a game’s code",
+          },
+        ]
       : []),
+    ...(open.junior
+      ? [
+          {
+            href: "/junior",
+            label: "Academy Junior",
+            desc: "Missions, ciphers and a story case",
+          },
+        ]
+      : []),
+    ...(open.academy
+      ? [
+          {
+            href: "/akademiya",
+            label: "Academy",
+            desc: "Interactive labs: networks, Linux, web, code",
+          },
+        ]
+      : []),
+    ...(open.intermediate
+      ? [
+          {
+            href: "/intermediate",
+            label: "Academy Intermediate",
+            desc: "Web security, crypto, forensics, OSINT",
+          },
+        ]
+      : []),
+  ];
+  const navigation: NavItem[] = [
+    ...(academy.length > 1
+      ? [{ label: "Learning", children: academy }]
+      : academy),
     ...(open.challenges ? [{ href: "/challenges", label: "CTF" }] : []),
     ...(open.prompt
-      ? [{ href: "/prompt-engineering", label: "Prompting" }]
+      ? [{ href: "/prompt-engineering", label: "Prompt engineering" }]
       : []),
     { href: "/about", label: "About" },
   ];
