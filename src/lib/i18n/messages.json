@@ -447,5 +447,9 @@
   "Ages 7–10: hack a game’s code": "7–10 yosh: o‘yin kodini o‘zgartirish",
   "Missions, ciphers and a story case": "Missiyalar, shifrlar va detektiv ish",
   "Interactive labs: networks, Linux, web, code": "Interaktiv laboratoriyalar: tarmoq, Linux, veb, kod",
-  "Web security, crypto, forensics, OSINT": "Veb xavfsizlik, kriptografiya, forensika, OSINT"
+  "Web security, crypto, forensics, OSINT": "Veb xavfsizlik, kriptografiya, forensika, OSINT",
+  "NEW · PROMPT ENGINEERING": "YANGI · PROMPT ENGINEERING",
+  "Talk to AI like a professional.": "Sun’iy intellekt bilan professional kabi gaplashing.",
+  "Eight interactive modules from how a model works to prompt injection defence, a prompt builder, a trainer with 18 real briefs, 100+ ready prompts and a final exam.": "Model qanday ishlashidan prompt injection’dan himoyagacha 8 ta interaktiv modul, prompt konstruktori, 18 ta real topshiriqli mashqlar, 100+ tayyor prompt va yakuniy imtihon.",
+  "Start the course": "Kursni boshlash"
 }

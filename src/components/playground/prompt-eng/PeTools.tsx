@@ -493,7 +493,9 @@ export function PeChallenges() {
             )}
           </div>
           {shown[c.id] && (
-            <pre className="pe-prompt-text pe-sample">{text(c.sample)}</pre>
+            <pre className="pe-prompt-text pe-sample" tabIndex={0}>
+              {text(c.sample)}
+            </pre>
           )}
           <AnalyzerPanel analysis={analysis} need={c.need} />
         </section>

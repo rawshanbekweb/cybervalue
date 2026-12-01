@@ -133,6 +133,9 @@ export function Navigation({
                 {t(item.label)}
                 <ChevronDown size={14} aria-hidden="true" />
               </button>
+              <span className="nav-group-label" aria-hidden="true">
+                {t(item.label)}
+              </span>
               <div
                 id={`${baseId}-${id}-menu`}
                 className="nav-group-menu"

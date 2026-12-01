@@ -1992,5 +1992,10 @@
   "A game about defending AI apps from prompt injection: switch on the right defences and run the attack, level by level.": "AI ilovalarini prompt injection’dan himoya qilish o‘yini: to‘g‘ri himoyalarni yoqing va hujumni ishga tushiring, daraja-bosqich.",
   "Build a structured prompt field by field — role, task, context, audience, format, constraints and examples — with a live score. Runs in your browser.": "Tuzilgan promptni maydonma-maydon yarating — rol, vazifa, kontekst, auditoriya, format, cheklovlar va misollar — jonli ball bilan. Brauzeringizda ishlaydi.",
   "Eighteen real briefs from school, code and business to turn into complete prompts, checked by the analyzer as you type.": "Maktab, dasturlash va biznesdan 18 ta real topshiriq: ularni to‘liq promptga aylantiring, analizator yozayotganingizda tekshiradi.",
-  "The prompt engineering course on one printable page: prompt anatomy, temperature, reasoning, evals, RAG, tools and security.": "Prompt engineering kursi chop etiladigan bitta sahifada: prompt anatomiyasi, temperature, fikrlash, eval, RAG, vositalar va xavfsizlik."
+  "The prompt engineering course on one printable page: prompt anatomy, temperature, reasoning, evals, RAG, tools and security.": "Prompt engineering kursi chop etiladigan bitta sahifada: prompt anatomiyasi, temperature, fikrlash, eval, RAG, vositalar va xavfsizlik.",
+  "Review the course": "Kursni takrorlash",
+  "Continue the course": "Kursni davom ettirish",
+  "{done} of {total} lessons": "{done} / {total} dars",
+  "Course modules": "Kurs modullari",
+  "Module {n}": "{n}-modul"
 }

@@ -7,6 +7,7 @@ import {
   Flag,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   Terminal,
 } from "lucide-react";
 import { Directions } from "@/components/directions";
@@ -150,6 +151,27 @@ export default async function Home() {
             </div>
             <Link className="button button-primary" href="/challenges">
               {t("Open CTF Challenges")}
+              <ArrowUpRight size={18} />
+            </Link>
+          </section>
+        )}
+        {open.prompt && (
+          <section
+            className="cv-scam-band cv-pe-band"
+            aria-labelledby="pe-band-title"
+          >
+            <Sparkles size={28} aria-hidden="true" />
+            <div>
+              <span className="eyebrow">{t("NEW · PROMPT ENGINEERING")}</span>
+              <h2 id="pe-band-title">{t("Talk to AI like a professional.")}</h2>
+              <p>
+                {t(
+                  "Eight interactive modules from how a model works to prompt injection defence, a prompt builder, a trainer with 18 real briefs, 100+ ready prompts and a final exam.",
+                )}
+              </p>
+            </div>
+            <Link className="button button-primary" href="/prompt-engineering">
+              {t("Start the course")}
               <ArrowUpRight size={18} />
             </Link>
           </section>
