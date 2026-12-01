@@ -47,10 +47,12 @@ test("the prompt engineering hub, its redirect and tools", async ({ page }) => {
   );
   await expect(page.locator(".pe-module")).toHaveCount(8);
   await expect(
-    page.getByRole("link", { name: "Prompting", exact: true }),
+    page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: "Prompt engineering", exact: true }),
   ).toBeVisible();
   await audit(page, "hub");
-  await page.getByRole("link", { name: "Final exam" }).click();
+  await page.getByRole("link", { name: "Final exam", exact: true }).click();
   await expect(page).toHaveURL(/\/student\/login/);
 
   await page.goto("/prompt-engineering/playground");
@@ -127,4 +129,49 @@ test("module 4: running an eval and choosing the version to ship", async ({
   await page.goto("/prompt-engineering/reasoning#lesson/1");
   await expect(page.locator(".pe-compare")).toBeVisible();
   await audit(page, "reasoning lesson");
+});
+
+test("the builder, trainer, defence lab and cheat sheet", async ({ page }) => {
+  await page.goto("/prompt-engineering");
+  await expect(page.locator(".pe-tool")).toHaveCount(8);
+
+  await page.goto("/prompt-engineering/builder");
+  await page.getByRole("button", { name: "Teacher" }).click();
+  await expect(page.locator(".pe-builder-prompt")).toContainText(
+    "You are an experienced biology teacher.",
+  );
+  await expect(page.locator(".pe-score b")).toHaveText(/^(8|9|10)$/);
+  await audit(page, "builder");
+
+  await page.goto("/prompt-engineering/challenges");
+  await page
+    .locator("#pe-ch-prompt")
+    .fill(
+      "Write a message inviting my classmates (7th grade students) to my birthday party on Saturday at 3 pm. Tone: friendly and cheerful. No more than 50 words.",
+    );
+  await expect(page.locator(".pe-target")).toContainText("challenge solved");
+  await expect(page.getByText("1 of 18 solved")).toBeVisible();
+  await page.getByRole("button", { name: "Show a sample answer" }).click();
+  await expect(page.locator(".pe-sample")).toBeVisible();
+  await audit(page, "trainer");
+
+  await page.goto("/prompt-engineering/defense");
+  await page.getByLabel(/Human approval/).check();
+  await page.getByRole("button", { name: "Run the attack" }).click();
+  await expect(page.locator(".pe-verdict")).toContainText(
+    "The attack got through.",
+  );
+  await page.getByLabel(/Human approval/).uncheck();
+  await page.getByLabel(/Fence the data/).check();
+  await page.getByRole("button", { name: "Run the attack" }).click();
+  await expect(page.locator(".pe-verdict")).toContainText("Attack blocked!");
+  await page.getByRole("button", { name: "Next level" }).click();
+  await expect(page.locator("#pe-def-title")).toHaveText(
+    "The leaking discount code",
+  );
+  await audit(page, "defence lab");
+
+  await page.goto("/prompt-engineering/cheatsheet");
+  await expect(page.locator(".pe-cheat")).toHaveCount(8);
+  await audit(page, "cheat sheet");
 });

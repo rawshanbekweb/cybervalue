@@ -2,7 +2,20 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Check, Copy, MessageSquareText, Search, Wand2 } from "lucide-react";
+import {
+  BookA,
+  BookOpen,
+  Blocks,
+  Check,
+  ClipboardList,
+  Copy,
+  GraduationCap,
+  MessageSquareText,
+  Search,
+  ShieldCheck,
+  Target,
+  Wand2,
+} from "lucide-react";
 import { useT } from "../network-lab/use-t";
 import { AnimLab, CommonWidgetView } from "../anim-lab/AnimLab";
 import { useLocalStorageState } from "../useLocalStorageState";
@@ -26,6 +39,58 @@ import {
 } from "./PromptWidgets";
 import "../bash-basics/bash-basics.css";
 import "./prompt-eng.css";
+
+// The hub's practice tools, in the order a learner meets them.
+const TOOLS = [
+  {
+    href: `${PE_BASE}/builder`,
+    icon: Blocks,
+    title: "Prompt builder",
+    desc: "Assemble a structured prompt field by field.",
+  },
+  {
+    href: `${PE_BASE}/challenges`,
+    icon: Target,
+    title: "Prompt trainer",
+    desc: "18 real briefs to turn into complete prompts.",
+  },
+  {
+    href: `${PE_BASE}/defense`,
+    icon: ShieldCheck,
+    title: "Injection defence lab",
+    desc: "Stop simulated attacks on AI apps, level by level.",
+  },
+  {
+    href: `${PE_BASE}/playground`,
+    icon: Wand2,
+    title: "Prompt analyzer",
+    desc: "Check any prompt for the parts it is missing.",
+  },
+  {
+    href: `${PE_BASE}/library`,
+    icon: BookOpen,
+    title: "Prompt library",
+    desc: "100+ ready templates in eight fields.",
+  },
+  {
+    href: `${PE_BASE}/glossary`,
+    icon: BookA,
+    title: "Glossary",
+    desc: "Every term of the course, explained simply.",
+  },
+  {
+    href: `${PE_BASE}/cheatsheet`,
+    icon: ClipboardList,
+    title: "Cheat sheet",
+    desc: "The whole course on one printable page.",
+  },
+  {
+    href: "/intermediate/exam/prompt-engineering",
+    icon: GraduationCap,
+    title: "Final exam",
+    desc: "40 questions; your teacher approves the result.",
+  },
+];
 
 /** One module of the course, on the animated lab layout. */
 export function PeModuleLab({ slug }: { slug: string }) {
@@ -124,15 +189,6 @@ export function PeHub() {
           <Link className="nl-primary" href={`${PE_BASE}/${MODULES[0].slug}`}>
             {t("Start the course")}
           </Link>
-          <Link className="pe-ghost" href={`${PE_BASE}/playground`}>
-            <Wand2 size={15} aria-hidden="true" /> {t("Prompt analyzer")}
-          </Link>
-          <Link className="pe-ghost" href={`${PE_BASE}/library`}>
-            {t("Prompt library")}
-          </Link>
-          <Link className="pe-ghost" href={`${PE_BASE}/glossary`}>
-            {t("Glossary")}
-          </Link>
           <Link
             className="pe-ghost"
             href="/intermediate/exam/prompt-engineering"
@@ -141,6 +197,19 @@ export function PeHub() {
           </Link>
         </div>
       </header>
+
+      <section aria-labelledby="pe-tools-title">
+        <h2 id="pe-tools-title">{t("Practice and tools")}</h2>
+        <div className="pe-tools">
+          {TOOLS.map((tool) => (
+            <Link key={tool.href} className="pe-tool" href={tool.href}>
+              <tool.icon size={20} aria-hidden="true" />
+              <b>{t(tool.title)}</b>
+              <small>{t(tool.desc)}</small>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <section aria-labelledby="pe-modules-title">
         <h2 id="pe-modules-title">{t("Course programme")}</h2>

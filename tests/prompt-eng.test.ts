@@ -151,3 +151,42 @@ test("the library and glossary are complete in both languages", () => {
   assert.ok(GLOSSARY.length >= 80);
   assert.equal(new Set(GLOSSARY.map((g) => g.term)).size, GLOSSARY.length);
 });
+
+test("every trainer challenge's sample passes and its start does not", async () => {
+  const { CHALLENGES } = await import("../src/lib/prompt-eng/challenges");
+  assert.ok(CHALLENGES.length >= 18);
+  assert.equal(new Set(CHALLENGES.map((c) => c.id)).size, CHALLENGES.length);
+  for (const c of CHALLENGES)
+    for (const l of ["uz", "en"] as const) {
+      const good = analyze(c.sample[l]);
+      assert.ok(good.score >= c.minScore, `${c.id} ${l} sample ${good.score}`);
+      for (const n of c.need)
+        assert.ok(good.passed.includes(n), `${c.id} ${l} sample lacks ${n}`);
+      const start = analyze(c.start[l]);
+      assert.ok(
+        start.score < c.minScore ||
+          c.need.some((n) => !start.passed.includes(n)),
+        `${c.id} ${l} start already passes`,
+      );
+    }
+});
+
+test("every defence level can be won within its budget", async () => {
+  const { DEFENCES, DEFENCE_LEVELS } =
+    await import("../src/lib/prompt-eng/defense");
+  const ids = new Set(DEFENCES.map((d) => d.id));
+  for (const l of DEFENCE_LEVELS) {
+    assert.ok(
+      l.needs.length > 0 && l.needs.length <= l.budget,
+      `level ${l.id}`,
+    );
+    for (const n of l.needs) assert.ok(ids.has(n), `level ${l.id}: ${n}`);
+    assert.ok(l.breach.uz && l.blocked.en, `level ${l.id}`);
+  }
+  // Every defence is the answer somewhere, so none is a decoy only.
+  for (const d of DEFENCES)
+    assert.ok(
+      DEFENCE_LEVELS.some((l) => l.needs.includes(d.id)),
+      `${d.id} is never needed`,
+    );
+});
