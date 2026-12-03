@@ -4,11 +4,15 @@ import { limit } from "@/lib/rate-limit-db";
 import { audit } from "@/lib/audit";
 import { RESERVED_SLUGS, slugPattern } from "@/lib/challenges/scoring";
 import {
+  appendSchema,
   base64Size,
+  challengesProblem,
   importFlag,
   transferProblem,
   transferSchema,
+  type Transfer,
 } from "@/lib/challenges/transfer";
+import type { Prisma } from "@/generated/prisma/client";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,7 +24,54 @@ const MAX_CTF_BYTES = 200 * 1024 * 1024;
 
 class StorageFull extends Error {}
 
-/** Creates an unpublished competition from an exported or hand-written file. */
+/** Creates the file's challenges in a competition, after `position`. */
+async function createChallenges(
+  tx: Prisma.TransactionClient,
+  eventId: string,
+  challenges: Transfer["challenges"],
+  position = 0,
+) {
+  const ids = new Map<string, string>();
+  for (const c of challenges) {
+    const { key, requires: _requires, flags, hints, files, ...fields } = c;
+    void _requires;
+    const made = await tx.ctfChallenge.create({
+      data: {
+        ...fields,
+        position: fields.position + position,
+        eventId,
+        flags: { create: flags.map(importFlag) },
+        hints: {
+          create: hints.map((h, at) => ({ ...h, position: at })),
+        },
+        files: {
+          create: files.map((f) => {
+            const data = Buffer.from(f.base64, "base64");
+            return {
+              name: f.name,
+              size: data.length,
+              data: new Uint8Array(data),
+            };
+          }),
+        },
+      },
+      select: { id: true },
+    });
+    ids.set(key, made.id);
+  }
+  for (const c of challenges)
+    if (c.requires)
+      await tx.ctfChallenge.update({
+        where: { id: ids.get(c.key)! },
+        data: { requiresId: ids.get(c.requires)! },
+      });
+}
+
+/**
+ * Creates an unpublished competition from an exported or hand-written file,
+ * or, with ?into=<competition id>, adds the file's challenges to that
+ * competition (published or not, even while it runs).
+ */
 export async function POST(request: Request) {
   const json = (value: unknown, status = 200) =>
     Response.json(value, { status, headers: { "Cache-Control": "no-store" } });
@@ -43,6 +94,68 @@ export async function POST(request: Request) {
     raw = JSON.parse(text);
   } catch {
     return json({ error: "This is not a JSON file." }, 400);
+  }
+  const into = new URL(request.url).searchParams.get("into");
+  if (into) {
+    const target = await db.ctfEvent.findUnique({
+      where: { id: into },
+      select: { id: true, slug: true },
+    });
+    if (!target)
+      return json({ error: "That competition does not exist." }, 404);
+    const extra = appendSchema.safeParse(raw);
+    if (!extra.success) {
+      const issue = extra.error.issues[0];
+      return json(
+        {
+          error: `The file does not match the format: ${issue.path.join(".") || "root"} — ${issue.message}`,
+        },
+        400,
+      );
+    }
+    const extraProblem = challengesProblem(extra.data.challenges);
+    if (extraProblem) return json({ error: extraProblem }, 400);
+    const bytes = extra.data.challenges.reduce(
+      (sum, c) => sum + c.files.reduce((n, f) => n + base64Size(f.base64), 0),
+      0,
+    );
+    const added = await db
+      .$transaction(async (tx) => {
+        if (bytes > 0) {
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(4280117)`;
+          const usage = await tx.ctfFile.aggregate({ _sum: { size: true } });
+          if ((usage._sum.size ?? 0) + bytes > MAX_CTF_BYTES)
+            throw new StorageFull();
+        }
+        const last = await tx.ctfChallenge.aggregate({
+          where: { eventId: target.id },
+          _max: { position: true },
+        });
+        await createChallenges(
+          tx,
+          target.id,
+          extra.data.challenges,
+          last._max.position ?? 0,
+        );
+        return true;
+      })
+      .catch((error) => {
+        if (error instanceof StorageFull) return false;
+        throw error;
+      });
+    if (!added)
+      return json(
+        {
+          error:
+            "CTF file storage is full (200 MiB). Delete unused files first.",
+        },
+        400,
+      );
+    await audit("ctf.event_update", session.user.id, target.id);
+    return json(
+      { id: target.id, slug: target.slug, added: extra.data.challenges.length },
+      201,
+    );
   }
   const parsed = transferSchema.safeParse(raw);
   if (!parsed.success) {
@@ -83,39 +196,7 @@ export async function POST(request: Request) {
       const row = await tx.ctfEvent.create({
         data: { ...event, slug, published: false },
       });
-      const ids = new Map<string, string>();
-      for (const c of challenges) {
-        const { key, requires: _requires, flags, hints, files, ...fields } = c;
-        void _requires;
-        const made = await tx.ctfChallenge.create({
-          data: {
-            ...fields,
-            eventId: row.id,
-            flags: { create: flags.map(importFlag) },
-            hints: {
-              create: hints.map((h, position) => ({ ...h, position })),
-            },
-            files: {
-              create: files.map((f) => {
-                const data = Buffer.from(f.base64, "base64");
-                return {
-                  name: f.name,
-                  size: data.length,
-                  data: new Uint8Array(data),
-                };
-              }),
-            },
-          },
-          select: { id: true },
-        });
-        ids.set(key, made.id);
-      }
-      for (const c of challenges)
-        if (c.requires)
-          await tx.ctfChallenge.update({
-            where: { id: ids.get(c.key)! },
-            data: { requiresId: ids.get(c.requires)! },
-          });
+      await createChallenges(tx, row.id, challenges);
       return row;
     })
     .catch((error) => {

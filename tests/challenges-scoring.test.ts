@@ -11,6 +11,7 @@ import {
   registrationOpen,
   scoreboardCutoff,
   slugPattern,
+  speedBonus,
   standings,
   storeFlag,
 } from "../src/lib/challenges/scoring";
@@ -120,7 +121,8 @@ test("a challenge's value falls with solves to its minimum", () => {
 });
 
 test("standings rank by score, then by who got there first; hints cost points", () => {
-  const rule = { initialPoints: 100, minimumPoints: 100, decay: 1 };
+  // A worth-0 speed bonus keeps the arithmetic of this test plain.
+  const rule = { initialPoints: 4, minimumPoints: 4, decay: 1 };
   const challenges = new Map([
     ["a", rule],
     ["b", rule],
@@ -135,14 +137,14 @@ test("standings rank by score, then by who got there first; hints cost points", 
       { entrantId: "blue", challengeId: "b", at: at(40) },
       { entrantId: "green", challengeId: "a", at: at(20) },
     ],
-    [{ entrantId: "green", cost: 30, at: at(15) }],
+    [{ entrantId: "green", cost: 3, at: at(15) }],
   );
   assert.deepEqual(
     rows.map((r) => [r.entrantId, r.score, r.rank]),
     [
-      ["blue", 200, 1],
-      ["red", 200, 2],
-      ["green", 70, 3],
+      ["blue", 8, 1],
+      ["red", 8, 2],
+      ["green", 1, 3],
       ["idle", 0, 4],
     ],
   );
@@ -161,8 +163,8 @@ test("standings rank by score, then by who got there first; hints cost points", 
   assert.deepEqual(
     frozen.map((r) => [r.entrantId, r.score]),
     [
-      ["blue", 100],
-      ["red", 100],
+      ["blue", 4],
+      ["red", 4],
     ],
   );
 });
@@ -172,4 +174,47 @@ test("competition slugs are short, lower-case and URL-safe", () => {
     assert.equal(slugPattern.test(good), true, good);
   for (const bad of ["A", "a1", "-x", "x-", "a b", "a_b", "a".repeat(61)])
     assert.equal(slugPattern.test(bad), false, bad);
+});
+
+test("the first three solvers of a challenge get a speed bonus", () => {
+  assert.equal(speedBonus(500, 0), 50);
+  assert.equal(speedBonus(500, 1), 30);
+  assert.equal(speedBonus(500, 2), 15);
+  assert.equal(speedBonus(500, 3), 0);
+  const rule = { initialPoints: 200, minimumPoints: 200, decay: 1 };
+  const rows = standings(
+    ["a", "b", "c", "d"],
+    new Map([["x", rule]]),
+    // Out of order on purpose: places follow the solve times.
+    [
+      { entrantId: "d", challengeId: "x", at: at(40) },
+      { entrantId: "b", challengeId: "x", at: at(20) },
+      { entrantId: "a", challengeId: "x", at: at(10) },
+      { entrantId: "c", challengeId: "x", at: at(30) },
+    ],
+    [
+      { entrantId: "a", cost: 15, at: at(5), kind: "hint" },
+      { entrantId: "d", cost: -25, at: at(50), kind: "award" },
+    ],
+  );
+  const by = Object.fromEntries(rows.map((r) => [r.entrantId, r]));
+  assert.deepEqual(
+    [by.a, by.b, by.c, by.d].map((r) => [
+      r.solvePoints,
+      r.speedBonus,
+      r.hintCost,
+      r.awardPoints,
+      r.score,
+    ]),
+    [
+      [200, 20, 15, 0, 205],
+      [200, 12, 0, 0, 212],
+      [200, 6, 0, 0, 206],
+      [200, 0, 0, 25, 225],
+    ],
+  );
+  assert.deepEqual(
+    rows.map((r) => r.entrantId),
+    ["d", "b", "c", "a"],
+  );
 });

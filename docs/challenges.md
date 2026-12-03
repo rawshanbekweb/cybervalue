@@ -155,8 +155,16 @@ Owners run competitions from **Admin → CTF competitions** (`/admin/ctf/events`
   a digest of what was typed) and limited to 10 per challenge per entrant and
   60 per player per minute. A solve (`CtfSolve`) is unique per entrant and
   challenge, so teammates cannot score it twice.
+- **Speed bonus** (`speedBonus`, `SPEED_BONUS`): the first, second and third
+  entrant to solve a challenge get 10%, 6% and 3% of its current value on
+  top. Places follow solve times among the solves that count (blocked
+  entrants' solves are left out, so the next solver moves up).
+- **Score breakdown**: each standing carries `solvePoints`, `speedBonus`,
+  `hintCost` and `awardPoints`; the scoreboard shows them under the score and
+  the entrant page lists them, with the bonus next to each solve.
 - **Scoreboard** (`/challenges/<slug>/scoreboard`): score = sum of the
-  current values of solved challenges minus opened hints; a tie goes to the
+  current values of solved challenges plus speed bonuses, minus opened hints,
+  plus organisers' awards; a tie goes to the
   entrant who reached the score first. It shows first bloods and a step chart
   of the top 10 over time. From the freeze time until the end the public sees
   the standings at the freeze; owners see the live standings.
@@ -257,6 +265,15 @@ CTF files together at most 200 MiB):
 ```
 
 Categories: Crypto, Web, Forensics, OSINT, Stego, Reverse, Pwn, Misc.
+
+### Adding challenges to an existing competition
+
+The competition's admin page has **Add challenges from a file (JSON)**: it
+posts to `/admin/ctf/import?into=<competition id>` and adds the file's
+challenges after the existing ones, even while the competition runs (a new
+wave). The file has the same `version` and `challenges` as above; an `event`
+part, if present, is ignored. `requires` may only name challenges in the same
+file. Use `releaseAt` to open a wave at a set time.
 
 ## Competition day
 

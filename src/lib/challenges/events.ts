@@ -7,6 +7,7 @@ import {
   attemptDigest,
   challengeAccess,
   challengeValue,
+  speedBonus,
   flagMatches,
   phaseOf,
   registrationOpen,
@@ -364,6 +365,27 @@ export async function challengeBoard(
   });
 }
 
+/** Each solve with its points and place (1st, 2nd, 3rd… solver). */
+function timelineOf(
+  solves: { entrantId: string; challengeId: string; createdAt: Date }[],
+  values: Map<string, number>,
+) {
+  const place = new Map<string, number>();
+  return solves.map((s) => {
+    const n = place.get(s.challengeId) ?? 0;
+    place.set(s.challengeId, n + 1);
+    const value = values.get(s.challengeId) ?? 0;
+    return {
+      entrantId: s.entrantId,
+      challengeId: s.challengeId,
+      at: s.createdAt,
+      place: n + 1,
+      value,
+      bonus: speedBonus(value, n),
+    };
+  });
+}
+
 /**
  * The scoreboard. During a freeze the public sees the standings at the
  * freeze time; `full` (owners) always sees everything.
@@ -422,12 +444,14 @@ export async function scoreboard(event: EventRow, full = false) {
         entrantId: u.entrantId,
         cost: u.hint.cost,
         at: u.createdAt,
+        kind: "hint" as const,
       })),
       // An award is a negative cost: a bonus adds, a penalty subtracts.
       ...awards.map((a) => ({
         entrantId: a.entrantId,
         cost: -a.points,
         at: a.createdAt,
+        kind: "award" as const,
       })),
     ],
     cutoff,
@@ -476,14 +500,12 @@ export async function scoreboard(event: EventRow, full = false) {
     }),
     categories: categoriesOf(challenges),
     values,
-    // For the progress chart: score over time of the top entrants.
-    timeline: solves
-      .filter((s) => !cutoff || s.createdAt <= cutoff)
-      .map((s) => ({
-        entrantId: s.entrantId,
-        challengeId: s.challengeId,
-        at: s.createdAt,
-      })),
+    // For the progress chart and the entrant's record: every solve with
+    // what it earned (current value plus any speed bonus).
+    timeline: timelineOf(
+      solves.filter((s) => !cutoff || s.createdAt <= cutoff),
+      values,
+    ),
   };
 }
 
@@ -536,10 +558,17 @@ export async function entrantRecord(
     row: board.rows.find((r) => r.entrantId === entrantId) ?? null,
     total: board.rows.length,
     frozenAt: cutoff,
-    solves: solves.map((s) => ({
-      ...s,
-      value: board.values.get(s.challengeId) ?? 0,
-    })),
+    solves: solves.map((s) => {
+      const earned = board.timeline.find(
+        (e) => e.entrantId === entrantId && e.challengeId === s.challengeId,
+      );
+      return {
+        ...s,
+        value: earned?.value ?? board.values.get(s.challengeId) ?? 0,
+        bonus: earned?.bonus ?? 0,
+        place: earned?.place ?? null,
+      };
+    }),
     hintCost: hints.reduce((sum, h) => sum + h.hint.cost, 0),
     awards,
   };

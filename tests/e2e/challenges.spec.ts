@@ -472,14 +472,19 @@ test("a competition runs end to end: admin setup, registration, files, hints, fl
   await expect(late.getByText(/Solved/).first()).toBeVisible();
 
   // Two solves, decay 2: the value fell from 500 to 400 for both. The
-  // second player paid 50 for the hint.
+  // first solver gets a 10% speed bonus (40), the second 6% (24) and paid
+  // 50 for the hint.
   await late.goto(`/challenges/${slug}/scoreboard`);
   const rows = late.locator(".ctf-table tbody tr");
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(0)).toContainText(first.username);
-  await expect(rows.nth(0).locator("td").nth(2)).toHaveText("400");
+  await expect(rows.nth(0).locator("td").nth(2).locator("b")).toHaveText("440");
+  await expect(rows.nth(0).locator(".ctf-breakdown")).toHaveText("400 + 40");
   await expect(rows.nth(1)).toContainText(second.username);
-  await expect(rows.nth(1).locator("td").nth(2)).toHaveText("350");
+  await expect(rows.nth(1).locator("td").nth(2).locator("b")).toHaveText("374");
+  await expect(rows.nth(1).locator(".ctf-breakdown")).toHaveText(
+    "400 + 24 − 50",
+  );
   // The podium, the category column and the category champion.
   const podium = late.locator(".ctf-podium-place");
   await expect(podium).toHaveCount(2);
@@ -541,9 +546,10 @@ test("a competition runs end to end: admin setup, registration, files, hints, fl
     "Winner’s certificate",
   );
   await expect(late.getByText("Place 1 of 1")).toBeVisible();
-  // The blocked solve no longer counts, so the challenge is worth 500 again.
+  // The blocked solve no longer counts, so the challenge is worth 500 again
+  // and the second player is now its first solver: 500 + 50 − 50.
   await expect(
-    late.getByText("450 points · 1 challenges solved"),
+    late.getByText("500 points · 1 challenges solved"),
   ).toBeVisible();
   // Flags are no longer accepted after the end.
   await late.goto(`/challenges/${slug}/board`);
@@ -777,6 +783,31 @@ test("authoring tools: several flags, answer test, prerequisites, attempt limits
   await expect(player.page.getByText("Attempts left: 0")).toBeVisible();
   await expect(player.page.getByPlaceholder("CV{...}")).toHaveCount(0);
 
+  // A second wave added to the running competition from a file.
+  await admin.getByLabel("Add challenges from a file (JSON)").setInputFiles({
+    name: "wave.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        version: 1,
+        challenges: [
+          {
+            key: "c",
+            title: "Uchinchi",
+            category: "Crypto",
+            flags: [{ flag: "CV{uch}" }],
+          },
+        ],
+      }),
+    ),
+  });
+  await expect(admin.getByText("1 challenges added.")).toBeVisible();
+  await expect(admin.getByRole("link", { name: "Uchinchi" })).toBeVisible();
+  await player.page.reload();
+  await expect(
+    player.page.locator("summary", { hasText: "Uchinchi" }),
+  ).toBeVisible();
+
   // A copy is an unpublished draft with the same challenges.
   await admin.getByRole("button", { name: "Copy as a draft" }).click();
   await expect(admin.getByText("Copied as an unpublished draft")).toBeVisible();
@@ -883,11 +914,13 @@ test("competition-day tools: score adjustments, entrant page, live feed, CSV and
   await admin.getByRole("button", { name: "Adjust the score" }).click();
   await expect(admin.getByText("Score adjusted.")).toBeVisible();
 
-  // 200 for the challenge + 25 bonus, on the scoreboard, the entrant page,
-  // the CTFtime feed and the organiser's CSV.
+  // 200 for the challenge + 20 speed bonus (first solver) + 25 from the
+  // organiser, on the scoreboard, the entrant page, the CTFtime feed and the
+  // organiser's CSV.
   await player.page.goto(`/challenges/${slug}/scoreboard`);
   const row = player.page.locator(".ctf-table tbody tr").first();
-  await expect(row.locator("td").nth(2)).toHaveText("225");
+  await expect(row.locator("td").nth(2).locator("b")).toHaveText("245");
+  await expect(row.locator(".ctf-breakdown")).toHaveText("200 + 20 + 25");
   await row.getByRole("link", { name: player.username }).click();
   await expect(player.page.getByText("Eng chiroyli yechim")).toBeVisible();
   await expect(player.page.getByText("Place 1 of 1")).toBeVisible();
@@ -895,7 +928,7 @@ test("competition-day tools: score adjustments, entrant page, live feed, CSV and
     await player.page.request.get(`/challenges/${slug}/ctftime`)
   ).json();
   expect(feedJson).toEqual({
-    standings: [{ pos: 1, team: player.username, score: 225 }],
+    standings: [{ pos: 1, team: player.username, score: 245 }],
   });
   const csv = await (
     await admin.request.get(
@@ -904,7 +937,7 @@ test("competition-day tools: score adjustments, entrant page, live feed, CSV and
         .getAttribute("href"))!,
     )
   ).text();
-  expect(csv).toContain(`"1","${player.username}","solo","225","1"`);
+  expect(csv).toContain(`"1","${player.username}","solo","245","1"`);
 
   await player.close();
   await adminContext.close();

@@ -14,6 +14,7 @@ import {
   categoryColor,
 } from "@/components/challenges/strengths";
 import { strongest } from "@/lib/challenges/strengths";
+import { ScoreBreakdown } from "@/components/challenges/score-breakdown";
 
 export async function generateMetadata() {
   const t = await getCtfTranslator();
@@ -54,6 +55,7 @@ export default async function EntrantPage({
             · {t("{score} points", { score: row.score })}
           </p>
         )}
+        {row && <ScoreBreakdown row={row} t={t} />}
         {record.frozenAt && (
           <p className="ctf-muted ctf-small">
             {t("Shown as at the freeze, {time}.", {
@@ -118,7 +120,20 @@ export default async function EntrantPage({
                   <tr key={s.challengeId}>
                     <td>{s.challenge.title}</td>
                     <td>{s.challenge.category}</td>
-                    <td>{s.value}</td>
+                    <td>
+                      {s.value}
+                      {s.bonus > 0 && (
+                        <span
+                          className="ctf-bonus"
+                          title={t("Speed bonus for solving it {place}", {
+                            place: s.place ?? 0,
+                          })}
+                        >
+                          {" "}
+                          +{s.bonus} · #{s.place}
+                        </span>
+                      )}
+                    </td>
                     <td>{s.player?.username ?? "—"}</td>
                     <td>{formatWhen(s.createdAt, locale)}</td>
                   </tr>

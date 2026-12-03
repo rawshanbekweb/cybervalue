@@ -8,6 +8,7 @@ import { phaseOf } from "@/lib/challenges/scoring";
 import Link from "next/link";
 import { EventHeader } from "@/components/challenges/event-header";
 import { ScoreChart } from "@/components/challenges/score-chart";
+import { ScoreBreakdown } from "@/components/challenges/score-breakdown";
 import { AutoRefresh } from "@/components/challenges/auto-refresh";
 import { SolveToasts } from "@/components/challenges/solve-toasts";
 import {
@@ -63,7 +64,7 @@ export default async function ScoreboardPage({
     const points = board.timeline
       .filter((s) => s.entrantId === row.entrantId)
       .map((s) => {
-        score += board.values.get(s.challengeId) ?? 0;
+        score += s.value + s.bonus;
         return { at: s.at.getTime(), score };
       });
     return { name: row.name, points };
@@ -193,6 +194,7 @@ export default async function ScoreboardPage({
                     </td>
                     <td>
                       <b>{row.score}</b>
+                      <ScoreBreakdown row={row} t={t} compact />
                     </td>
                     <td>{row.solved}</td>
                     <td>{row.firstBloods || "—"}</td>
