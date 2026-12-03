@@ -112,6 +112,19 @@ export const transferSchema = z.object({
 export type Transfer = z.infer<typeof transferSchema>;
 
 /**
+ * Challenges to add to a competition that already exists, for example a new
+ * wave during the competition. An exported or hand-written competition file
+ * works too: its event part is ignored.
+ */
+export const appendSchema = z.object({
+  version: z.literal(TRANSFER_VERSION),
+  event: z.unknown().optional(),
+  challenges: z.array(challenge).min(1).max(300),
+});
+
+export type Append = z.infer<typeof appendSchema>;
+
+/**
  * Checks a parsed file beyond its shape: times in order, unique keys,
  * prerequisites that exist and never loop. Returns a message or null.
  */
@@ -119,6 +132,13 @@ export function transferProblem(data: Transfer): string | null {
   const { event, challenges } = data;
   if (event.endsAt <= event.startsAt)
     return "The end must come after the start.";
+  return challengesProblem(challenges);
+}
+
+/** Unique keys, values in order, file sizes and a "requires" chain that exists and never loops. */
+export function challengesProblem(
+  challenges: Transfer["challenges"],
+): string | null {
   const keys = new Set<string>();
   for (const c of challenges) {
     if (keys.has(c.key)) return `Two challenges use the key "${c.key}".`;

@@ -131,18 +131,42 @@ export function challengeValue(rule: ValueRule, solves: number) {
 }
 
 export type Solve = { entrantId: string; challengeId: string; at: Date };
-export type Unlock = { entrantId: string; cost: number; at: Date };
+/** A hint opened (a cost) or an organiser's award (kind "award"; a negative
+ * cost is a bonus). */
+export type Unlock = {
+  entrantId: string;
+  cost: number;
+  at: Date;
+  kind?: "hint" | "award";
+};
 export type Standing = {
   entrantId: string;
   score: number;
   solved: number;
   lastSolveAt: Date | null;
   rank: number;
+  /** The parts of the score, for the breakdown. */
+  solvePoints: number;
+  speedBonus: number;
+  hintCost: number;
+  awardPoints: number;
 };
 
 /**
+ * The speed bonus: the first, second and third entrant to solve a challenge
+ * get this share of its current value on top.
+ */
+export const SPEED_BONUS = [0.1, 0.06, 0.03] as const;
+
+/** Bonus points for the solve at `place` (0-based) of a challenge worth `value`. */
+export const speedBonus = (value: number, place: number) =>
+  place < SPEED_BONUS.length ? Math.round(value * SPEED_BONUS[place]) : 0;
+
+/**
  * Ranks entrants by score; a tie goes to the one who reached it first (the
- * earlier last solve). Only solves and hint costs up to `cutoff` count.
+ * earlier last solve). The score is the solves' current values, plus the speed
+ * bonus for the first three solvers of each challenge, minus hint costs, plus
+ * organisers' awards. Only solves, hints and awards up to `cutoff` count.
  */
 export function standings(
   entrantIds: string[],
@@ -151,7 +175,9 @@ export function standings(
   unlocks: Unlock[],
   cutoff: Date | null = null,
 ): Standing[] {
-  const counted = cutoff ? solves.filter((s) => s.at <= cutoff) : solves;
+  const counted = (cutoff ? solves.filter((s) => s.at <= cutoff) : solves)
+    .slice()
+    .sort((a, b) => a.at.getTime() - b.at.getTime());
   const solveCount = new Map<string, number>();
   for (const s of counted)
     solveCount.set(s.challengeId, (solveCount.get(s.challengeId) ?? 0) + 1);
@@ -164,21 +190,42 @@ export function standings(
   const rows = new Map<string, Omit<Standing, "rank">>(
     entrantIds.map((id) => [
       id,
-      { entrantId: id, score: 0, solved: 0, lastSolveAt: null },
+      {
+        entrantId: id,
+        score: 0,
+        solved: 0,
+        lastSolveAt: null,
+        solvePoints: 0,
+        speedBonus: 0,
+        hintCost: 0,
+        awardPoints: 0,
+      },
     ]),
   );
+  // Places are counted among every solve, so a banned or left entrant's solve
+  // still takes its place only if it is in `solves` (callers leave those out).
+  const place = new Map<string, number>();
   for (const s of counted) {
-    const row = rows.get(s.entrantId);
     const points = value.get(s.challengeId);
-    if (!row || points === undefined) continue;
-    row.score += points;
+    if (points === undefined) continue;
+    const n = place.get(s.challengeId) ?? 0;
+    place.set(s.challengeId, n + 1);
+    const row = rows.get(s.entrantId);
+    if (!row) continue;
+    const bonus = speedBonus(points, n);
+    row.solvePoints += points;
+    row.speedBonus += bonus;
+    row.score += points + bonus;
     row.solved += 1;
     if (!row.lastSolveAt || s.at > row.lastSolveAt) row.lastSolveAt = s.at;
   }
   for (const u of unlocks) {
     if (cutoff && u.at > cutoff) continue;
     const row = rows.get(u.entrantId);
-    if (row) row.score -= u.cost;
+    if (!row) continue;
+    row.score -= u.cost;
+    if (u.kind === "award") row.awardPoints -= u.cost;
+    else row.hintCost += u.cost;
   }
   const sorted = [...rows.values()].sort(
     (a, b) =>

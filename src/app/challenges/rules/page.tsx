@@ -15,6 +15,14 @@ const RULES = [
   "After the competition you are welcome to publish write-ups.",
 ];
 
+const SCORING = [
+  "A challenge starts at its full value and gets cheaper as more entrants solve it; everyone who solved it gets its current value.",
+  "Speed bonus: the first, second and third entrant to solve a challenge get 10%, 6% and 3% of its current value on top.",
+  "Opening a hint costs the points shown on it.",
+  "Organisers may add a bonus or a penalty, with the reason shown on the entrant’s page.",
+  "On a tie, the entrant who reached the score first ranks higher.",
+];
+
 export default async function RulesPage() {
   const t = await getCtfTranslator();
   return (
@@ -26,6 +34,12 @@ export default async function RulesPage() {
           <li key={rule}>{t(rule)}</li>
         ))}
       </ol>
+      <h2 className="ctf-h2">{t("How points are counted")}</h2>
+      <ul>
+        {SCORING.map((rule) => (
+          <li key={rule}>{t(rule)}</li>
+        ))}
+      </ul>
       <p className="ctf-muted">
         {t(
           "Each competition may add its own rules on its page. Your account data is used only to run the competitions.",

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CtfAddChallenges } from "@/components/admin/ctf-import";
 import { notFound } from "next/navigation";
 import { getAdminLocale, getAdminTranslator } from "@/lib/i18n/server";
 import { requireOwner } from "@/lib/auth";
@@ -257,6 +258,7 @@ export default async function CtfEventPage({
             </button>
           </form>
         </details>
+        <CtfAddChallenges eventId={event.id} />
       </section>
 
       <section className="admin-panel">

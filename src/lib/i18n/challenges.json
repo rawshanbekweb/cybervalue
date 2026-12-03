@@ -273,5 +273,17 @@
   "{share}% of its points": "— shu yo‘nalish ballarining {share}% olingan",
   "The chart fills in as challenges are solved.": "Topshiriqlar yechilgan sari diagramma to‘ladi.",
   "solved “{title}” first!": "“{title}” ni birinchi bo‘lib yechdi!",
-  "solved “{title}”": "“{title}” ni yechdi"
+  "solved “{title}”": "“{title}” ni yechdi",
+  "challenges": "topshiriqlar",
+  "speed bonus": "tezlik bonusi",
+  "hints": "hintlar",
+  "organisers": "tashkilotchilar",
+  "total": "jami",
+  "Speed bonus for solving it {place}": "{place}-bo‘lib yechgani uchun tezlik bonusi",
+  "How points are counted": "Ballar qanday hisoblanadi",
+  "A challenge starts at its full value and gets cheaper as more entrants solve it; everyone who solved it gets its current value.": "Topshiriq to‘liq qiymatdan boshlanadi va uni yechganlar ko‘paygan sari arzonlashadi; yechgan har bir ishtirokchi uning joriy qiymatini oladi.",
+  "Speed bonus: the first, second and third entrant to solve a challenge get 10%, 6% and 3% of its current value on top.": "Tezlik bonusi: topshiriqni birinchi, ikkinchi va uchinchi bo‘lib yechganlar uning joriy qiymatining 10%, 6% va 3% ini qo‘shimcha oladi.",
+  "Opening a hint costs the points shown on it.": "Hint ochish unda ko‘rsatilgan ballni ayiradi.",
+  "Organisers may add a bonus or a penalty, with the reason shown on the entrant’s page.": "Tashkilotchilar bonus yoki jarima berishi mumkin, sababi ishtirokchi sahifasida ko‘rsatiladi.",
+  "On a tie, the entrant who reached the score first ranks higher.": "Ballar teng bo‘lsa, shu ballga oldin yetgan ishtirokchi yuqorida turadi."
 }
