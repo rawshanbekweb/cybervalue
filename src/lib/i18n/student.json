@@ -364,5 +364,7 @@
   "HTML exam: from the page to forms": "HTML imtihoni: sahifadan formagacha",
   "30 questions on HTML from the page skeleton to forms; many show a page and ask which code made it. 35 minutes. The result appears after your teacher approves it.": "HTML bo‘yicha sahifa tuzilmasidan formalargacha 30 ta savol: ko‘pida tayyor sahifa ko‘rsatiladi va uni qaysi kod yasaganini topasiz. 35 daqiqa. Natija o‘qituvchingiz tasdiqlagandan keyin chiqadi.",
   "Prompt engineering final exam": "Prompt engineering: yakuniy imtihon",
-  "40 questions across all eight modules of the prompt engineering course, 45 minutes. The result appears after your teacher approves it.": "Prompt engineering kursining sakkizta moduli bo‘yicha 40 ta savol, 45 daqiqa. Natija o‘qituvchingiz tasdiqlagandan keyin chiqadi."
+  "40 questions across all eight modules of the prompt engineering course, 45 minutes. The result appears after your teacher approves it.": "Prompt engineering kursining sakkizta moduli bo‘yicha 40 ta savol, 45 daqiqa. Natija o‘qituvchingiz tasdiqlagandan keyin chiqadi.",
+  "JavaScript exam: up to functions": "JavaScript imtihoni: funksiyalargacha",
+  "42 harder questions from types and operators through conditions and loops to functions, scope, closures, map/filter and recursion: read the code and say what it prints. 50 minutes. The result appears after your teacher approves it.": "Turlar va operatorlardan shartlar va sikllar orqali funksiyalar, scope, closure, map/filter va rekursiyagacha 42 ta murakkabroq savol: kodni o‘qing va konsolda nima chiqishini toping. 50 daqiqa. Natija o‘qituvchingiz tasdiqlagandan keyin chiqadi."
 }
