@@ -107,6 +107,12 @@ const EXAMS = [
       "40 questions on HTML, CSS and JavaScript up to if / else: read the code and say what the page or console shows, 40 minutes. The result appears after your teacher approves it.",
   },
   {
+    href: "/intermediate/exam/javascript-functions",
+    title: "JavaScript exam: up to functions",
+    summary:
+      "42 harder questions from types and operators through conditions and loops to functions, scope, closures, map/filter and recursion: read the code and say what it prints. 50 minutes. The result appears after your teacher approves it.",
+  },
+  {
     href: "/intermediate/exam/prompt-engineering",
     title: "Prompt engineering final exam",
     summary:

@@ -5,6 +5,7 @@ import { q, type TopicExam } from "./topic-kit";
 import { HTML_EXAM } from "./html-exam";
 import { WEB_EXAM } from "./web-exam";
 import { PE_EXAM } from "./pe-exam";
+import { JS_EXAM } from "./js-exam";
 
 export type { TopicExam, TopicQuestion } from "./topic-kit";
 
@@ -867,6 +868,7 @@ export const TOPIC_EXAMS: TopicExam[] = [
   WEB_EXAM,
   HTML_EXAM,
   PE_EXAM,
+  JS_EXAM,
 ];
 
 export const topicExam = (id: string) =>
