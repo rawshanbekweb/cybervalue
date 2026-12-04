@@ -285,6 +285,7 @@ export async function cloneEventAction(id: string) {
           minimumPoints: c.minimumPoints,
           decay: c.decay,
           visible: c.visible,
+          secret: c.secret,
           position: c.position,
           flags: {
             create: c.flags.map((f) => ({
@@ -410,4 +411,64 @@ export async function deleteAwardAction(eventId: string, awardId: string) {
   await audit("ctf.award", session.user.id, awardId);
   revalidatePath("/challenges", "layout");
   back(path, "ok", "Adjustment removed.");
+}
+
+// Bonus hours -----------------------------------------------------------------
+
+export async function addBonusAction(eventId: string, form: FormData) {
+  const path = `/admin/ctf/events/${eventId}`;
+  const session = await owner(path);
+  const category = String(form.get("category") ?? "");
+  const percent = Number(form.get("percent"));
+  const minutes = Number(form.get("minutes"));
+  const delay = Number(form.get("delay") ?? 0);
+  if (!Number.isInteger(percent) || percent < 5 || percent > 200)
+    back(path, "error", "Bonus: a whole number from 5 to 200 per cent.");
+  if (!Number.isInteger(minutes) || minutes < 5 || minutes > 240)
+    back(path, "error", "Length: 5 to 240 minutes.");
+  if (!Number.isInteger(delay) || delay < 0 || delay > 600)
+    back(path, "error", "Start: 0 to 600 minutes from now.");
+  const startsAt = new Date(Date.now() + delay * 60_000);
+  await getDb()!.ctfBonus.create({
+    data: {
+      eventId,
+      category: category === "" ? null : category.slice(0, 40),
+      percent,
+      startsAt,
+      endsAt: new Date(startsAt.getTime() + minutes * 60_000),
+    },
+  });
+  await audit("ctf.event_update", session.user.id, eventId);
+  revalidatePath("/challenges", "layout");
+  back(path, "ok", "Bonus hour set.");
+}
+
+export async function deleteBonusAction(eventId: string, bonusId: string) {
+  const path = `/admin/ctf/events/${eventId}`;
+  const session = await owner(path);
+  await getDb()!.ctfBonus.deleteMany({ where: { id: bonusId, eventId } });
+  await audit("ctf.event_update", session.user.id, eventId);
+  revalidatePath("/challenges", "layout");
+  back(path, "ok", "Bonus hour removed.");
+}
+
+// Write-ups ---------------------------------------------------------------------
+
+export async function moderateWriteupAction(
+  eventId: string,
+  writeupId: string,
+  approve: boolean,
+) {
+  const path = `/admin/ctf/events/${eventId}`;
+  const session = await owner(path);
+  const db = getDb()!;
+  if (approve)
+    await db.ctfWriteup.updateMany({
+      where: { id: writeupId, eventId },
+      data: { approved: true },
+    });
+  else await db.ctfWriteup.deleteMany({ where: { id: writeupId, eventId } });
+  await audit("ctf.event_update", session.user.id, eventId);
+  revalidatePath("/challenges", "layout");
+  back(path, "ok", approve ? "Write-up published." : "Write-up removed.");
 }

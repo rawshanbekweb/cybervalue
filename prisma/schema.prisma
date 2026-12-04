@@ -768,6 +768,8 @@ model CtfPlayer {
   entries         CtfEntrant[]
   solves          CtfSolve[]
   submissions     CtfSubmission[]
+  focus           CtfFocus[]
+  writeups        CtfWriteup[]
 
   @@index([createdAt])
   @@index([teamId])
@@ -809,6 +811,8 @@ model CtfEvent {
   challenges         CtfChallenge[]
   entrants           CtfEntrant[]
   announcements      CtfAnnouncement[]
+  bonuses            CtfBonus[]
+  writeups           CtfWriteup[]
 
   @@index([published, startsAt])
 }
@@ -831,6 +835,8 @@ model CtfEntrant {
   submissions CtfSubmission[]
   unlocks     CtfHintUnlock[]
   awards      CtfAward[]
+  focus       CtfFocus[]
+  writeups    CtfWriteup[]
 
   @@unique([eventId, teamId])
   @@unique([eventId, playerId])
@@ -857,6 +863,9 @@ model CtfChallenge {
   minimumPoints Int             @default(100)
   decay         Int             @default(20)
   visible       Boolean         @default(true)
+  // A secret flag: not listed on the board; players find it elsewhere and
+  // type it into the board's secret flag field.
+  secret        Boolean         @default(false)
   position      Int             @default(0)
   createdAt     DateTime        @default(now()) @db.Timestamptz(3)
   flags         CtfFlag[]
@@ -864,6 +873,8 @@ model CtfChallenge {
   hints         CtfHint[]
   solves        CtfSolve[]
   submissions   CtfSubmission[]
+  focus         CtfFocus[]
+  writeups      CtfWriteup[]
 
   @@index([eventId, position])
 }
@@ -997,4 +1008,55 @@ model CtfToken {
   createdAt DateTime  @default(now()) @db.Timestamptz(3)
 
   @@index([playerId, kind])
+}
+
+// A bonus window ("happy hour"): solves of the category (or of every
+// category when null) between startsAt and endsAt earn `percent` more.
+model CtfBonus {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     CtfEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  category  String?
+  percent   Int
+  startsAt  DateTime @db.Timestamptz(3)
+  endsAt    DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([eventId, startsAt])
+}
+
+// What a team member has open on the board, so teammates don't all work on
+// the same challenge. One row per player and entrant, refreshed as they go.
+model CtfFocus {
+  entrantId   String
+  entrant     CtfEntrant   @relation(fields: [entrantId], references: [id], onDelete: Cascade)
+  playerId    String
+  player      CtfPlayer    @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  challengeId String
+  challenge   CtfChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  updatedAt   DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@id([entrantId, playerId])
+  @@index([entrantId, updatedAt])
+}
+
+// A solution written after the competition, published once an organiser
+// approves it.
+model CtfWriteup {
+  id          String       @id @default(cuid())
+  eventId     String
+  event       CtfEvent     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  challengeId String
+  challenge   CtfChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  entrantId   String
+  entrant     CtfEntrant   @relation(fields: [entrantId], references: [id], onDelete: Cascade)
+  playerId    String?
+  player      CtfPlayer?   @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  body        String       @db.Text
+  approved    Boolean      @default(false)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@unique([entrantId, challengeId])
+  @@index([eventId, approved])
 }

@@ -4,6 +4,7 @@ export type ScoreParts = {
   score: number;
   solvePoints: number;
   speedBonus: number;
+  bonusHour?: number;
   hintCost: number;
   awardPoints: number;
 };
@@ -26,6 +27,11 @@ export function ScoreBreakdown({
     row.speedBonus > 0 && {
       label: t("speed bonus"),
       value: row.speedBonus,
+      sign: "+",
+    },
+    (row.bonusHour ?? 0) > 0 && {
+      label: t("bonus hour"),
+      value: row.bonusHour ?? 0,
       sign: "+",
     },
     row.hintCost > 0 && { label: t("hints"), value: row.hintCost, sign: "−" },

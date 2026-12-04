@@ -4,11 +4,14 @@ import { useTranslator } from "@/components/locale-provider";
 import {
   registerSoloAction,
   registerTeamAction,
+  saveWriteupAction,
   submitFlagAction,
+  submitSecretFlagAction,
   unlockHintAction,
   withdrawAction,
   type FlagState,
   type FormState,
+  type SecretState,
 } from "@/app/challenges/actions";
 
 function Message({ state }: { state: FormState }) {
@@ -183,6 +186,108 @@ export function HintButton({
         {cost > 0
           ? t("Open a hint (−{cost} points)", { cost })
           : t("Open a hint (free)")}
+      </button>
+      <Message state={state} />
+    </form>
+  );
+}
+
+/** The board's field for flags found outside the listed challenges. */
+export function SecretFlagForm({ slug }: { slug: string }) {
+  const t = useTranslator();
+  const id = useId();
+  const [state, action, pending] = useActionState<SecretState, FormData>(
+    submitSecretFlagAction.bind(null, slug),
+    undefined,
+  );
+  return (
+    <details className="ctf-secret">
+      <summary>🕵️ {t("Found a secret flag?")}</summary>
+      <p className="ctf-muted ctf-small">
+        {t(
+          "Some flags are not on the board: they hide on the site, in files or in announcements. Found one? Type it here.",
+        )}
+      </p>
+      <form action={action} className="ctf-flag-form">
+        <label htmlFor={id} className="ctf-hidden-label">
+          {t("Secret flag")}
+        </label>
+        <input
+          id={id}
+          name="flag"
+          className="ctf-input"
+          placeholder="CV{secret...}"
+          required
+          maxLength={200}
+          autoComplete="off"
+          spellCheck={false}
+        />
+        <button type="submit" className="ctf-button" disabled={pending}>
+          {pending ? t("Checking…") : t("Submit")}
+        </button>
+        <p className="ctf-flag-result" role="status" aria-live="polite">
+          {state?.error && <span className="ctf-error">{t(state.error)}</span>}
+          {state?.result === "wrong" && (
+            <span className="ctf-error">
+              {t("No secret flag matches this.")}
+            </span>
+          )}
+          {state?.result === "correct" && (
+            <span className="ctf-success">
+              {t("Secret found: “{title}”!", { title: state.title ?? "" })}
+            </span>
+          )}
+          {state?.result === "already" && (
+            <span className="ctf-success">
+              {t("Already solved by your side.")}
+            </span>
+          )}
+        </p>
+      </form>
+    </details>
+  );
+}
+
+/** A write-up of a solved challenge, after the competition. */
+export function WriteupForm({
+  slug,
+  challengeId,
+  body,
+  approved,
+}: {
+  slug: string;
+  challengeId: string;
+  body: string;
+  approved: boolean | null;
+}) {
+  const t = useTranslator();
+  const id = useId();
+  const [state, action, pending] = useActionState<FormState, FormData>(
+    saveWriteupAction.bind(null, slug, challengeId),
+    undefined,
+  );
+  return (
+    <form action={action} className="ctf-writeup-form">
+      <label htmlFor={id} className="ctf-label">
+        {t("Your write-up")}
+        {approved === true && ` · ${t("published")}`}
+        {approved === false && ` · ${t("waiting for approval")}`}
+      </label>
+      <textarea
+        id={id}
+        name="body"
+        className="ctf-input"
+        rows={6}
+        minLength={80}
+        maxLength={10000}
+        required
+        defaultValue={body}
+        placeholder={t(
+          "How did you solve it? Steps, tools, what you learned… Markdown works.",
+        )}
+      />
+      <button type="submit" className="ctf-button is-ghost" disabled={pending}>
+        {pending ? t("Saving…") : t("Save the write-up")}
       </button>
       <Message state={state} />
     </form>

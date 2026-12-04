@@ -256,3 +256,51 @@ test("the countdown reads hours, minutes and seconds", async () => {
   assert.equal(formatLeft((3 * 3600 + 4 * 60 + 5) * 1000 + 999), "3:04:05");
   assert.equal(formatLeft((2 * 86400 + 3600) * 1000), "2 d 01:00:00");
 });
+
+test("a bonus hour adds its share to solves of its category inside the window", async () => {
+  const {
+    standings: rank,
+    windowBonus,
+    activeBonuses,
+  } = await import("../src/lib/challenges/scoring");
+  const window = {
+    category: "Stego",
+    percent: 50,
+    startsAt: at(20),
+    endsAt: at(50),
+  };
+  assert.equal(windowBonus(200, "Stego", at(30), [window]), 100);
+  assert.equal(windowBonus(200, "Web", at(30), [window]), 0);
+  assert.equal(windowBonus(200, "Stego", at(50), [window]), 0);
+  assert.equal(
+    windowBonus(200, "Web", at(30), [{ ...window, category: null }]),
+    100,
+  );
+  assert.deepEqual(activeBonuses([window], at(25)), [window]);
+  assert.deepEqual(activeBonuses([window], at(60)), []);
+  const rule = (category: string) => ({
+    initialPoints: 200,
+    minimumPoints: 200,
+    decay: 1,
+    category,
+  });
+  const rows = rank(
+    ["early", "inside"],
+    new Map([
+      ["s1", rule("Stego")],
+      ["s2", rule("Stego")],
+    ]),
+    [
+      { entrantId: "early", challengeId: "s1", at: at(10) },
+      { entrantId: "inside", challengeId: "s2", at: at(30) },
+    ],
+    [],
+    null,
+    [window],
+  );
+  const by = Object.fromEntries(rows.map((r) => [r.entrantId, r]));
+  // Both first solvers (+20 speed); only the solve inside the window gets +100.
+  assert.equal(by.early.score, 220);
+  assert.equal(by.inside.bonusHour, 100);
+  assert.equal(by.inside.score, 320);
+});

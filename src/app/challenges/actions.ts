@@ -47,7 +47,9 @@ import {
   eventBySlug,
   EventError,
   register,
+  saveWriteup,
   submitFlag,
+  submitSecretFlag,
   unlockHint,
   withdraw,
 } from "@/lib/challenges/events";
@@ -580,4 +582,78 @@ export async function unlockHintAction(
   }
   revalidatePath(`/challenges/${slug}/board`);
   return { success: "Hint opened." };
+}
+
+export type SecretState =
+  | {
+      result?: "correct" | "wrong" | "already";
+      title?: string;
+      error?: string;
+      at: number;
+    }
+  | undefined;
+
+/** A flag typed into the board's secret field. */
+export async function submitSecretFlagAction(
+  slug: string,
+  _state: SecretState,
+  formData: FormData,
+): Promise<SecretState> {
+  const at = Date.now();
+  const player = await requirePlayer(`/challenges/${slug}/board`);
+  const event = await eventBySlug(slug);
+  if (!event) return { error: "This competition is not available.", at };
+  const entrant = await entrantFor(event.id, player.id);
+  if (!entrant) return { error: "Register for the competition first.", at };
+  if (entrant.banned)
+    return { error: "Your entry was blocked by the organisers.", at };
+  // Few tries: a secret flag is found, not guessed.
+  if (
+    !(await limit(`ctf-secret:${entrant.id}`, 10, 10 * 60_000)) ||
+    !(await limit(`ctf-flag-player:${player.id}`, 60, 60_000))
+  )
+    return { error: "Too many attempts. Wait a minute and try again.", at };
+  const attempt = text(formData, "flag", 200);
+  if (!attempt.trim()) return { error: "Type the flag.", at };
+  try {
+    const found = await submitSecretFlag(event, entrant.id, player.id, attempt);
+    if (!found) return { result: "wrong", at };
+    if (found.result !== "wrong")
+      revalidatePath(`/challenges/${slug}`, "layout");
+    return { result: found.result, title: found.title, at };
+  } catch (error) {
+    if (error instanceof EventError) return { error: error.message, at };
+    throw error;
+  }
+}
+
+/** A write-up of a solved challenge, after the competition. */
+export async function saveWriteupAction(
+  slug: string,
+  challengeId: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const player = await requirePlayer(`/challenges/${slug}/board`);
+  const event = await eventBySlug(slug);
+  if (!event) return { error: "This competition is not available." };
+  const entrant = await entrantFor(event.id, player.id);
+  if (!entrant || entrant.banned)
+    return { error: "Register for the competition first." };
+  if (!(await limit(`ctf-writeup:${player.id}`, 20, 10 * 60_000)))
+    return { error: RATE_ERROR };
+  try {
+    await saveWriteup(
+      event,
+      entrant.id,
+      player.id,
+      challengeId,
+      text(formData, "body", 12000),
+    );
+  } catch (error) {
+    if (error instanceof EventError) return { error: error.message };
+    throw error;
+  }
+  revalidatePath(`/challenges/${slug}`, "layout");
+  return { success: "Saved. It is published once an organiser approves it." };
 }

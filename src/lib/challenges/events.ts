@@ -9,6 +9,8 @@ import {
   challengeValue,
   difficultyOf,
   speedBonus,
+  windowBonus,
+  type BonusWindow,
   flagMatches,
   phaseOf,
   registrationOpen,
@@ -296,6 +298,7 @@ export async function challengeBoard(
         requiresId: true,
         requires: { select: { title: true } },
         maxAttempts: true,
+        secret: true,
         files: { select: { id: true, name: true, size: true } },
         hints: {
           orderBy: { position: "asc" },
@@ -334,6 +337,8 @@ export async function challengeBoard(
   const open = new Set(unlocked.map((u) => u.hintId));
   const now = new Date();
   return challenges.flatMap((c) => {
+    // A secret flag shows on the board only once found (or for organisers).
+    if (c.secret && !revealAll && !solvedIds.has(c.id)) return [];
     const access = revealAll ? "open" : challengeAccess(c, solvedIds, now);
     if (access === "hidden") return [];
     const base = {
@@ -343,6 +348,7 @@ export async function challengeBoard(
       solves: solvesOf.get(c.id) ?? 0,
       value: challengeValue(c, solvesOf.get(c.id) ?? 0),
       level: difficultyOf(c.initialPoints),
+      secret: c.secret,
       solved: solvedIds.has(c.id),
       // The challenge that opens this one, while it is still unsolved.
       lockedBy: access === "locked" ? (c.requires?.title ?? "") : null,
@@ -371,6 +377,8 @@ export async function challengeBoard(
 function timelineOf(
   solves: { entrantId: string; challengeId: string; createdAt: Date }[],
   values: Map<string, number>,
+  categories: Map<string, string>,
+  windows: BonusWindow[],
 ) {
   const place = new Map<string, number>();
   return solves.map((s) => {
@@ -383,7 +391,9 @@ function timelineOf(
       at: s.createdAt,
       place: n + 1,
       value,
-      bonus: speedBonus(value, n),
+      bonus:
+        speedBonus(value, n) +
+        windowBonus(value, categories.get(s.challengeId), s.createdAt, windows),
     };
   });
 }
@@ -395,44 +405,56 @@ function timelineOf(
 export async function scoreboard(event: EventRow, full = false) {
   const db = getDb()!;
   const cutoff = full ? null : scoreboardCutoff(event);
-  const [entrants, challenges, solves, unlocks, awards] = await Promise.all([
-    db.ctfEntrant.findMany({
-      where: { eventId: event.id, banned: false },
-      select: {
-        id: true,
-        name: true,
-        teamId: true,
-        team: { select: { _count: { select: { members: true } } } },
-      },
-    }),
-    db.ctfChallenge.findMany({
-      where: { eventId: event.id },
-      select: {
-        id: true,
-        category: true,
-        initialPoints: true,
-        minimumPoints: true,
-        decay: true,
-      },
-    }),
-    db.ctfSolve.findMany({
-      where: { challenge: { eventId: event.id }, entrant: { banned: false } },
-      orderBy: { createdAt: "asc" },
-      select: { entrantId: true, challengeId: true, createdAt: true },
-    }),
-    db.ctfHintUnlock.findMany({
-      where: { entrant: { eventId: event.id, banned: false } },
-      select: {
-        entrantId: true,
-        createdAt: true,
-        hint: { select: { cost: true } },
-      },
-    }),
-    db.ctfAward.findMany({
-      where: { entrant: { eventId: event.id, banned: false } },
-      select: { entrantId: true, points: true, createdAt: true },
-    }),
-  ]);
+  const [entrants, challenges, solves, unlocks, awards, bonuses] =
+    await Promise.all([
+      db.ctfEntrant.findMany({
+        where: { eventId: event.id, banned: false },
+        select: {
+          id: true,
+          name: true,
+          teamId: true,
+          team: { select: { _count: { select: { members: true } } } },
+        },
+      }),
+      db.ctfChallenge.findMany({
+        where: { eventId: event.id },
+        select: {
+          id: true,
+          category: true,
+          initialPoints: true,
+          minimumPoints: true,
+          decay: true,
+        },
+      }),
+      db.ctfSolve.findMany({
+        where: { challenge: { eventId: event.id }, entrant: { banned: false } },
+        orderBy: { createdAt: "asc" },
+        select: { entrantId: true, challengeId: true, createdAt: true },
+      }),
+      db.ctfHintUnlock.findMany({
+        where: { entrant: { eventId: event.id, banned: false } },
+        select: {
+          entrantId: true,
+          createdAt: true,
+          hint: { select: { cost: true } },
+        },
+      }),
+      db.ctfAward.findMany({
+        where: { entrant: { eventId: event.id, banned: false } },
+        select: { entrantId: true, points: true, createdAt: true },
+      }),
+      db.ctfBonus.findMany({
+        where: { eventId: event.id },
+        orderBy: { startsAt: "asc" },
+        select: {
+          id: true,
+          category: true,
+          percent: true,
+          startsAt: true,
+          endsAt: true,
+        },
+      }),
+    ]);
   const rows = standings(
     entrants.map((e) => e.id),
     new Map(challenges.map((c) => [c.id, c])),
@@ -457,6 +479,7 @@ export async function scoreboard(event: EventRow, full = false) {
       })),
     ],
     cutoff,
+    bonuses,
   );
   const byId = new Map(entrants.map((e) => [e.id, e]));
   const solveCount = new Map<string, number>();
@@ -507,7 +530,10 @@ export async function scoreboard(event: EventRow, full = false) {
     timeline: timelineOf(
       solves.filter((s) => !cutoff || s.createdAt <= cutoff),
       values,
+      new Map(challenges.map((c) => [c.id, c.category])),
+      bonuses,
     ),
+    bonuses,
   };
 }
 
@@ -574,4 +600,174 @@ export async function entrantRecord(
     hintCost: hints.reduce((sum, h) => sum + h.hint.cost, 0),
     awards,
   };
+}
+
+/** Bonus windows of a competition that have not ended, for the banners. */
+export async function upcomingBonuses(eventId: string) {
+  const rows = await getDb()!.ctfBonus.findMany({
+    where: { eventId, endsAt: { gt: new Date() } },
+    orderBy: { startsAt: "asc" },
+    select: {
+      id: true,
+      category: true,
+      percent: true,
+      startsAt: true,
+      endsAt: true,
+    },
+  });
+  return rows.map((b) => ({
+    ...b,
+    startsAt: b.startsAt.getTime(),
+    endsAt: b.endsAt.getTime(),
+  }));
+}
+
+/**
+ * A flag typed into the board's secret field: it is checked against every
+ * released secret challenge of the competition. Returns the challenge found,
+ * or null for a wrong answer.
+ */
+export async function submitSecretFlag(
+  event: EventRow,
+  entrantId: string,
+  playerId: string,
+  attempt: string,
+): Promise<{ result: SubmitResult; title: string } | null> {
+  if (phaseOf(event) !== "running")
+    throw new EventError("Flags are accepted only while the competition runs.");
+  const db = getDb()!;
+  const now = new Date();
+  const secrets = await db.ctfChallenge.findMany({
+    where: {
+      eventId: event.id,
+      visible: true,
+      secret: true,
+      OR: [{ releaseAt: null }, { releaseAt: { lte: now } }],
+    },
+    select: {
+      id: true,
+      title: true,
+      flags: { select: { salt: true, hash: true, caseSensitive: true } },
+    },
+  });
+  const found = secrets.find((c) => flagMatches(c.flags, attempt));
+  if (!found) return null;
+  const result = await submitFlag(
+    event,
+    entrantId,
+    playerId,
+    found.id,
+    attempt,
+  );
+  return { result, title: found.title };
+}
+
+// Team focus ------------------------------------------------------------------
+
+/** Minutes a "working on" mark stays on a card without a refresh. */
+export const FOCUS_MINUTES = 15;
+
+/** Marks what a team member has open (or clears it with null). */
+export async function setFocus(
+  event: EventRow,
+  entrantId: string,
+  playerId: string,
+  challengeId: string | null,
+) {
+  const db = getDb()!;
+  if (!challengeId) {
+    await db.ctfFocus.deleteMany({ where: { entrantId, playerId } });
+    return;
+  }
+  const exists = await db.ctfChallenge.findFirst({
+    where: { id: challengeId, eventId: event.id, visible: true, secret: false },
+    select: { id: true },
+  });
+  if (!exists) return;
+  await db.ctfFocus.upsert({
+    where: { entrantId_playerId: { entrantId, playerId } },
+    create: { entrantId, playerId, challengeId },
+    update: { challengeId },
+  });
+}
+
+/** Teammates' current challenges (not the viewer's own), by challenge. */
+export async function teammateFocus(entrantId: string, viewerId: string) {
+  const rows = await getDb()!.ctfFocus.findMany({
+    where: {
+      entrantId,
+      playerId: { not: viewerId },
+      updatedAt: { gt: new Date(Date.now() - FOCUS_MINUTES * 60_000) },
+    },
+    select: { challengeId: true, player: { select: { username: true } } },
+  });
+  const byChallenge = new Map<string, string[]>();
+  for (const r of rows)
+    byChallenge.set(r.challengeId, [
+      ...(byChallenge.get(r.challengeId) ?? []),
+      r.player.username,
+    ]);
+  return byChallenge;
+}
+
+// Write-ups ---------------------------------------------------------------------
+
+export const WRITEUP_MIN = 80;
+export const WRITEUP_MAX = 10000;
+
+/** Saves an entrant's write-up of a challenge it solved, after the end. */
+export async function saveWriteup(
+  event: EventRow,
+  entrantId: string,
+  playerId: string,
+  challengeId: string,
+  body: string,
+) {
+  if (phaseOf(event) !== "ended")
+    throw new EventError("Write-ups open when the competition ends.");
+  const text = body.trim();
+  if (text.length < WRITEUP_MIN || text.length > WRITEUP_MAX)
+    throw new EventError("A write-up is 80 to 10,000 characters.");
+  const db = getDb()!;
+  const solved = await db.ctfSolve.findFirst({
+    where: { entrantId, challengeId, challenge: { eventId: event.id } },
+    select: { id: true },
+  });
+  if (!solved)
+    throw new EventError("You can write up only challenges your side solved.");
+  await db.ctfWriteup.upsert({
+    where: { entrantId_challengeId: { entrantId, challengeId } },
+    create: { eventId: event.id, entrantId, challengeId, playerId, body: text },
+    // An edited write-up waits for approval again.
+    update: { body: text, playerId, approved: false },
+  });
+}
+
+/** An entrant's own write-ups, by challenge, for the board after the end. */
+export async function writeupsOf(entrantId: string) {
+  const rows = await getDb()!.ctfWriteup.findMany({
+    where: { entrantId },
+    select: { challengeId: true, body: true, approved: true },
+  });
+  return new Map(rows.map((r) => [r.challengeId, r]));
+}
+
+/** Published write-ups of a competition, by challenge in board order. */
+export async function publishedWriteups(eventId: string) {
+  return getDb()!.ctfWriteup.findMany({
+    where: { eventId, approved: true },
+    orderBy: [
+      { challenge: { category: "asc" } },
+      { challenge: { position: "asc" } },
+      { createdAt: "asc" },
+    ],
+    select: {
+      id: true,
+      body: true,
+      createdAt: true,
+      challenge: { select: { id: true, title: true, category: true } },
+      entrant: { select: { name: true } },
+      player: { select: { username: true } },
+    },
+  });
 }

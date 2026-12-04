@@ -1547,3 +1547,75 @@ body:has(.ctf-live) .ctf-nav {
     animation: none;
   }
 }
+
+/* Bonus hour banner */
+.ctf-bonus-banner {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 184, 41, 0.6);
+  border-radius: 14px;
+  background:
+    linear-gradient(90deg, rgba(255, 184, 41, 0.16), rgba(128, 82, 255, 0.12)),
+    var(--ctf-panel);
+  box-shadow: 0 0 24px rgba(255, 184, 41, 0.18);
+}
+.ctf-bonus-banner p {
+  margin: 0;
+}
+.ctf-bonus-banner p + p {
+  margin-top: 6px;
+}
+.ctf-bonus-left {
+  color: var(--ctf-amber);
+  font-family: var(--ctf-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Secret flags */
+.ctf-secret {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border: 1px dashed var(--ctf-line);
+  border-radius: 14px;
+  background: var(--ctf-panel);
+}
+.ctf-secret summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.ctf-secret[open] summary {
+  margin-bottom: 6px;
+}
+
+/* Teammate focus */
+.ctf-focus {
+  position: relative;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(76, 201, 240, 0.14);
+  border: 1px solid rgba(76, 201, 240, 0.45);
+  color: #a7e6fa;
+  font-size: 12px;
+}
+
+/* Write-ups */
+.ctf-writeup-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--ctf-line);
+}
+.ctf-writeup-form textarea {
+  width: 100%;
+  min-height: 120px;
+  resize: vertical;
+  font: inherit;
+}
+.ctf-writeup-form .ctf-button {
+  justify-self: start;
+}
+.ctf-writeup {
+  margin-bottom: 12px;
+}
