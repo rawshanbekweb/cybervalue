@@ -16,7 +16,10 @@ import {
   Podium,
   categoryColor,
 } from "@/components/challenges/strengths";
-import { categoryLeaders } from "@/lib/challenges/strengths";
+import {
+  categoryLeaders,
+  masteredCategories,
+} from "@/lib/challenges/strengths";
 
 export async function generateMetadata({
   params,
@@ -117,6 +120,14 @@ export default async function ScoreboardPage({
           ))}
         </nav>
       )}
+      <p className="ctf-live-link">
+        <Link
+          href={`/challenges/${event.slug}/live`}
+          className="ctf-button is-ghost"
+        >
+          📺 {t("Projector mode")}
+        </Link>
+      </p>
       <Podium rows={rows} slug={event.slug} t={t} />
       {rows.some((r) => r.score > 0) && (
         <section className="ctf-section" aria-labelledby="ctf-chart">
@@ -191,6 +202,17 @@ export default async function ScoreboardPage({
                           ? t("team · {count}", { count: row.members })
                           : t("solo")}
                       </span>
+                      {masteredCategories(row.byCategory).map((c) => (
+                        <span
+                          key={c}
+                          className="ctf-master"
+                          title={t("Solved every {category} challenge", {
+                            category: c,
+                          })}
+                        >
+                          🏅 {t("{category} master", { category: c })}
+                        </span>
+                      ))}
                     </td>
                     <td>
                       <b>{row.score}</b>

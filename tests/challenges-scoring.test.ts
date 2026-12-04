@@ -218,3 +218,41 @@ test("the first three solvers of a challenge get a speed bonus", () => {
     ["d", "b", "c", "a"],
   );
 });
+
+test("difficulty badges follow the starting value", async () => {
+  const { difficultyOf } = await import("../src/lib/challenges/scoring");
+  assert.deepEqual([50, 150, 200, 250, 300, 350, 400, 500].map(difficultyOf), [
+    "easy",
+    "easy",
+    "medium",
+    "medium",
+    "hard",
+    "hard",
+    "expert",
+    "expert",
+  ]);
+});
+
+test("a category is mastered when every one of its challenges is solved", async () => {
+  const { categoryStats, masteredCategories } =
+    await import("../src/lib/challenges/strengths");
+  const challenges = [
+    { id: "c1", category: "Crypto" },
+    { id: "c2", category: "Crypto" },
+    { id: "w1", category: "Web" },
+    { id: "w2", category: "Web" },
+    { id: "o1", category: "OSINT" },
+  ];
+  const values = new Map(challenges.map((c) => [c.id, 100]));
+  const stats = categoryStats(challenges, values, ["c1", "c2", "w1", "o1"]);
+  // OSINT has a single challenge: too small to count as mastery.
+  assert.deepEqual(masteredCategories(stats), ["Crypto"]);
+});
+
+test("the countdown reads hours, minutes and seconds", async () => {
+  const { formatLeft } = await import("../src/components/challenges/countdown");
+  assert.equal(formatLeft(0), "0:00:00");
+  assert.equal(formatLeft(-5000), "0:00:00");
+  assert.equal(formatLeft((3 * 3600 + 4 * 60 + 5) * 1000 + 999), "3:04:05");
+  assert.equal(formatLeft((2 * 86400 + 3600) * 1000), "2 d 01:00:00");
+});

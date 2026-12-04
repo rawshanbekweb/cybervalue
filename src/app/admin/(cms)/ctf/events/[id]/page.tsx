@@ -143,6 +143,8 @@ export default async function CtfEventPage({
     tries.set(a.challengeId, row);
   }
   const scoreOf = new Map(board.rows.map((r) => [r.entrantId, r]));
+  const lastSolve = new Map<string, Date>();
+  for (const s of board.timeline) lastSolve.set(s.challengeId, s.at);
   return (
     <div className="admin-page">
       <div className="admin-page-header">
@@ -260,6 +262,53 @@ export default async function CtfEventPage({
         </details>
         <CtfAddChallenges eventId={event.id} />
       </section>
+
+      {challenges.length > 0 && (
+        <section className="admin-panel" aria-labelledby="ctf-heat">
+          <h2 id="ctf-heat">{t("Solves at a glance")}</h2>
+          <p className="admin-help">
+            {t(
+              "Fewest solves first. A challenge nobody has solved, or with many wrong answers, may need a hint or an announcement.",
+            )}
+          </p>
+          <ul className="ctf-heat">
+            {[...challenges]
+              .sort((a, b) => a._count.solves - b._count.solves)
+              .map((c) => {
+                const most = Math.max(
+                  1,
+                  ...challenges.map((x) => x._count.solves),
+                );
+                const wrong = tries.get(c.id)?.wrong ?? 0;
+                const last = lastSolve.get(c.id);
+                return (
+                  <li
+                    key={c.id}
+                    className={c._count.solves === 0 ? "is-cold" : undefined}
+                  >
+                    <span className="ctf-heat-title">
+                      {c.title} <span className="muted">· {c.category}</span>
+                    </span>
+                    <span className="ctf-heat-bar" aria-hidden="true">
+                      <span
+                        style={{
+                          width: `${(c._count.solves / most) * 100}%`,
+                        }}
+                      />
+                    </span>
+                    <span className="ctf-heat-numbers">
+                      {t("{count} solves", { count: c._count.solves })} ·{" "}
+                      {t("{count} wrong", { count: wrong })}
+                      {last
+                        ? ` · ${t("last {time}", { time: formatWhen(last, locale) })}`
+                        : ` · ${t("nobody yet")}`}
+                    </span>
+                  </li>
+                );
+              })}
+          </ul>
+        </section>
+      )}
 
       <section className="admin-panel">
         <h2>{t("Entrants")}</h2>

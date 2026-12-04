@@ -13,7 +13,7 @@ import {
   StrengthRadar,
   categoryColor,
 } from "@/components/challenges/strengths";
-import { strongest } from "@/lib/challenges/strengths";
+import { masteredCategories, strongest } from "@/lib/challenges/strengths";
 import { ScoreBreakdown } from "@/components/challenges/score-breakdown";
 
 export async function generateMetadata() {
@@ -56,6 +56,15 @@ export default async function EntrantPage({
           </p>
         )}
         {row && <ScoreBreakdown row={row} t={t} />}
+        {row && masteredCategories(row.byCategory).length > 0 && (
+          <p className="ctf-masters">
+            {masteredCategories(row.byCategory).map((c) => (
+              <span key={c} className="ctf-master">
+                🏅 {t("{category} master", { category: c })}
+              </span>
+            ))}
+          </p>
+        )}
         {record.frozenAt && (
           <p className="ctf-muted ctf-small">
             {t("Shown as at the freeze, {time}.", {

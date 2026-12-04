@@ -237,6 +237,16 @@ export function standings(
   return sorted.map((row, i) => ({ ...row, rank: i + 1 }));
 }
 
+export type Difficulty = "easy" | "medium" | "hard" | "expert";
+
+/** A challenge's level from its starting value, for the board's badges. */
+export function difficultyOf(initialPoints: number): Difficulty {
+  if (initialPoints <= 150) return "easy";
+  if (initialPoints <= 250) return "medium";
+  if (initialPoints <= 350) return "hard";
+  return "expert";
+}
+
 /** Slugs that would hide the area's own pages under /challenges/<slug>. */
 export const RESERVED_SLUGS = new Set([
   "login",

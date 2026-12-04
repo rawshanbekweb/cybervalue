@@ -942,3 +942,179 @@ test("competition-day tools: score adjustments, entrant page, live feed, CSV and
   await player.close();
   await adminContext.close();
 });
+
+test("competition-day fun: countdown, filter, levels, masters, first blood banner, projector and the admin heat map", async ({
+  browser,
+}) => {
+  test.skip(
+    !process.env.E2E_ADMIN_EMAIL || !process.env.E2E_ADMIN_PASSWORD,
+    "Needs the seeded admin account",
+  );
+  test.setTimeout(120_000);
+  const slug = `qiziq-${unique()}`.slice(0, 40);
+  const adminContext = await browser.newContext({
+    storageState: {
+      cookies: [
+        {
+          name: "cybervalue-locale",
+          value: "en",
+          domain: "localhost",
+          path: "/",
+          expires: -1,
+          httpOnly: true,
+          secure: false,
+          sameSite: "Lax",
+        },
+      ],
+      origins: [],
+    },
+  });
+  const admin = await adminContext.newPage();
+  await admin.goto("/admin/login");
+  await admin.getByLabel("Email").fill(process.env.E2E_ADMIN_EMAIL!);
+  await admin.getByLabel("Password").fill(process.env.E2E_ADMIN_PASSWORD!);
+  await admin.getByRole("button", { name: "Sign in" }).click();
+  await expect(admin).toHaveURL(/\/admin$/);
+  const file = {
+    version: 1,
+    event: {
+      slug,
+      title: "Qiziqarli CTF",
+      startsAt: tashkent(-5),
+      endsAt: tashkent(90),
+    },
+    challenges: [
+      {
+        key: "a",
+        title: "Oson shifr",
+        category: "Crypto",
+        initialPoints: 100,
+        minimumPoints: 100,
+        flags: [{ flag: "CV{a}" }],
+      },
+      {
+        key: "b",
+        title: "Qiyin shifr",
+        category: "Crypto",
+        initialPoints: 400,
+        minimumPoints: 100,
+        flags: [{ flag: "CV{b}" }],
+      },
+      {
+        key: "c",
+        title: "Veb sahifa",
+        category: "Web",
+        initialPoints: 200,
+        minimumPoints: 100,
+        flags: [{ flag: "CV{c}" }],
+      },
+    ],
+  };
+  await admin.goto("/admin/ctf/events");
+  await admin.getByLabel("Import a competition (JSON)").setInputFiles({
+    name: "ctf.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(file)),
+  });
+  await expect(
+    admin.getByText("Imported as an unpublished draft."),
+  ).toBeVisible();
+  await admin.locator('input[name="published"]').check();
+  await admin.getByRole("button", { name: "Save" }).click();
+  await expect(admin.getByText("Saved.")).toBeVisible();
+
+  const player = await confirmedPlayer(browser);
+  const rival = await confirmedPlayer(browser);
+  for (const p of [player, rival]) {
+    await p.page.goto(`/challenges/${slug}`);
+    await p.page.getByRole("button", { name: "Play on my own" }).click();
+    await expect(
+      p.page.getByText("You are registered on your own."),
+    ).toBeVisible();
+  }
+
+  // The countdown runs in the header.
+  await expect(player.page.getByRole("timer")).toContainText("Ends in");
+
+  // Difficulty badges and the category filter.
+  await player.page.goto(`/challenges/${slug}/board`);
+  await expect(player.page.locator(".ctf-level.is-easy")).toHaveText(/Easy/);
+  await expect(player.page.locator(".ctf-level.is-expert")).toHaveText(
+    /Expert/,
+  );
+  const filter = player.page.getByRole("group", { name: "Filter" });
+  await filter.getByRole("button", { name: /Web/ }).click();
+  await expect(
+    player.page.locator('[data-ctf-category="Crypto"]'),
+  ).toBeHidden();
+  await expect(player.page.locator('[data-ctf-category="Web"]')).toBeVisible();
+  await filter.getByRole("button", { name: "All" }).click();
+  await expect(
+    player.page.locator('[data-ctf-category="Crypto"]'),
+  ).toBeVisible();
+  const axe = await new AxeBuilder({ page: player.page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(axe.violations.map((v) => v.id)).toEqual([]);
+
+  // The projector is open when the rival draws first blood.
+  const projector = await (await browser.newContext()).newPage();
+  await projector.goto(`/challenges/${slug}/live`);
+  await expect(
+    projector.getByRole("heading", { name: "Qiziqarli CTF" }),
+  ).toBeVisible();
+  await expect(projector.getByRole("timer")).toContainText("Ends in");
+  await rival.page.goto(`/challenges/${slug}/board`);
+  await rival.page.locator("summary", { hasText: "Veb sahifa" }).click();
+  const web = rival.page.locator("details", { hasText: "Veb sahifa" });
+  await web.getByPlaceholder("CV{...}").fill("CV{c}");
+  await web.getByRole("button", { name: "Submit" }).click();
+  await expect(projector.locator(".ctf-blood")).toContainText(rival.username, {
+    timeout: 20_000,
+  });
+  await expect(projector.locator(".ctf-live-top")).toContainText(
+    rival.username,
+  );
+  await expect(projector.locator(".ctf-live-feed")).toContainText("Veb sahifa");
+
+  // Solving every Crypto challenge earns the badge; "unsolved only" hides them.
+  for (const [title, flag] of [
+    ["Oson shifr", "CV{a}"],
+    ["Qiyin shifr", "CV{b}"],
+  ]) {
+    await player.page.goto(`/challenges/${slug}/board`);
+    await player.page.locator("summary", { hasText: title }).click();
+    const card = player.page.locator("details", { hasText: title });
+    await card.getByPlaceholder("CV{...}").fill(flag);
+    await card.getByRole("button", { name: "Submit" }).click();
+    await expect(
+      player.page.locator("summary", { hasText: title }),
+    ).toContainText("Solved");
+  }
+  await player.page.getByLabel("Unsolved only").check();
+  await expect(
+    player.page.locator("summary", { hasText: "Oson shifr" }),
+  ).toBeHidden();
+  await expect(
+    player.page.locator("summary", { hasText: "Veb sahifa" }),
+  ).toBeVisible();
+  await player.page.goto(`/challenges/${slug}/scoreboard`);
+  await expect(
+    player.page.locator(".ctf-table tbody tr", { hasText: player.username }),
+  ).toContainText("Crypto master");
+  await expect(
+    player.page.getByRole("link", { name: /Projector mode/ }),
+  ).toBeVisible();
+
+  // The organiser sees which challenges nobody solved yet.
+  await admin.goto("/admin/ctf/events");
+  await admin.getByRole("link", { name: "Qiziqarli CTF" }).first().click();
+  const heat = admin.locator(".ctf-heat");
+  await expect(heat.locator("li")).toHaveCount(3);
+  await expect(heat.locator("li").first()).toContainText("1 solves");
+
+  await projector.context().close();
+  await player.close();
+  await rival.close();
+  await adminContext.close();
+});

@@ -7,6 +7,7 @@ import {
   attemptDigest,
   challengeAccess,
   challengeValue,
+  difficultyOf,
   speedBonus,
   flagMatches,
   phaseOf,
@@ -341,6 +342,7 @@ export async function challengeBoard(
       category: c.category,
       solves: solvesOf.get(c.id) ?? 0,
       value: challengeValue(c, solvesOf.get(c.id) ?? 0),
+      level: difficultyOf(c.initialPoints),
       solved: solvedIds.has(c.id),
       // The challenge that opens this one, while it is still unsolved.
       lockedBy: access === "locked" ? (c.requires?.title ?? "") : null,

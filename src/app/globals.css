@@ -4227,3 +4227,46 @@ select.admin-input {
     text-transform: uppercase;
   }
 }
+
+/* CTF admin: solves at a glance */
+.ctf-heat {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.ctf-heat li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(80px, 1fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.ctf-heat li.is-cold {
+  background: rgba(255, 107, 107, 0.08);
+}
+.ctf-heat-bar {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: #1b1b24;
+  overflow: hidden;
+}
+.ctf-heat-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8052ff, #2fbf8f);
+}
+.ctf-heat-numbers {
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 700px) {
+  .ctf-heat li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
