@@ -20,7 +20,7 @@ export async function EventHeader({
   current,
 }: {
   event: Event;
-  current: "overview" | "board" | "scoreboard";
+  current: "overview" | "board" | "scoreboard" | "writeups";
 }) {
   const t = await getCtfTranslator();
   const locale = await getAdminLocale();
@@ -34,7 +34,12 @@ export async function EventHeader({
     ["overview", `/challenges/${event.slug}`, t("Overview")],
     ["board", `/challenges/${event.slug}/board`, t("Challenges")],
     ["scoreboard", `/challenges/${event.slug}/scoreboard`, t("Scoreboard")],
-  ] as const;
+    ...(phase === "ended"
+      ? ([
+          ["writeups", `/challenges/${event.slug}/writeups`, t("Write-ups")],
+        ] as const)
+      : []),
+  ];
   return (
     <header className="ctf-event-header">
       <p className="ctf-eyebrow">

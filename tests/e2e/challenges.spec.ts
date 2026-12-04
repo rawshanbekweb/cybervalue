@@ -409,7 +409,7 @@ test("a competition runs end to end: admin setup, registration, files, hints, fl
 
   await admin.getByText("New challenge").click();
   await admin.getByLabel("Title").first().fill("Base64 xat");
-  await admin.getByLabel("Category").selectOption("Crypto");
+  await admin.getByLabel("Category", { exact: true }).selectOption("Crypto");
   await admin
     .getByLabel("Task (Markdown)")
     .fill("Xatni oching: `Q1Z7c2Fsb219`");
@@ -1116,5 +1116,215 @@ test("competition-day fun: countdown, filter, levels, masters, first blood banne
   await projector.context().close();
   await player.close();
   await rival.close();
+  await adminContext.close();
+});
+
+test("bonus hour, secret flags, teammates' focus and write-ups", async ({
+  browser,
+}) => {
+  test.skip(
+    !process.env.E2E_ADMIN_EMAIL || !process.env.E2E_ADMIN_PASSWORD,
+    "Needs the seeded admin account",
+  );
+  test.setTimeout(150_000);
+  const slug = `bonus-${unique()}`.slice(0, 40);
+  const adminContext = await browser.newContext({
+    storageState: {
+      cookies: [
+        {
+          name: "cybervalue-locale",
+          value: "en",
+          domain: "localhost",
+          path: "/",
+          expires: -1,
+          httpOnly: true,
+          secure: false,
+          sameSite: "Lax",
+        },
+      ],
+      origins: [],
+    },
+  });
+  const admin = await adminContext.newPage();
+  await admin.goto("/admin/login");
+  await admin.getByLabel("Email").fill(process.env.E2E_ADMIN_EMAIL!);
+  await admin.getByLabel("Password").fill(process.env.E2E_ADMIN_PASSWORD!);
+  await admin.getByRole("button", { name: "Sign in" }).click();
+  await expect(admin).toHaveURL(/\/admin$/);
+  await admin.goto("/admin/ctf/events");
+  await admin.getByLabel("Import a competition (JSON)").setInputFiles({
+    name: "ctf.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        version: 1,
+        event: {
+          slug,
+          title: "Bonus CTF",
+          startsAt: tashkent(-5),
+          endsAt: tashkent(90),
+        },
+        challenges: [
+          {
+            key: "a",
+            title: "Rasm sirri",
+            category: "Stego",
+            initialPoints: 200,
+            minimumPoints: 200,
+            flags: [{ flag: "CV{a}" }],
+          },
+          {
+            key: "b",
+            title: "Sayt kodi",
+            category: "Web",
+            initialPoints: 200,
+            minimumPoints: 200,
+            flags: [{ flag: "CV{b}" }],
+          },
+          {
+            key: "s",
+            title: "Yashirin",
+            category: "Misc",
+            initialPoints: 150,
+            minimumPoints: 150,
+            secret: true,
+            flags: [{ flag: "CV{sir}" }],
+          },
+        ],
+      }),
+    ),
+  });
+  await expect(
+    admin.getByText("Imported as an unpublished draft."),
+  ).toBeVisible();
+  await expect(admin.getByText("🕵️ Secret flag")).toBeVisible();
+  await admin.locator('input[name="published"]').check();
+  await admin.getByRole("button", { name: "Save" }).click();
+  await expect(admin.getByText("Saved.")).toBeVisible();
+  const eventUrl = admin.url().split("?")[0];
+
+  // A team of two.
+  const captain = await confirmedPlayer(browser);
+  const member = await confirmedPlayer(browser);
+  await captain.page.goto("/challenges/team");
+  await captain.page
+    .getByLabel("Team name")
+    .fill(`Bonus ${unique()}`.slice(0, 32));
+  await captain.page.getByRole("button", { name: "Create the team" }).click();
+  const code = (await captain.page.locator(".ctf-code").textContent())!.trim();
+  await member.page.goto("/challenges/team");
+  await member.page.getByLabel("Invite code").fill(code);
+  await member.page.getByRole("button", { name: "Join the team" }).click();
+  await expect(member.page.getByText("2 of 10 players")).toBeVisible();
+  await captain.page.goto(`/challenges/${slug}`);
+  await captain.page.getByRole("button", { name: "Register my team" }).click();
+  await expect(captain.page.getByText(/is registered\./)).toBeVisible();
+
+  // The organiser starts a Stego bonus hour.
+  await admin.goto(eventUrl);
+  await admin.locator("#bonus-category").selectOption("Stego");
+  await admin.getByLabel("Bonus, %").fill("50");
+  await admin.getByRole("button", { name: /Start the bonus hour/ }).click();
+  await expect(admin.getByText("Bonus hour set.")).toBeVisible();
+
+  // The board shows the banner; the secret flag is not listed until found.
+  const board = captain.page;
+  await board.goto(`/challenges/${slug}/board`);
+  await expect(board.locator(".ctf-bonus-banner")).toContainText(
+    "Stego challenges earn +50%",
+  );
+  await expect(board.locator("summary", { hasText: "Yashirin" })).toHaveCount(
+    0,
+  );
+  await board.getByText("Found a secret flag?").click();
+  await board.getByLabel("Secret flag").fill("CV{nope}");
+  await board
+    .locator(".ctf-secret")
+    .getByRole("button", { name: "Submit" })
+    .click();
+  await expect(board.getByText("No secret flag matches this.")).toBeVisible();
+  await board.getByLabel("Secret flag").fill("CV{sir}");
+  await board
+    .locator(".ctf-secret")
+    .getByRole("button", { name: "Submit" })
+    .click();
+  await expect(board.getByText("Secret found: “Yashirin”!")).toBeVisible();
+  await board.reload();
+  await expect(board.locator("summary", { hasText: "Yashirin" })).toContainText(
+    "Solved",
+  );
+
+  // The captain opens "Sayt kodi"; the teammate sees who works on it.
+  await board.locator("summary", { hasText: "Sayt kodi" }).click();
+  await expect
+    .poll(
+      async () => {
+        await member.page.goto(`/challenges/${slug}/board`);
+        return member.page
+          .locator("summary", { hasText: "Sayt kodi" })
+          .locator(".ctf-focus")
+          .count();
+      },
+      { timeout: 15_000 },
+    )
+    .toBe(1);
+  await expect(
+    member.page
+      .locator("summary", { hasText: "Sayt kodi" })
+      .locator(".ctf-focus"),
+  ).toContainText(captain.username);
+
+  // A Stego solve inside the bonus hour: 200 + 20 speed + 100 bonus hour;
+  // the secret flag 150 + 15.
+  await board.goto(`/challenges/${slug}/board`);
+  await board.locator("summary", { hasText: "Rasm sirri" }).click();
+  const stego = board.locator("details", { hasText: "Rasm sirri" });
+  await stego.getByPlaceholder("CV{...}").fill("CV{a}");
+  await stego.getByRole("button", { name: "Submit" }).click();
+  await expect(
+    board.locator("summary", { hasText: "Rasm sirri" }),
+  ).toContainText("Solved");
+  await board.goto(`/challenges/${slug}/scoreboard`);
+  const row = board.locator(".ctf-table tbody tr").first();
+  await expect(row.locator("td").nth(2).locator("b")).toHaveText("485");
+  await expect(row.locator(".ctf-breakdown")).toHaveText("350 + 35 + 100");
+
+  // After the end: a write-up, published by the organiser.
+  await admin.goto(eventUrl);
+  await admin.locator("#ctf-ends").fill(tashkent(-1));
+  await admin.getByRole("button", { name: "Save" }).first().click();
+  await expect(admin.getByText("Saved.")).toBeVisible();
+  await board.goto(`/challenges/${slug}/board`);
+  await board.locator("summary", { hasText: "Rasm sirri" }).click();
+  const text =
+    "Rasmni StegOnline’da ochdim, qizil kanalning eng kichik bitlarini o‘qidim va flag chiqdi. Asosiy saboq: LSB.";
+  await board
+    .locator("details", { hasText: "Rasm sirri" })
+    .getByLabel("Your write-up")
+    .fill(text);
+  await board
+    .locator("details", { hasText: "Rasm sirri" })
+    .getByRole("button", { name: "Save the write-up" })
+    .click();
+  await expect(
+    board.getByText("Saved. It is published once an organiser approves it."),
+  ).toBeVisible();
+  await board.goto(`/challenges/${slug}/writeups`);
+  await expect(board.getByText("No write-ups published yet.")).toBeVisible();
+  await admin.goto(eventUrl);
+  await admin
+    .locator(".ctf-writeup-admin")
+    .getByRole("button", { name: "Publish" })
+    .click();
+  await expect(admin.getByText("Write-up published.")).toBeVisible();
+  await board.reload();
+  await expect(board.getByText(text)).toBeVisible();
+  const axe = await new AxeBuilder({ page: board })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(axe.violations.map((v) => v.id)).toEqual([]);
+
+  await captain.close();
+  await member.close();
   await adminContext.close();
 });

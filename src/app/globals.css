@@ -4270,3 +4270,24 @@ select.admin-input {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* CTF admin: bonus hours and write-ups */
+.ctf-bonus-list,
+.ctf-writeup-admin {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.ctf-writeup-admin li {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.ctf-writeup-body {
+  max-height: 260px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 13px;
+}

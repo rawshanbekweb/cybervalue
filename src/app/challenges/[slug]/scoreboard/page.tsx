@@ -9,6 +9,7 @@ import Link from "next/link";
 import { EventHeader } from "@/components/challenges/event-header";
 import { ScoreChart } from "@/components/challenges/score-chart";
 import { ScoreBreakdown } from "@/components/challenges/score-breakdown";
+import { BonusBanner } from "@/components/challenges/bonus-banner";
 import { AutoRefresh } from "@/components/challenges/auto-refresh";
 import { SolveToasts } from "@/components/challenges/solve-toasts";
 import {
@@ -120,6 +121,13 @@ export default async function ScoreboardPage({
           ))}
         </nav>
       )}
+      <BonusBanner
+        bonuses={board.bonuses.map((b) => ({
+          ...b,
+          startsAt: b.startsAt.getTime(),
+          endsAt: b.endsAt.getTime(),
+        }))}
+      />
       <p className="ctf-live-link">
         <Link
           href={`/challenges/${event.slug}/live`}

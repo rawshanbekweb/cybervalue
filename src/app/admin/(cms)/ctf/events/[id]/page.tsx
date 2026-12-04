@@ -14,6 +14,9 @@ import {
   Outcome,
 } from "@/components/admin/ctf-forms";
 import {
+  addBonusAction,
+  deleteBonusAction,
+  moderateWriteupAction,
   addAwardAction,
   deleteAwardAction,
   cloneEventAction,
@@ -64,6 +67,7 @@ export default async function CtfEventPage({
         initialPoints: true,
         minimumPoints: true,
         decay: true,
+        secret: true,
         _count: { select: { solves: true, files: true, hints: true } },
       },
     }),
@@ -143,6 +147,27 @@ export default async function CtfEventPage({
     tries.set(a.challengeId, row);
   }
   const scoreOf = new Map(board.rows.map((r) => [r.entrantId, r]));
+  const [bonuses, pendingWriteups] = await Promise.all([
+    db.ctfBonus.findMany({
+      where: { eventId: id },
+      orderBy: { startsAt: "desc" },
+    }),
+    db.ctfWriteup.findMany({
+      where: { eventId: id },
+      orderBy: [{ approved: "asc" }, { createdAt: "desc" }],
+      take: 50,
+      select: {
+        id: true,
+        body: true,
+        approved: true,
+        createdAt: true,
+        challenge: { select: { title: true } },
+        entrant: { select: { name: true } },
+      },
+    }),
+  ]);
+  const categories = [...new Set(challenges.map((c) => c.category))];
+  const now = new Date();
   const lastSolve = new Map<string, Date>();
   for (const s of board.timeline) lastSolve.set(s.challengeId, s.at);
   return (
@@ -221,6 +246,11 @@ export default async function CtfEventPage({
                       </Link>
                       {!c.visible && (
                         <div className="admin-cell-detail">{t("Hidden")}</div>
+                      )}
+                      {c.secret && (
+                        <div className="admin-cell-detail">
+                          🕵️ {t("Secret flag")}
+                        </div>
                       )}
                       {c.releaseAt && (
                         <div className="admin-cell-detail">
@@ -306,6 +336,157 @@ export default async function CtfEventPage({
                   </li>
                 );
               })}
+          </ul>
+        </section>
+      )}
+
+      <section className="admin-panel" aria-labelledby="ctf-bonus">
+        <h2 id="ctf-bonus">{t("Bonus hours")}</h2>
+        <p className="admin-help">
+          {t(
+            "For a while, solves earn more: one category or all of them. Players see a banner with a countdown on the board, the scoreboard and the projector.",
+          )}
+        </p>
+        <form
+          action={addBonusAction.bind(null, event.id)}
+          className="admin-form"
+        >
+          <div className="admin-field-row">
+            <div className="admin-field">
+              <label htmlFor="bonus-category">{t("Bonus category")}</label>
+              <select
+                id="bonus-category"
+                name="category"
+                className="admin-input"
+                defaultValue=""
+              >
+                <option value="">{t("All categories")}</option>
+                {categories.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="admin-field">
+              <label htmlFor="bonus-percent">{t("Bonus, %")}</label>
+              <input
+                id="bonus-percent"
+                name="percent"
+                type="number"
+                min={5}
+                max={200}
+                defaultValue={50}
+                className="admin-input"
+                required
+              />
+            </div>
+            <div className="admin-field">
+              <label htmlFor="bonus-minutes">{t("Length, minutes")}</label>
+              <input
+                id="bonus-minutes"
+                name="minutes"
+                type="number"
+                min={5}
+                max={240}
+                defaultValue={30}
+                className="admin-input"
+                required
+              />
+            </div>
+            <div className="admin-field">
+              <label htmlFor="bonus-delay">{t("Starts in, minutes")}</label>
+              <input
+                id="bonus-delay"
+                name="delay"
+                type="number"
+                min={0}
+                max={600}
+                defaultValue={0}
+                className="admin-input"
+              />
+            </div>
+          </div>
+          <button type="submit" className="button button-primary">
+            ⚡ {t("Start the bonus hour")}
+          </button>
+        </form>
+        {bonuses.length > 0 && (
+          <ul className="ctf-bonus-list">
+            {bonuses.map((b) => (
+              <li key={b.id}>
+                <b>{b.category ?? t("All categories")}</b> +{b.percent}% ·{" "}
+                {formatWhen(b.startsAt, locale)} —{" "}
+                {formatWhen(b.endsAt, locale)}{" "}
+                <span className="muted">
+                  {now < b.startsAt
+                    ? t("scheduled")
+                    : now < b.endsAt
+                      ? t("running")
+                      : t("finished")}
+                </span>{" "}
+                <form
+                  action={deleteBonusAction.bind(null, event.id, b.id)}
+                  className="admin-inline-form"
+                >
+                  <button type="submit" className="admin-link-button">
+                    {t("Remove")}
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {pendingWriteups.length > 0 && (
+        <section className="admin-panel" aria-labelledby="ctf-writeups">
+          <h2 id="ctf-writeups">{t("Write-ups")}</h2>
+          <p className="admin-help">
+            {t(
+              "Players' solutions, sent after the end. Published ones appear on the competition's Write-ups page.",
+            )}
+          </p>
+          <ul className="ctf-writeup-admin">
+            {pendingWriteups.map((w) => (
+              <li key={w.id}>
+                <details>
+                  <summary>
+                    <b>{w.challenge.title}</b> · {w.entrant.name} ·{" "}
+                    {w.approved ? t("published") : t("waiting for approval")}
+                  </summary>
+                  <pre className="ctf-writeup-body">{w.body}</pre>
+                </details>
+                {!w.approved && (
+                  <form
+                    action={moderateWriteupAction.bind(
+                      null,
+                      event.id,
+                      w.id,
+                      true,
+                    )}
+                    className="admin-inline-form"
+                  >
+                    <button type="submit" className="admin-link-button">
+                      {t("Publish")}
+                    </button>
+                  </form>
+                )}{" "}
+                <form
+                  action={moderateWriteupAction.bind(
+                    null,
+                    event.id,
+                    w.id,
+                    false,
+                  )}
+                  className="admin-inline-form"
+                >
+                  <button type="submit" className="admin-link-button">
+                    {t("Remove")}
+                  </button>
+                </form>
+              </li>
+            ))}
           </ul>
         </section>
       )}

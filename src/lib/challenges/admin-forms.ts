@@ -82,6 +82,7 @@ export type ChallengeInput = {
   minimumPoints: number;
   decay: number;
   visible: boolean;
+  secret: boolean;
   position: number;
   releaseAt: Date | null;
   requiresId: string | null;
@@ -137,6 +138,7 @@ export function parseChallengeForm(
       minimumPoints: minimum.data,
       decay: decay.data,
       visible: form.get("visible") === "on",
+      secret: form.get("secret") === "on",
       position: Number.isInteger(position) ? position : 0,
       releaseAt,
       requiresId: /^[a-z0-9]{10,40}$/.test(requiresId) ? requiresId : null,

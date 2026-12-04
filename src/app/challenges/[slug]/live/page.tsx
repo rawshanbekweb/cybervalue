@@ -9,6 +9,7 @@ import { AutoRefresh } from "@/components/challenges/auto-refresh";
 import { Countdown } from "@/components/challenges/countdown";
 import { FullscreenButton } from "@/components/challenges/fullscreen-button";
 import { SolveToasts } from "@/components/challenges/solve-toasts";
+import { BonusBanner } from "@/components/challenges/bonus-banner";
 
 export async function generateMetadata({
   params,
@@ -73,6 +74,13 @@ export default async function LivePage({
           </span>
         </div>
       </header>
+      <BonusBanner
+        bonuses={board.bonuses.map((b) => ({
+          ...b,
+          startsAt: b.startsAt.getTime(),
+          endsAt: b.endsAt.getTime(),
+        }))}
+      />
       <div className="ctf-live-grid">
         <section aria-labelledby="live-top">
           <h2 id="live-top" className="ctf-h2">

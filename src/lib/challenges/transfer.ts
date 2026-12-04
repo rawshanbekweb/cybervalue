@@ -62,6 +62,7 @@ const challenge = z.object({
   minimumPoints: z.number().int().min(0).max(10000).default(100),
   decay: z.number().int().min(1).max(1000).default(20),
   visible: z.boolean().default(true),
+  secret: z.boolean().default(false),
   position: z.number().int().min(-10000).max(10000).default(0),
   flags: z.array(flag).min(1).max(20),
   files: z

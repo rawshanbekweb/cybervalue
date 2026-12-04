@@ -187,6 +187,7 @@ type ChallengeValues = {
   minimumPoints: number;
   decay: number;
   visible: boolean;
+  secret?: boolean;
   position: number;
 };
 
@@ -375,6 +376,18 @@ export async function ChallengeFields({
             defaultChecked={challenge?.visible ?? true}
           />{" "}
           {t("Visible to players")}
+        </label>
+      </div>
+      <div className="admin-field admin-field-checkbox">
+        <label>
+          <input
+            type="checkbox"
+            name="secret"
+            defaultChecked={challenge?.secret ?? false}
+          />{" "}
+          {t(
+            "Secret flag: not listed on the board; players type it into the secret flag field",
+          )}
         </label>
       </div>
     </>

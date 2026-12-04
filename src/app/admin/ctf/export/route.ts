@@ -52,6 +52,7 @@ export async function GET(request: Request) {
       minimumPoints: c.minimumPoints,
       decay: c.decay,
       visible: c.visible,
+      secret: c.secret,
       position: c.position,
       flags: c.flags.map((f) => ({
         salt: f.salt,

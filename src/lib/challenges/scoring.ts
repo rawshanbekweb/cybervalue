@@ -114,7 +114,39 @@ export type ValueRule = {
   initialPoints: number;
   minimumPoints: number;
   decay: number;
+  category?: string;
 };
+
+/** A bonus window: solves of `category` (every category when null) earn
+ * `percent` more between startsAt and endsAt. */
+export type BonusWindow = {
+  category: string | null;
+  percent: number;
+  startsAt: Date;
+  endsAt: Date;
+};
+
+/** The bonus-hour points a solve at `at` earns on top of `value`. */
+export function windowBonus(
+  value: number,
+  category: string | undefined,
+  at: Date,
+  windows: BonusWindow[],
+) {
+  let extra = 0;
+  for (const w of windows)
+    if (
+      at >= w.startsAt &&
+      at < w.endsAt &&
+      (w.category === null || w.category === category)
+    )
+      extra += Math.round((value * w.percent) / 100);
+  return extra;
+}
+
+/** The windows running at `now`. */
+export const activeBonuses = (windows: BonusWindow[], now = new Date()) =>
+  windows.filter((w) => now >= w.startsAt && now < w.endsAt);
 
 /**
  * Dynamic value (the CTFd curve): the first solver's value falls along a
@@ -148,6 +180,7 @@ export type Standing = {
   /** The parts of the score, for the breakdown. */
   solvePoints: number;
   speedBonus: number;
+  bonusHour: number;
   hintCost: number;
   awardPoints: number;
 };
@@ -174,6 +207,7 @@ export function standings(
   solves: Solve[],
   unlocks: Unlock[],
   cutoff: Date | null = null,
+  windows: BonusWindow[] = [],
 ): Standing[] {
   const counted = (cutoff ? solves.filter((s) => s.at <= cutoff) : solves)
     .slice()
@@ -197,6 +231,7 @@ export function standings(
         lastSolveAt: null,
         solvePoints: 0,
         speedBonus: 0,
+        bonusHour: 0,
         hintCost: 0,
         awardPoints: 0,
       },
@@ -213,9 +248,16 @@ export function standings(
     const row = rows.get(s.entrantId);
     if (!row) continue;
     const bonus = speedBonus(points, n);
+    const hour = windowBonus(
+      points,
+      challenges.get(s.challengeId)?.category,
+      s.at,
+      windows,
+    );
     row.solvePoints += points;
     row.speedBonus += bonus;
-    row.score += points + bonus;
+    row.bonusHour += hour;
+    row.score += points + bonus + hour;
     row.solved += 1;
     if (!row.lastSolveAt || s.at > row.lastSolveAt) row.lastSolveAt = s.at;
   }

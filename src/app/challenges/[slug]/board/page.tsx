@@ -7,13 +7,23 @@ import {
   challengeBoard,
   entrantFor,
   eventBySlug,
+  teammateFocus,
+  upcomingBonuses,
+  writeupsOf,
 } from "@/lib/challenges/events";
 import { phaseOf } from "@/lib/challenges/scoring";
 import { isCtfOrganiser } from "@/lib/challenges/view";
 import { Fingerprint } from "lucide-react";
 import { Markdown } from "@/components/markdown";
 import { EventHeader } from "@/components/challenges/event-header";
-import { FlagForm, HintButton } from "@/components/challenges/event-forms";
+import {
+  FlagForm,
+  HintButton,
+  SecretFlagForm,
+  WriteupForm,
+} from "@/components/challenges/event-forms";
+import { BonusBanner } from "@/components/challenges/bonus-banner";
+import { FocusTracker } from "@/components/challenges/focus-tracker";
 import { AutoRefresh } from "@/components/challenges/auto-refresh";
 import { SolveToasts } from "@/components/challenges/solve-toasts";
 import { BoardFilter } from "@/components/challenges/board-filter";
@@ -89,12 +99,21 @@ export default async function BoardPage({
   const categories = [...new Set(board.map((c) => c.category))];
   const playing = phase === "running" && entrant && !entrant.banned;
   const solved = board.filter((c) => c.solved).length;
+  const [bonuses, focus, writeups] = await Promise.all([
+    phase === "running" ? upcomingBonuses(event.id) : [],
+    playing && entrant.teamId && player
+      ? teammateFocus(entrant.id, player.id)
+      : new Map<string, string[]>(),
+    phase === "ended" && entrant ? writeupsOf(entrant.id) : new Map(),
+  ]);
   return (
     <>
       <EventHeader event={event} current="board" />
       {/* New waves of challenges and teammates' solves appear on their own. */}
       {playing && <AutoRefresh seconds={20} />}
       {playing && <SolveToasts slug={event.slug} />}
+      {playing && entrant.teamId && <FocusTracker slug={event.slug} />}
+      <BonusBanner bonuses={bonuses} />
       {entrant && (
         <p className="ctf-muted">
           {t("{name}: {solved} of {total} solved", {
@@ -104,6 +123,7 @@ export default async function BoardPage({
           })}
         </p>
       )}
+      {playing && <SecretFlagForm slug={event.slug} />}
       {categories.length > 1 && (
         <BoardFilter
           categories={categories.map((name) => ({
@@ -151,8 +171,17 @@ export default async function BoardPage({
                       {c.lockedBy !== null && (
                         <span aria-hidden="true">🔒 </span>
                       )}
+                      {c.secret && <span aria-hidden="true">🕵️ </span>}
                       {c.title}
                     </span>
+                    {(focus.get(c.id)?.length ?? 0) > 0 && (
+                      <span className="ctf-focus">
+                        👀{" "}
+                        {t("{names} working on it", {
+                          names: focus.get(c.id)!.join(", "),
+                        })}
+                      </span>
+                    )}
                     <span
                       className={`ctf-level is-${c.level}`}
                       title={t("Difficulty")}
@@ -222,6 +251,14 @@ export default async function BoardPage({
                       c.attemptsLeft !== 0 && (
                         <FlagForm slug={event.slug} challengeId={c.id} />
                       )}
+                    {phase === "ended" && entrant && c.solved && (
+                      <WriteupForm
+                        slug={event.slug}
+                        challengeId={c.id}
+                        body={writeups.get(c.id)?.body ?? ""}
+                        approved={writeups.get(c.id)?.approved ?? null}
+                      />
+                    )}
                   </div>
                 </details>
               ))}
