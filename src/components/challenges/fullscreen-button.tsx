@@ -1,5 +1,6 @@
 "use client";
 import { useTranslator } from "@/components/locale-provider";
+import { ExpandIcon } from "./live-icons";
 
 /** Puts the page into full screen, for a projector. */
 export function FullscreenButton() {
@@ -13,7 +14,7 @@ export function FullscreenButton() {
         else void document.documentElement.requestFullscreen?.();
       }}
     >
-      ⛶ {t("Full screen")}
+      <ExpandIcon size={16} /> {t("Full screen")}
     </button>
   );
 }
