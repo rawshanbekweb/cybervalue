@@ -79,3 +79,10 @@ export function categoryLeaders<
     }
   return leaders;
 }
+
+/** Categories the entrant solved completely (at least two challenges). */
+export function masteredCategories(stats: CategoryStat[]) {
+  return stats
+    .filter((s) => s.total >= 2 && s.solved === s.total)
+    .map((s) => s.category);
+}

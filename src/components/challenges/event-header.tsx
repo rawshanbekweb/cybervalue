@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getAdminLocale } from "@/lib/i18n/server";
 import { phaseOf } from "@/lib/challenges/scoring";
 import { formatWhen } from "@/lib/challenges/view";
+import { Countdown } from "./countdown";
 
 type Event = {
   slug: string;
@@ -10,6 +11,7 @@ type Event = {
   summary: string;
   startsAt: Date;
   endsAt: Date;
+  freezeAt?: Date | null;
   published: boolean;
 };
 
@@ -45,6 +47,11 @@ export async function EventHeader({
         {formatWhen(event.startsAt, locale)} —{" "}
         {formatWhen(event.endsAt, locale)} ({t("Tashkent time")})
       </p>
+      <Countdown
+        startsAt={event.startsAt.getTime()}
+        endsAt={event.endsAt.getTime()}
+        freezeAt={event.freezeAt?.getTime() ?? null}
+      />
       <nav className="ctf-tabs" aria-label={t("Competition")}>
         {tabs.map(([key, href, name]) => (
           <Link

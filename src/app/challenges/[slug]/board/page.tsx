@@ -16,6 +16,7 @@ import { EventHeader } from "@/components/challenges/event-header";
 import { FlagForm, HintButton } from "@/components/challenges/event-forms";
 import { AutoRefresh } from "@/components/challenges/auto-refresh";
 import { SolveToasts } from "@/components/challenges/solve-toasts";
+import { BoardFilter } from "@/components/challenges/board-filter";
 
 export async function generateMetadata({
   params,
@@ -24,6 +25,14 @@ export async function generateMetadata({
   const event = await eventBySlug((await params).slug, await isCtfOrganiser());
   return event ? { title: `${t("Challenges")} · ${event.title}` } : {};
 }
+
+const LEVEL_ICON = { easy: "🟢", medium: "🟡", hard: "🟠", expert: "🔴" };
+const LEVEL_NAME = {
+  easy: "Easy",
+  medium: "Medium",
+  hard: "Hard",
+  expert: "Expert",
+};
 
 const size = (bytes: number) =>
   bytes < 1024
@@ -95,6 +104,15 @@ export default async function BoardPage({
           })}
         </p>
       )}
+      {categories.length > 1 && (
+        <BoardFilter
+          categories={categories.map((name) => ({
+            name,
+            count: board.filter((c) => c.category === name).length,
+            solved: board.filter((c) => c.category === name && c.solved).length,
+          }))}
+        />
+      )}
       {board.length === 0 && (
         <p className="ctf-muted">{t("No challenges yet.")}</p>
       )}
@@ -103,6 +121,7 @@ export default async function BoardPage({
           key={category}
           className="ctf-section"
           aria-labelledby={`cat-${category}`}
+          data-ctf-category={category}
         >
           <h2 id={`cat-${category}`} className="ctf-h2">
             {category}
@@ -133,6 +152,12 @@ export default async function BoardPage({
                         <span aria-hidden="true">🔒 </span>
                       )}
                       {c.title}
+                    </span>
+                    <span
+                      className={`ctf-level is-${c.level}`}
+                      title={t("Difficulty")}
+                    >
+                      {LEVEL_ICON[c.level]} {t(LEVEL_NAME[c.level])}
                     </span>
                     <span className="ctf-card-meta">
                       <b>{c.value}</b> {t("pts")} ·{" "}
