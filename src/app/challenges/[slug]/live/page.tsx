@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
 import { getDb } from "@/lib/db";
 import { eventBySlug, scoreboard } from "@/lib/challenges/events";
 import { phaseOf } from "@/lib/challenges/scoring";
@@ -73,12 +74,39 @@ export default async function LivePage({
     (s) => board.now.getTime() - s.at.getTime() <= RECENT_MS,
   ).length;
   const top = board.rows.slice(0, TOP);
+  // Places gained or lost in the last 15 minutes: rank everyone by their
+  // score without those solves and compare.
+  const cutoff = board.now.getTime() - RECENT_MS;
+  const lately = new Map<string, number>();
+  for (const s of board.timeline)
+    if (s.at.getTime() > cutoff)
+      lately.set(
+        s.entrantId,
+        (lately.get(s.entrantId) ?? 0) + s.value + s.bonus,
+      );
+  const before = new Map(
+    [...board.rows]
+      .map((r) => ({
+        id: r.entrantId,
+        score: r.score - (lately.get(r.entrantId) ?? 0),
+      }))
+      .sort((a, b) => b.score - a.score)
+      .map((r, i) => [r.id, i + 1]),
+  );
+  const moved = (row: (typeof board.rows)[number]) =>
+    phase === "running" && lately.size > 0
+      ? (before.get(row.entrantId) ?? row.rank) - row.rank
+      : 0;
+  const winner = phase === "ended" ? board.rows.find((r) => r.score > 0) : null;
+  const host = (await headers()).get("host") ?? "cybervalue.vercel.app";
   const best = Math.max(1, ...top.map((r) => r.score));
   const stats = [
     { value: board.rows.length, label: t("entrants") },
     { value: solves, label: t("solves") },
     { value: `${solvedChallenges}/${listed}`, label: t("challenges") },
-    { value: recent, label: t("in the last 15 minutes") },
+    ...(phase === "running"
+      ? [{ value: recent, label: t("in the last 15 minutes") }]
+      : []),
   ];
 
   return (
@@ -116,6 +144,12 @@ export default async function LivePage({
             <b>{s.value}</b> {s.label}
           </li>
         ))}
+        <li className="ctf-live-join">
+          {t("Join")}:{" "}
+          <b>
+            {host}/challenges/{event.slug}
+          </b>
+        </li>
       </ul>
       <BonusBanner
         bonuses={board.bonuses.map((b) => ({
@@ -124,100 +158,152 @@ export default async function LivePage({
           endsAt: b.endsAt.getTime(),
         }))}
       />
-      <div className="ctf-live-grid">
-        <section aria-labelledby="live-top">
-          <h2 id="live-top" className="ctf-live-h2">
-            {t("Top {count}", { count: TOP })}
+      {winner && (
+        <p className="ctf-live-winner">
+          <span>{t("Winner")}</span>
+          <b>{winner.name}</b>
+          <span className="ctf-live-winner-score">
+            {t("{points} pts", { points: winner.score })}
+          </span>
+        </p>
+      )}
+      {phase === "upcoming" ? (
+        <section className="ctf-live-roster" aria-labelledby="live-roster">
+          <h2 id="live-roster" className="ctf-live-h2">
+            {t("Registered")} · {board.rows.length}
           </h2>
           {board.rows.length === 0 ? (
             <p className="ctf-muted">{t("Nobody is registered yet.")}</p>
           ) : (
-            <ol className="ctf-live-top">
-              {top.map((row, i) => (
-                <li
-                  key={row.entrantId}
-                  className={`is-${row.rank}`}
-                  style={{ animationDelay: `${i * 50}ms` }}
-                >
-                  <span className="ctf-live-rank">{row.rank}</span>
-                  <span className="ctf-live-who">
-                    <span className="ctf-live-name">
-                      {row.name}
-                      {row.team && (
-                        <span className="ctf-live-team" title={t("team")}>
-                          <PeopleIcon size={16} />
-                          <span className="ctf-hidden-label">{t("team")}</span>
-                        </span>
-                      )}
+            <ul>
+              {board.rows.map((r) => (
+                <li key={r.entrantId}>
+                  {r.name}
+                  {r.team && (
+                    <span className="ctf-live-team" title={t("team")}>
+                      <PeopleIcon size={14} />
+                      <span className="ctf-hidden-label">{t("team")}</span>
                     </span>
-                    <span className="ctf-live-meta">
-                      <span>
-                        <FlagIcon size={13} /> {row.solved}
-                      </span>
-                      {row.firstBloods > 0 && (
-                        <span className="ctf-live-bloods">
-                          <BloodIcon size={13} /> {row.firstBloods}
-                        </span>
-                      )}
-                    </span>
-                  </span>
-                  <b className="ctf-live-score">{row.score}</b>
-                  <span
-                    className="ctf-live-bar"
-                    aria-hidden="true"
-                    style={{ width: `${(row.score / best) * 100}%` }}
-                  />
+                  )}
                 </li>
               ))}
-            </ol>
-          )}
-        </section>
-        <section aria-labelledby="live-feed">
-          <h2 id="live-feed" className="ctf-live-h2">
-            {t("Latest solves")}
-          </h2>
-          {feed.length === 0 ? (
-            <p className="ctf-muted">{t("No solves yet.")}</p>
-          ) : (
-            <ul className="ctf-live-feed">
-              {feed.map((s) => {
-                const c = titles.get(s.challengeId);
-                return (
-                  <li
-                    key={`${s.entrantId}-${s.challengeId}`}
-                    className={s.place === 1 ? "is-blood" : undefined}
-                  >
-                    <span
-                      className="ctf-live-cat"
-                      aria-hidden="true"
-                      style={{
-                        background: c?.secret
-                          ? undefined
-                          : categoryColor(c?.category ?? ""),
-                      }}
-                    />
-                    <span className="ctf-live-feed-text">
-                      <b>{names.get(s.entrantId) ?? "—"}</b>
-                      <span>
-                        {s.place === 1 && <BloodIcon size={13} />}
-                        {c?.secret ? t("Secret flag") : (c?.title ?? "—")}
-                      </span>
-                    </span>
-                    <span className="ctf-live-feed-side">
-                      <span className="ctf-live-points">
-                        +{s.value + s.bonus}
-                      </span>
-                      <time dateTime={s.at.toISOString()}>
-                        {clock.format(s.at)}
-                      </time>
-                    </span>
-                  </li>
-                );
-              })}
             </ul>
           )}
         </section>
-      </div>
+      ) : (
+        <div className="ctf-live-grid">
+          <section aria-labelledby="live-top">
+            <h2 id="live-top" className="ctf-live-h2">
+              {t("Top {count}", { count: TOP })}
+            </h2>
+            {board.rows.length === 0 ? (
+              <p className="ctf-muted">{t("Nobody is registered yet.")}</p>
+            ) : (
+              <ol className="ctf-live-top">
+                {top.map((row, i) => (
+                  <li
+                    key={row.entrantId}
+                    className={`is-${row.rank}`}
+                    style={{ animationDelay: `${i * 50}ms` }}
+                  >
+                    <span className="ctf-live-rank">{row.rank}</span>
+                    <span className="ctf-live-who">
+                      <span className="ctf-live-name">
+                        {row.name}
+                        {moved(row) !== 0 && (
+                          <span
+                            className={`ctf-live-move ${moved(row) > 0 ? "is-up" : "is-down"}`}
+                            title={t("Places in the last 15 minutes")}
+                          >
+                            {moved(row) > 0 ? "▲" : "▼"}
+                            {Math.abs(moved(row))}
+                          </span>
+                        )}
+                        {row.team && (
+                          <span className="ctf-live-team" title={t("team")}>
+                            <PeopleIcon size={16} />
+                            <span className="ctf-hidden-label">
+                              {t("team")}
+                            </span>
+                          </span>
+                        )}
+                      </span>
+                      <span className="ctf-live-meta">
+                        <span>
+                          <FlagIcon size={13} /> {row.solved}
+                        </span>
+                        {row.firstBloods > 0 && (
+                          <span className="ctf-live-bloods">
+                            <BloodIcon size={13} /> {row.firstBloods}
+                          </span>
+                        )}
+                      </span>
+                    </span>
+                    <b className="ctf-live-score">{row.score}</b>
+                    <span
+                      className="ctf-live-bar"
+                      aria-hidden="true"
+                      style={{ width: `${(row.score / best) * 100}%` }}
+                    />
+                  </li>
+                ))}
+              </ol>
+            )}
+            {board.rows.length > TOP && (
+              <p className="ctf-live-more">
+                {t("+{count} more on the scoreboard", {
+                  count: board.rows.length - TOP,
+                })}
+              </p>
+            )}
+          </section>
+          <section aria-labelledby="live-feed">
+            <h2 id="live-feed" className="ctf-live-h2">
+              {t("Latest solves")}
+            </h2>
+            {feed.length === 0 ? (
+              <p className="ctf-muted">{t("No solves yet.")}</p>
+            ) : (
+              <ul className="ctf-live-feed">
+                {feed.map((s) => {
+                  const c = titles.get(s.challengeId);
+                  return (
+                    <li
+                      key={`${s.entrantId}-${s.challengeId}`}
+                      className={s.place === 1 ? "is-blood" : undefined}
+                    >
+                      <span
+                        className="ctf-live-cat"
+                        aria-hidden="true"
+                        style={{
+                          background: c?.secret
+                            ? undefined
+                            : categoryColor(c?.category ?? ""),
+                        }}
+                      />
+                      <span className="ctf-live-feed-text">
+                        <b>{names.get(s.entrantId) ?? "—"}</b>
+                        <span>
+                          {s.place === 1 && <BloodIcon size={13} />}
+                          {c?.secret ? t("Secret flag") : (c?.title ?? "—")}
+                        </span>
+                      </span>
+                      <span className="ctf-live-feed-side">
+                        <span className="ctf-live-points">
+                          +{s.value + s.bonus}
+                        </span>
+                        <time dateTime={s.at.toISOString()}>
+                          {clock.format(s.at)}
+                        </time>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </div>
+      )}
       <p className="ctf-live-foot">
         <FullscreenButton />
         <Link

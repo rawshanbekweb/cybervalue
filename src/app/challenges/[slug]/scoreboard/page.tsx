@@ -10,6 +10,7 @@ import { EventHeader } from "@/components/challenges/event-header";
 import { ScoreChart } from "@/components/challenges/score-chart";
 import { ScoreBreakdown } from "@/components/challenges/score-breakdown";
 import { BonusBanner } from "@/components/challenges/bonus-banner";
+import { ArrowIcon, ScreenIcon } from "@/components/challenges/live-icons";
 import { AutoRefresh } from "@/components/challenges/auto-refresh";
 import { SolveToasts } from "@/components/challenges/solve-toasts";
 import {
@@ -128,14 +129,26 @@ export default async function ScoreboardPage({
           endsAt: b.endsAt.getTime(),
         }))}
       />
-      <p className="ctf-live-link">
-        <Link
-          href={`/challenges/${event.slug}/live`}
-          className="ctf-button is-ghost"
-        >
-          📺 {t("Projector mode")}
-        </Link>
-      </p>
+      <Link
+        href={`/challenges/${event.slug}/live`}
+        className={`ctf-projector-link is-${phaseOf(event)}`}
+      >
+        <span className="ctf-projector-icon">
+          <ScreenIcon size={22} />
+        </span>
+        <span className="ctf-projector-text">
+          <b>
+            {t("Projector mode")}
+            {phaseOf(event) === "running" && (
+              <span className="ctf-projector-live">
+                <span aria-hidden="true" /> {t("Live")}
+              </span>
+            )}
+          </b>
+          <small>{t("Live standings for a big screen")}</small>
+        </span>
+        <ArrowIcon size={18} className="ctf-projector-arrow" />
+      </Link>
       <Podium rows={rows} slug={event.slug} t={t} />
       {rows.some((r) => r.score > 0) && (
         <section className="ctf-section" aria-labelledby="ctf-chart">

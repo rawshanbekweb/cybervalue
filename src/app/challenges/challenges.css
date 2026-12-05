@@ -1440,8 +1440,84 @@ body:has(.ctf-live) .ctf-shell {
   max-width: none;
   padding: 0;
 }
-.ctf-live-link {
-  margin: 0 0 12px;
+/* The way into projector mode, on the scoreboard. */
+.ctf-projector-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 4px 0 16px;
+  padding: 10px 16px 10px 10px;
+  border: 1px solid var(--ctf-line);
+  border-radius: 14px;
+  background: linear-gradient(
+    135deg,
+    rgba(128, 82, 255, 0.12),
+    rgba(11, 11, 16, 0.6) 60%
+  );
+  color: var(--ctf-text);
+  text-decoration: none;
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+.ctf-projector-link:hover,
+.ctf-projector-link:focus-visible {
+  border-color: var(--ctf-iris);
+  transform: translateY(-1px);
+}
+.ctf-projector-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--ctf-iris);
+  color: #fff;
+}
+.ctf-projector-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.ctf-projector-text b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.ctf-projector-text small {
+  color: var(--ctf-muted);
+  font-size: 13px;
+}
+.ctf-projector-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ctf-danger);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ctf-projector-live span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: ctf-pulse 1.4s ease-in-out infinite;
+}
+.ctf-projector-arrow {
+  flex: none;
+  margin-left: 6px;
+  color: var(--ctf-muted);
+  transition: transform 160ms ease;
+}
+.ctf-projector-link:hover .ctf-projector-arrow {
+  transform: translateX(3px);
+  color: var(--ctf-text);
 }
 .ctf-live {
   position: relative;
@@ -1627,7 +1703,7 @@ body:has(.ctf-live) .ctf-shell {
   grid-template-columns: 2.2em minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
-  padding: clamp(8px, 0.75vw, 14px) 4px;
+  padding: clamp(6px, 0.62vw, 12px) 4px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   font-size: clamp(16px, 1.3vw, 26px);
   animation: ctf-live-row 400ms ease both;
@@ -1762,9 +1838,94 @@ body:has(.ctf-live) .ctf-shell {
   font-weight: 600;
 }
 
-/* Controls: quiet, and gone in full screen. */
-.ctf-live-foot {
+/* Places gained or lost lately. */
+.ctf-live-move {
+  font-family: var(--ctf-mono);
+  font-size: 0.55em;
+  font-weight: 700;
+}
+.ctf-live-move.is-up {
+  color: var(--ctf-signal);
+}
+.ctf-live-move.is-down {
+  color: var(--ctf-danger);
+}
+.ctf-live-more {
+  margin: 10px 0 0 4px;
+  color: var(--ctf-muted);
+  font-size: 14px;
+}
+
+/* After the end: the winner. */
+.ctf-live-winner {
+  width: fit-content;
+  max-width: 100%;
   display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 8px 18px;
+  border: 1px solid rgba(255, 184, 41, 0.45);
+  border-radius: 16px;
+  background: linear-gradient(90deg, rgba(255, 184, 41, 0.12), transparent 70%);
+}
+.ctf-live-winner > span:first-child {
+  color: var(--ctf-amber);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.ctf-live-winner b {
+  font-size: clamp(22px, 2vw, 36px);
+  line-height: 1.1;
+}
+.ctf-live-winner-score {
+  color: var(--ctf-amber);
+  font-family: var(--ctf-mono);
+  font-size: clamp(18px, 1.6vw, 28px);
+}
+
+/* Before the start: who is in. */
+.ctf-live-roster ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ctf-live-roster li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--ctf-line);
+  border-radius: 999px;
+  font-size: clamp(15px, 1.1vw, 20px);
+  animation: ctf-live-row 400ms ease both;
+}
+
+/* Controls: quiet, and gone in full screen. */
+.ctf-live-join {
+  margin-left: auto;
+  color: var(--ctf-muted);
+  font-size: clamp(13px, 0.95vw, 17px);
+}
+.ctf-live-join b {
+  color: var(--ctf-text);
+  font-family: var(--ctf-mono);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.ctf-live-foot {
+  position: fixed;
+  right: clamp(12px, 2vw, 32px);
+  bottom: clamp(12px, 2vw, 32px);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
   gap: 10px;
@@ -1784,11 +1945,30 @@ body:has(.ctf-live) .ctf-shell {
 :root:fullscreen .ctf-live-foot {
   opacity: 0;
 }
+.ctf-live-foot .ctf-button {
+  opacity: 0.55;
+}
+.ctf-live-foot .ctf-button:hover,
+.ctf-live-foot .ctf-button:focus-visible {
+  opacity: 1;
+}
+:root:fullscreen .ctf-live-foot .ctf-button {
+  opacity: 0;
+}
+:root:fullscreen .ctf-live-foot .ctf-button:focus-visible {
+  opacity: 1;
+}
 :root:fullscreen .ctf-live-foot:hover,
 :root:fullscreen .ctf-live-foot:focus-within {
   opacity: 1;
 }
 @media (max-width: 900px) {
+  .ctf-live-foot {
+    position: static;
+  }
+  .ctf-live-join {
+    margin-left: 0;
+  }
   .ctf-live-grid {
     grid-template-columns: minmax(0, 1fr);
   }
