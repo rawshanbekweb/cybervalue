@@ -332,5 +332,11 @@
   "Write-ups": "Yechimlar",
   "No write-ups published yet.": "Hali chop etilgan yechim yo‘q.",
   "Solved something? Open the challenge on the board and write how you did it.": "Biror topshiriqni yechdingizmi? Uni topshiriqlar sahifasida ochib, qanday yechganingizni yozing.",
-  "in the last 15 minutes": "so‘nggi 15 daqiqada"
+  "in the last 15 minutes": "so‘nggi 15 daqiqada",
+  "Live standings for a big screen": "Katta ekran uchun jonli reyting",
+  "Winner": "G‘olib",
+  "Join": "Qo‘shilish",
+  "Places in the last 15 minutes": "So‘nggi 15 daqiqada o‘rin o‘zgarishi",
+  "+{count} more on the scoreboard": "Reytingda yana {count} ishtirokchi",
+  "{points} pts": "{points} ball"
 }

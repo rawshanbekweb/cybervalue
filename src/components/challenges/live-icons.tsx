@@ -59,6 +59,20 @@ export const ExpandIcon = (p: Props) => (
   </Icon>
 );
 
+export const ScreenIcon = (p: Props) => (
+  <Icon {...p}>
+    <rect x="3" y="4" width="18" height="12" rx="2" />
+    <path d="M8 20h8M12 16v4" />
+    <path d="m10 8 4 2-4 2Z" fill="currentColor" />
+  </Icon>
+);
+
+export const ArrowIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </Icon>
+);
+
 export const ChartIcon = (p: Props) => (
   <Icon {...p}>
     <path d="M4 20h16" />
