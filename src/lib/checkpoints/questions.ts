@@ -88,6 +88,7 @@ import {
   SECURITY_EXTRA,
   type PoolItem,
 } from "./pools";
+import { JS_ARRAYS_POOL } from "./js-arrays-pool";
 import {
   BASH_POOL,
   GIT_POOL,
@@ -706,6 +707,7 @@ const BUILDERS: Record<string, (r: Random) => Question[]> = {
   "bash-1": (r) => tenFrom(r, BASH_POOL),
   "git-1": (r) => tenFrom(r, GIT_POOL),
   "js-1": (r) => tenFrom(r, JS_POOL),
+  "jsarr-1": (r) => tenFrom(r, JS_ARRAYS_POOL),
   "jsstart-1": (r) => tenFrom(r, JS_START_POOL),
   "pe-1": (r) => tenFrom(r, PE_FOUNDATIONS_POOL),
   "pe-2": (r) => tenFrom(r, PE_CLARITY_POOL),

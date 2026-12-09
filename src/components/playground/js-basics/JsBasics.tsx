@@ -25,6 +25,7 @@ import {
   type Widget,
 } from "@/lib/js-basics/curriculum";
 import { runJs, type RunResult, type Step } from "@/lib/js-basics/interp";
+import { ArrayStage } from "../js-arrays/ArrayStage";
 import "../bash-basics/bash-basics.css";
 import "./js-basics.css";
 
@@ -87,10 +88,15 @@ function highlight(line: string) {
 
 function Goals({ goals, run }: { goals: Goal[]; run: RunResult | null }) {
   const { t, text } = useT();
+  // Some goals run hidden tests against the code: check once per run.
+  const metAll = useMemo(
+    () => goals.map((goal) => !!run && goal.check(run)),
+    [goals, run],
+  );
   return (
     <ul className="bb-goals" aria-label={t("Goals")}>
       {goals.map((goal, i) => {
-        const met = !!run && goal.check(run);
+        const met = metAll[i];
         return (
           <li key={i} className={met ? "met" : ""}>
             <span className="bb-goal-mark" aria-hidden="true">
@@ -154,7 +160,9 @@ function StepNote({ step }: { step: Step | undefined }) {
 export function JsWidget({
   widget,
   onSolved,
-}: { widget: Extract<Widget, { type: "js" }> } & WidgetProps) {
+}: {
+  widget: Extract<Widget, { type: "js" }> & { stage?: boolean };
+} & WidgetProps) {
   const { t } = useT();
   const [code, setCode] = useState(widget.start);
   const [run, setRun] = useState<RunResult | null>(null);
@@ -181,7 +189,7 @@ export function JsWidget({
   }, [at, run]);
 
   const start = () => {
-    const result = runJs(code);
+    const result = runJs(code, { arrays: !!widget.stage });
     setRun(result);
     setEditing(false);
     const reduce =
@@ -482,6 +490,7 @@ export function JsWidget({
           </div>
         </section>
       </div>
+      {widget.stage && <ArrayStage step={step} stamp={at} />}
       <Goals goals={widget.goals} run={run} />
     </div>
   );

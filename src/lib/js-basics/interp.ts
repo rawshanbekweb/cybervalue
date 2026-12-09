@@ -76,6 +76,40 @@ export type FrameView = {
   returning?: string;
 };
 export type StepEvent = "line" | "test" | "call" | "return" | "error";
+
+/** One cell of an array as drawn: a value, or a row for a nested array. */
+export type Cell = string | string[];
+/** An array in memory at one step: every variable name that points at it. */
+export type ArrView = { id: number; names: string[]; items: Cell[] };
+export type OpKind =
+  | "read"
+  | "write"
+  | "push"
+  | "pop"
+  | "shift"
+  | "unshift"
+  | "splice"
+  | "sort"
+  | "reverse"
+  | "fill"
+  | "length"
+  | "visit";
+/** What the step did to an array, for the animation. */
+export type ArrOp = {
+  id: number;
+  kind: OpKind;
+  index?: number;
+  /** Items added (push, unshift, splice) or removed (splice). */
+  count?: number;
+  added?: number;
+  /** The method whose callback is visiting an item (map, filter, …). */
+  method?: string;
+  /** For a row inside a 2D array: the box within that row. */
+  inner?: number;
+  /** The value taken out (pop, shift), shown leaving the array. */
+  value?: string;
+};
+
 export type Step = {
   line: number;
   event: StepEvent;
@@ -83,6 +117,9 @@ export type Step = {
   detail?: string;
   frames: FrameView[];
   output: string[];
+  /** Only when array tracking is on: the arrays in memory and what changed. */
+  arrays?: ArrView[];
+  ops?: ArrOp[];
 };
 
 export type ErrorKind =
@@ -96,6 +133,8 @@ export type ErrorKind =
 export type RunError = { kind: ErrorKind; message: string; line: number };
 
 export type RunResult = {
+  /** The code that ran, so lesson goals can run hidden tests against it. */
+  code?: string;
   steps: Step[];
   output: string[];
   error?: RunError;
@@ -174,6 +213,24 @@ export class Interp {
   private nextId = 0;
   private line = 1;
   global: Env;
+  /** Record array snapshots and operations on every step (the arrays lab). */
+  track = false;
+  private arrIds = new WeakMap<Val[], number>();
+  private nextArr = 1;
+  private pendingOps: (Omit<ArrOp, "id"> & { arr: Val[] })[] = [];
+  /** Arrays a method is building right now (map, filter), with a label. */
+  private building = new Map<Val[], string>();
+
+  /** Shows `out` while `fill` builds it, labelled like `map(…) →`. */
+  build<T>(out: Val[], label: string, fill: () => T): T {
+    if (!this.track) return fill();
+    this.building.set(out, label);
+    try {
+      return fill();
+    } finally {
+      this.building.delete(out);
+    }
+  }
 
   constructor() {
     const frame: Frame = { id: this.nextId++, name: "Global", scopes: [] };
@@ -205,7 +262,80 @@ export class Interp {
       ...(detail !== undefined ? { detail } : {}),
       frames: this.view(),
       output: [...this.output],
+      ...(this.track ? this.arrayView() : {}),
     });
+  }
+
+  /** Notes what code did to an array, for the next recorded step. */
+  note(arr: Val[], kind: OpKind, extra: Omit<ArrOp, "id" | "kind"> = {}) {
+    if (!this.track) return;
+    if (this.pendingOps.length >= 12) this.pendingOps.shift();
+    this.pendingOps.push({ arr, kind, ...extra });
+  }
+
+  private arrId(arr: Val[]) {
+    let id = this.arrIds.get(arr);
+    if (id === undefined) {
+      id = this.nextArr++;
+      this.arrIds.set(arr, id);
+    }
+    return id;
+  }
+
+  /** Every array a variable points at, with all its names, and the ops. */
+  private arrayView(): Pick<Step, "arrays" | "ops"> {
+    const found = new Map<Val[], string[]>();
+    for (const f of this.frames)
+      for (const env of f.scopes)
+        for (const [name, b] of env.vars)
+          if (b.ready && Array.isArray(b.value)) {
+            const names = found.get(b.value) ?? [];
+            if (!names.includes(name)) names.push(name);
+            found.set(b.value, names);
+          }
+    for (const [arr, label] of this.building)
+      if (!found.has(arr)) found.set(arr, [label]);
+    // A row of a 2D array that has no name of its own is drawn inside its
+    // parent: what happens to it lights up the parent's box.
+    const parentOf = new Map<Val[], { parent: Val[]; index: number }>();
+    for (const arr of found.keys())
+      arr.forEach((x, index) => {
+        if (Array.isArray(x) && !found.has(x) && !parentOf.has(x))
+          parentOf.set(x, { parent: arr, index });
+      });
+    const pending = this.pendingOps.map((op) => {
+      const up = found.has(op.arr) ? undefined : parentOf.get(op.arr);
+      return up
+        ? {
+            ...op,
+            arr: up.parent,
+            index: up.index,
+            inner: op.index,
+            kind:
+              op.kind === "read" || op.kind === "visit"
+                ? op.kind
+                : ("write" as OpKind),
+          }
+        : op;
+    });
+    for (const op of pending) if (!found.has(op.arr)) found.set(op.arr, []);
+    const arrays: ArrView[] = [...found].slice(0, 8).map(([arr, names]) => ({
+      id: this.arrId(arr),
+      names,
+      items: arr
+        .slice(0, 40)
+        .map((x) =>
+          Array.isArray(x)
+            ? x.slice(0, 12).map((y) => show(y, true))
+            : show(x, true),
+        ),
+    }));
+    const ops = pending.map(({ arr, ...op }) => ({
+      ...op,
+      id: this.arrId(arr),
+    }));
+    this.pendingOps = [];
+    return { arrays, ops };
   }
 
   /** The call stack at the moment an error was raised. */
@@ -281,12 +411,13 @@ export class Interp {
         });
       if (s.type === "VariableDeclaration" && s.kind !== "var")
         for (const d of s.declarations)
-          if (d.id.type === "Identifier" && !env.vars.has(d.id.name))
-            env.vars.set(d.id.name, {
-              value: undefined,
-              kind: s.kind as Kind,
-              ready: false,
-            });
+          for (const name of patternNames(d.id))
+            if (!env.vars.has(name))
+              env.vars.set(name, {
+                value: undefined,
+                kind: s.kind as Kind,
+                ready: false,
+              });
     }
     if (fnScope)
       for (const name of varNames(body))
@@ -413,11 +544,22 @@ export class Interp {
             const left = s.left;
             if (left.type === "VariableDeclaration") {
               const id = left.declarations[0].id;
-              if (id.type !== "Identifier")
-                this.fail("Unsupported", "Destructuring", id);
-              this.declare(loop, id.name, left.kind as Kind, item, left);
+              this.bind(id, item, loop, (leaf, v) =>
+                this.declare(
+                  loop,
+                  this.leafName(leaf),
+                  left.kind as Kind,
+                  v,
+                  left,
+                ),
+              );
             } else if (left.type === "Identifier") {
               this.write(loop, left.name, item, left);
+            } else if (
+              left.type === "ArrayPattern" ||
+              left.type === "ObjectPattern"
+            ) {
+              this.assign(left, item, loop);
             } else this.fail("Unsupported", left.type, left);
             this.record(line, "test", show(item, true));
             try {
@@ -453,26 +595,126 @@ export class Interp {
     if (s.kind !== "var" && s.kind !== "let" && s.kind !== "const")
       this.fail("Unsupported", s.kind, s);
     for (const d of s.declarations) {
-      if (d.id.type !== "Identifier")
-        this.fail("Unsupported", "Destructuring", d.id);
-      const name = d.id.name;
       if (s.kind === "const" && !d.init)
         this.fail("SyntaxError", "Missing initializer in const declaration", d);
-      const value = d.init ? this.eval(d.init, env, name) : undefined;
-      if (s.kind === "var") {
-        const scope = this.functionScope(env);
-        if (d.init || !scope.vars.has(name))
-          scope.vars.set(name, { value, kind: "var", ready: true });
-      } else {
-        const b = env.vars.get(name);
-        if (b && b.ready)
-          this.fail(
-            "SyntaxError",
-            `Identifier '${name}' has already been declared`,
-            d,
-          );
-        env.vars.set(name, { value, kind: s.kind as Kind, ready: true });
+      if (d.id.type !== "Identifier") {
+        if (!d.init)
+          this.fail("SyntaxError", "Missing initializer in destructuring", d);
+        const value = this.eval(d.init, env);
+        this.bind(d.id, value, env, (leaf, v) =>
+          this.define(env, this.leafName(leaf), s.kind as Kind, v, d),
+        );
+        continue;
       }
+      const name = d.id.name;
+      const value = d.init ? this.eval(d.init, env, name) : undefined;
+      this.define(env, name, s.kind as Kind, value, d, !!d.init);
+    }
+  }
+
+  /** Declares one name from a let, const or var declaration. */
+  private define(
+    env: Env,
+    name: string,
+    kind: Kind,
+    value: Val,
+    d: Node,
+    hasInit = true,
+  ) {
+    if (kind === "var") {
+      const scope = this.functionScope(env);
+      if (hasInit || !scope.vars.has(name))
+        scope.vars.set(name, { value, kind: "var", ready: true });
+      return;
+    }
+    const b = env.vars.get(name);
+    if (b && b.ready)
+      this.fail(
+        "SyntaxError",
+        `Identifier '${name}' has already been declared`,
+        d,
+      );
+    env.vars.set(name, { value, kind, ready: true });
+  }
+
+  private leafName(leaf: Pattern): string {
+    if (leaf.type !== "Identifier")
+      return this.fail("SyntaxError", "Invalid destructuring target", leaf);
+    return leaf.name;
+  }
+
+  /** Destructuring: hands every leaf of the pattern its part of the value. */
+  bind(
+    p: Pattern,
+    value: Val,
+    env: Env,
+    leaf: (target: Pattern, value: Val) => void,
+  ): void {
+    switch (p.type) {
+      case "Identifier":
+      case "MemberExpression":
+        return leaf(p, value);
+      case "AssignmentPattern":
+        return this.bind(
+          p.left,
+          value === undefined
+            ? this.eval(
+                p.right,
+                env,
+                p.left.type === "Identifier" ? p.left.name : "",
+              )
+            : value,
+          env,
+          leaf,
+        );
+      case "ArrayPattern": {
+        const list =
+          typeof value === "string"
+            ? [...value]
+            : Array.isArray(value)
+              ? value
+              : this.fail(
+                  "TypeError",
+                  `${show(value, true)} is not iterable`,
+                  p,
+                );
+        p.elements.forEach((el, i) => {
+          if (!el) return;
+          if (el.type === "RestElement")
+            this.bind(el.argument, list.slice(i), env, leaf);
+          else this.bind(el, list[i], env, leaf);
+        });
+        return;
+      }
+      case "ObjectPattern": {
+        if (value === null || value === undefined)
+          this.fail(
+            "TypeError",
+            `Cannot destructure '${show(value, true)}' as it is ${value}.`,
+            p,
+          );
+        const used: string[] = [];
+        for (const prop of p.properties) {
+          if (prop.type === "RestElement") {
+            const rest: Obj = Object.create(null);
+            if (isObj(value))
+              for (const k of Object.keys(value))
+                if (!used.includes(k)) rest[k] = value[k];
+            this.bind(prop.argument, rest, env, leaf);
+            continue;
+          }
+          const key = prop.computed
+            ? toStr(this.eval(prop.key as Expression, env))
+            : prop.key.type === "Identifier"
+              ? prop.key.name
+              : String((prop.key as { value: unknown }).value);
+          used.push(key);
+          this.bind(prop.value, this.member(value, key, prop), env, leaf);
+        }
+        return;
+      }
+      default:
+        return this.fail("Unsupported", p.type, p);
     }
   }
 
@@ -667,15 +909,29 @@ export class Interp {
   private assign(target: Pattern | Expression, value: Val, env: Env) {
     if (target.type === "Identifier")
       return this.write(env, target.name, value, target);
+    if (target.type === "ArrayPattern" || target.type === "ObjectPattern")
+      return this.bind(target, value, env, (leaf, v) =>
+        this.assign(leaf, v, env),
+      );
     if (target.type === "MemberExpression" && target.object.type !== "Super") {
       const obj = this.eval(target.object, env);
       const k = this.key(target, env);
       if (k === "__proto__" || k === "constructor" || k === "prototype")
         this.fail("Unsupported", k, target);
       if (Array.isArray(obj)) {
-        if (k === "length") obj.length = Number(value);
-        else if (/^\d+$/.test(k)) obj[Number(k)] = value;
-        else this.fail("Unsupported", `array.${k}`, target);
+        if (k === "length") {
+          const n = Number(value);
+          if (!Number.isInteger(n) || n < 0 || n > 100_000)
+            this.fail("RangeError", "Invalid array length", target);
+          obj.length = n;
+          this.note(obj, "length");
+        } else if (/^\d+$/.test(k)) {
+          const i = Number(k);
+          if (i > 100_000)
+            this.fail("RangeError", "Index too large for this lab", target);
+          obj[i] = value;
+          this.note(obj, "write", { index: i });
+        } else this.fail("Unsupported", `array.${k}`, target);
         return;
       }
       if (isObj(obj)) {
@@ -702,7 +958,11 @@ export class Interp {
       );
     if (Array.isArray(obj)) {
       if (k === "length") return obj.length;
-      if (/^\d+$/.test(k)) return obj[Number(k)];
+      if (/^\d+$/.test(k)) {
+        const i = Number(k);
+        if (i < obj.length) this.note(obj, "read", { index: i });
+        return obj[i];
+      }
       return arrayMethod(obj, k) ?? undefined;
     }
     if (typeof obj === "string") {
@@ -786,9 +1046,13 @@ export class Interp {
           target = target.argument;
           value = args.slice(i);
         }
-        if (target.type !== "Identifier")
-          this.fail("Unsupported", "Destructuring", target);
-        local.vars.set(target.name, { value, kind: "param", ready: true });
+        this.bind(target, value, local, (leaf, v) =>
+          local.vars.set(this.leafName(leaf), {
+            value: v,
+            kind: "param",
+            ready: true,
+          }),
+        );
       });
       const head = `${frame.name}(${args.map((a) => show(a, true)).join(", ")})`;
       const bodyLine = node.loc?.start.line ?? callLine;
@@ -833,7 +1097,7 @@ function varNames(body: Node[]): string[] {
       return;
     if (node.type === "VariableDeclaration" && node.kind === "var")
       for (const d of (node as unknown as VariableDeclaration).declarations)
-        if (d.id.type === "Identifier") out.push(d.id.name);
+        out.push(...patternNames(d.id));
     for (const key of Object.keys(node)) {
       if (key === "loc") continue;
       const v = node[key];
@@ -843,6 +1107,27 @@ function varNames(body: Node[]): string[] {
   };
   body.forEach(visit);
   return out;
+}
+
+/** Every name a declaration pattern binds: `a`, `[a, b]`, `{ x, y: z }`. */
+function patternNames(p: Pattern | null): string[] {
+  if (!p) return [];
+  switch (p.type) {
+    case "Identifier":
+      return [p.name];
+    case "AssignmentPattern":
+      return patternNames(p.left);
+    case "RestElement":
+      return patternNames(p.argument);
+    case "ArrayPattern":
+      return p.elements.flatMap((el) => patternNames(el));
+    case "ObjectPattern":
+      return p.properties.flatMap((prop) =>
+        patternNames(prop.type === "RestElement" ? prop : prop.value),
+      );
+    default:
+      return [];
+  }
 }
 
 /** A short source-like name for a callee, for error messages. */
@@ -889,9 +1174,49 @@ const CONSOLE: Obj = Object.assign(Object.create(null), {
   }),
 });
 
+const ARRAY: Obj = Object.assign(Object.create(null), {
+  isArray: fn("isArray", ([x]) => Array.isArray(x)),
+  of: fn("of", (a) => [...a]),
+  from: fn("from", ([x, f], it) => {
+    let list: Val[];
+    if (typeof x === "string") list = [...x];
+    else if (Array.isArray(x)) list = [...x];
+    else if (isObj(x) && typeof x.length === "number") {
+      const n = x.length;
+      if (!Number.isInteger(n) || n < 0 || n > 100_000)
+        it.fail("RangeError", "Invalid array length");
+      list = Array.from({ length: n }, () => undefined);
+    } else list = [];
+    if (f === undefined) return list;
+    const cb = callback(it, f, "Array.from");
+    return list.map((v, i) => it.call(cb, [v, i]));
+  }),
+});
+
+const keysOf = (x: Val): string[] =>
+  Array.isArray(x)
+    ? x.map((_, i) => String(i))
+    : isObj(x)
+      ? Object.keys(x)
+      : typeof x === "string"
+        ? [...x].map((_, i) => String(i))
+        : [];
+
+const OBJECT: Obj = Object.assign(Object.create(null), {
+  keys: fn("keys", ([x]) => keysOf(x)),
+  values: fn("values", ([x]) =>
+    keysOf(x).map((k) => (x as Record<string, Val>)[k]),
+  ),
+  entries: fn("entries", ([x]) =>
+    keysOf(x).map((k) => [k, (x as Record<string, Val>)[k]]),
+  ),
+});
+
 const GLOBALS: Record<string, Val> = {
   console: CONSOLE,
   Math: MATH,
+  Array: ARRAY,
+  Object: OBJECT,
   Number: fn("Number", ([x]) => Number(prim(x))),
   String: fn("String", ([x]) => toStr(x)),
   Boolean: fn("Boolean", ([x]) => !!x),
@@ -902,26 +1227,88 @@ const GLOBALS: Record<string, Val> = {
   isNaN: fn("isNaN", ([x]) => isNaN(num(x))),
 };
 
+/** Index arguments the way JavaScript reads them: negative counts from the end. */
+const at = (n: Val, len: number, dflt: number) => {
+  if (n === undefined) return dflt;
+  const i = Math.trunc(num(n)) || 0;
+  return i < 0 ? Math.max(0, len + i) : Math.min(i, len);
+};
+
+/** The default sort order: by text, as JavaScript does — "10" before "9". */
+const byText = (a: Val, b: Val) => {
+  if (a === undefined) return b === undefined ? 0 : 1;
+  if (b === undefined) return -1;
+  const x = toStr(a);
+  const y = toStr(b);
+  return x < y ? -1 : x > y ? 1 : 0;
+};
+
+function flatten(arr: Val[], depth: number): Val[] {
+  return arr.flatMap((x) =>
+    Array.isArray(x) && depth > 0 ? flatten(x, depth - 1) : [x],
+  );
+}
+
 function arrayMethod(arr: Val[], k: string): Builtin | undefined {
+  // Calls a callback on every item, noting the visit for the animation.
+  const each = (it: Interp, f: Val, name: string) => {
+    const cb = callback(it, f, name);
+    return (x: Val, i: number, extra: Val[] = []) => {
+      it.note(arr, "visit", { index: i, method: name });
+      return it.call(cb, [...extra, x, i]);
+    };
+  };
   switch (k) {
     case "push":
-      return fn("push", (a) => arr.push(...a));
+      return fn("push", (a, it) => {
+        if (arr.length + a.length > 100_000)
+          it.fail("RangeError", "Array too large for this lab");
+        const n = arr.push(...a);
+        it.note(arr, "push", { index: n - a.length, count: a.length });
+        return n;
+      });
     case "pop":
-      return fn("pop", () => arr.pop());
+      return fn("pop", (_, it) => {
+        if (arr.length)
+          it.note(arr, "pop", {
+            index: arr.length - 1,
+            value: show(arr[arr.length - 1], true),
+          });
+        return arr.pop();
+      });
     case "shift":
-      return fn("shift", () => arr.shift());
+      return fn("shift", (_, it) => {
+        if (arr.length)
+          it.note(arr, "shift", { index: 0, value: show(arr[0], true) });
+        return arr.shift();
+      });
     case "unshift":
-      return fn("unshift", (a) => arr.unshift(...a));
+      return fn("unshift", (a, it) => {
+        const n = arr.unshift(...a);
+        it.note(arr, "unshift", { index: 0, count: a.length });
+        return n;
+      });
     case "includes":
       return fn("includes", ([x]) => arr.includes(x));
     case "indexOf":
       return fn("indexOf", ([x]) => arr.indexOf(x));
+    case "lastIndexOf":
+      return fn("lastIndexOf", ([x]) => arr.lastIndexOf(x));
+    case "at":
+      return fn("at", ([i], it) => {
+        const n = Math.trunc(num(i)) || 0;
+        const idx = n < 0 ? arr.length + n : n;
+        if (idx >= 0 && idx < arr.length) it.note(arr, "read", { index: idx });
+        return arr[idx];
+      });
     case "join":
       return fn("join", ([sep]) =>
         arr
           .map((x) => (x == null ? "" : toStr(x)))
           .join(sep === undefined ? "," : toStr(sep)),
       );
+    case "toString":
+      return fn("toString", () => toStr(arr));
     case "slice":
       return fn("slice", ([s, e]) =>
         arr.slice(
@@ -929,47 +1316,141 @@ function arrayMethod(arr: Val[], k: string): Builtin | undefined {
           e === undefined ? undefined : num(e),
         ),
       );
+    case "splice":
+      return fn("splice", (a, it) => {
+        const start = at(a[0], arr.length, 0);
+        const del =
+          a.length < 2
+            ? arr.length - start
+            : Math.max(0, Math.min(arr.length - start, num(a[1]) || 0));
+        const items = a.slice(2);
+        const removed = arr.splice(start, del, ...items);
+        it.note(arr, "splice", {
+          index: start,
+          count: removed.length,
+          added: items.length,
+          value: show(removed, true),
+        });
+        return removed;
+      });
+    case "concat":
+      return fn("concat", (a) =>
+        arr.concat(...a.map((x) => (Array.isArray(x) ? [x] : x)).flat(1)),
+      );
     case "reverse":
-      return fn("reverse", () => arr.reverse());
+      return fn("reverse", (_, it) => {
+        arr.reverse();
+        it.note(arr, "reverse");
+        return arr;
+      });
+    case "fill":
+      return fn("fill", ([v, s, e], it) => {
+        const from = at(s, arr.length, 0);
+        const to = at(e, arr.length, arr.length);
+        arr.fill(v, from, to);
+        it.note(arr, "fill", { index: from, count: Math.max(0, to - from) });
+        return arr;
+      });
+    case "flat":
+      return fn("flat", ([d]) =>
+        flatten(arr, d === undefined ? 1 : Math.min(20, num(d))),
+      );
+    case "sort":
+      return fn("sort", ([f], it) => {
+        const cmp =
+          f === undefined
+            ? byText
+            : (() => {
+                const cb = callback(it, f, "sort");
+                return (a: Val, b: Val) => {
+                  if (a === undefined) return b === undefined ? 0 : 1;
+                  if (b === undefined) return -1;
+                  return num(it.call(cb, [a, b])) || 0;
+                };
+              })();
+        arr.sort(cmp);
+        it.note(arr, "sort");
+        return arr;
+      });
     case "forEach":
       return fn("forEach", ([f], it) => {
-        const cb = callback(it, f, "forEach");
-        arr.forEach((x, i) => it.call(cb, [x, i]));
+        const visit = each(it, f, "forEach");
+        arr.forEach((x, i) => visit(x, i));
         return undefined;
       });
     case "map":
       return fn("map", ([f], it) => {
-        const cb = callback(it, f, "map");
-        return arr.map((x, i) => it.call(cb, [x, i]));
+        const visit = each(it, f, "map");
+        const out: Val[] = [];
+        return it.build(out, "map(…) →", () => {
+          for (let i = 0; i < arr.length; i++) {
+            // Holes stay holes, as in JavaScript.
+            if (!(i in arr)) {
+              out.length = i + 1;
+              continue;
+            }
+            out[i] = visit(arr[i], i);
+            it.note(out, "push", { index: i, count: 1 });
+          }
+          return out;
+        });
+      });
+    case "flatMap":
+      return fn("flatMap", ([f], it) => {
+        const visit = each(it, f, "flatMap");
+        return flatten(
+          arr.map((x, i) => visit(x, i)),
+          1,
+        );
       });
     case "filter":
       return fn("filter", ([f], it) => {
-        const cb = callback(it, f, "filter");
-        return arr.filter((x, i) => !!it.call(cb, [x, i]));
+        const visit = each(it, f, "filter");
+        const out: Val[] = [];
+        return it.build(out, "filter(…) →", () => {
+          arr.forEach((x, i) => {
+            if (!visit(x, i)) return;
+            out.push(x);
+            it.note(out, "push", { index: out.length - 1, count: 1 });
+          });
+          return out;
+        });
       });
     case "find":
       return fn("find", ([f], it) => {
-        const cb = callback(it, f, "find");
-        return arr.find((x, i) => !!it.call(cb, [x, i]));
+        const visit = each(it, f, "find");
+        return arr.find((x, i) => !!visit(x, i));
+      });
+    case "findIndex":
+      return fn("findIndex", ([f], it) => {
+        const visit = each(it, f, "findIndex");
+        return arr.findIndex((x, i) => !!visit(x, i));
+      });
+    case "findLast":
+      return fn("findLast", ([f], it) => {
+        const visit = each(it, f, "findLast");
+        for (let i = arr.length - 1; i >= 0; i--)
+          if (visit(arr[i], i)) return arr[i];
+        return undefined;
       });
     case "some":
       return fn("some", ([f], it) => {
-        const cb = callback(it, f, "some");
-        return arr.some((x, i) => !!it.call(cb, [x, i]));
+        const visit = each(it, f, "some");
+        return arr.some((x, i) => !!visit(x, i));
       });
     case "every":
       return fn("every", ([f], it) => {
-        const cb = callback(it, f, "every");
-        return arr.every((x, i) => !!it.call(cb, [x, i]));
+        const visit = each(it, f, "every");
+        return arr.every((x, i) => !!visit(x, i));
       });
     case "reduce":
       return fn("reduce", (a, it) => {
-        const cb = callback(it, a[0], "reduce");
+        const visit = each(it, a[0], "reduce");
         if (a.length > 1)
-          return arr.reduce<Val>((acc, x, i) => it.call(cb, [acc, x, i]), a[1]);
+          return arr.reduce<Val>((acc, x, i) => visit(x, i, [acc]), a[1]);
         if (!arr.length)
           it.fail("TypeError", "Reduce of empty array with no initial value");
-        return arr.reduce((acc, x, i) => it.call(cb, [acc, x, i]));
+        return arr.reduce((acc, x, i) => visit(x, i, [acc]));
       });
     default:
       return undefined;
@@ -1029,7 +1510,14 @@ function numberMethod(n: number, k: string): Builtin | undefined {
 }
 
 /** Parses and runs the code, recording every step. Never throws. */
-export function runJs(code: string): RunResult {
+export function runJs(
+  code: string,
+  options: { arrays?: boolean } = {},
+): RunResult {
+  return { code, ...runParsed(code, options) };
+}
+
+function runParsed(code: string, options: { arrays?: boolean }): RunResult {
   let ast: Program;
   try {
     ast = parse(code, {
@@ -1050,6 +1538,7 @@ export function runJs(code: string): RunResult {
     };
   }
   const it = new Interp();
+  it.track = !!options.arrays;
   try {
     it.run(ast);
     it.record(Math.max(1, code.split("\n").length), "line", "end");

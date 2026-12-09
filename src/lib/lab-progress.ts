@@ -71,6 +71,10 @@ export const LAB_PROGRESS = {
   bash: { key: "cybervalue:bash:progress:v1", total: 9 },
   git: { key: "cybervalue:git:progress:v1", total: 12 },
   javascript: { key: "cybervalue:javascript:progress:v1", total: 12 },
+  "javascript-arrays": {
+    key: "cybervalue:javascript-arrays:progress:v1",
+    total: 20,
+  },
   "pe-foundations": { key: "cybervalue:pe-foundations:progress:v1", total: 6 },
   "pe-clarity": { key: "cybervalue:pe-clarity:progress:v1", total: 8 },
   "pe-reasoning": { key: "cybervalue:pe-reasoning:progress:v1", total: 8 },
@@ -214,6 +218,11 @@ export const LAB_META: {
     id: "javascript",
     title: { uz: "JavaScript asoslari", en: "JavaScript basics" },
     href: "/akademiya/javascript",
+  },
+  {
+    id: "javascript-arrays",
+    title: { uz: "JavaScript: massivlar", en: "JavaScript: arrays" },
+    href: "/akademiya/javascript-arrays",
   },
   {
     id: "ssh",
