@@ -68,6 +68,7 @@ import { LESSONS as HTTPS_LESSONS } from "@/lib/https-basics/curriculum";
 import { LESSONS as BASH_LESSONS } from "@/lib/bash-basics/curriculum";
 import { LESSONS as GIT_LESSONS } from "@/lib/git-basics/curriculum";
 import { LESSONS as JS_LESSONS } from "@/lib/js-basics/curriculum";
+import { LESSONS as JS_ARRAY_LESSONS } from "@/lib/js-arrays/curriculum";
 import { LESSONS as JS_START_LESSONS } from "@/lib/js-start/curriculum";
 import { LESSONS as CRYPTO_LESSONS } from "@/lib/crypto-basics/curriculum";
 import { LESSONS as SSH_LESSONS } from "@/lib/ssh-basics/curriculum";
@@ -241,6 +242,23 @@ export function getLearningTracks() {
       level: "Beginner",
       lessons: JS_LESSONS.map(({ id, title }) => ({ id, title: title.en })),
       modules: JS_LESSONS.map(({ group }) => group.en).filter(
+        (group, i, all) => all.indexOf(group) === i,
+      ),
+    },
+    {
+      id: "javascript-arrays",
+      title: "JavaScript arrays",
+      category: "Development",
+      description:
+        "A whole lab on arrays: indexes, push and pop, loops, searching, slice and splice, copies and references, map, filter, reduce and sort, arrays of objects, game boards and recursion — every array drawn and animated in memory, ending with a practical exam checked by hidden tests.",
+      href: "/akademiya/javascript-arrays",
+      progressKey: LAB_PROGRESS["javascript-arrays"].key,
+      level: "Beginner",
+      lessons: JS_ARRAY_LESSONS.map(({ id, title }) => ({
+        id,
+        title: title.en,
+      })),
+      modules: JS_ARRAY_LESSONS.map(({ group }) => group.en).filter(
         (group, i, all) => all.indexOf(group) === i,
       ),
     },

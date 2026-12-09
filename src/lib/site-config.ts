@@ -108,6 +108,12 @@ export const SECTIONS = [
     href: "/akademiya/javascript",
   },
   {
+    id: "javascript-arrays",
+    group: "lab",
+    label: "JavaScript arrays (animated)",
+    href: "/akademiya/javascript-arrays",
+  },
+  {
     id: "crypto",
     group: "lab",
     label: "Cryptography basics (animated)",

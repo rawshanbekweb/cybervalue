@@ -104,6 +104,11 @@ export const AWARD_RULES: readonly AwardRule[] = [
     earned: (f) => finished(f, "javascript") && passed(f, "js-1"),
   },
   {
+    id: "lab-javascript-arrays",
+    title: "JavaScript: massivlar",
+    earned: (f) => finished(f, "javascript-arrays") && passed(f, "jsarr-1"),
+  },
+  {
     id: "lab-ssh",
     title: "SSH: masofadan ulanish",
     earned: (f) => finished(f, "ssh") && passed(f, "ssh-1"),

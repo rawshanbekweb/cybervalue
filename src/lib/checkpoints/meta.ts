@@ -147,6 +147,20 @@ export const CHECKPOINT_META: readonly CheckpointMeta[] = [
     pass: 70,
   },
   {
+    id: "jsarr-1",
+    lab: { uz: "JavaScript: massivlar", en: "JavaScript: arrays" },
+    title: {
+      uz: "Nazorat: JavaScript massivlari",
+      en: "Checkpoint: JavaScript arrays",
+    },
+    covers: {
+      uz: "Barcha darslardan 10 savol",
+      en: "10 questions from every lesson",
+    },
+    href: "/akademiya/javascript-arrays#checkpoints",
+    pass: 70,
+  },
+  {
     id: "jsstart-1",
     lab: { uz: "JavaScript: birinchi qadamlar", en: "JavaScript: first steps" },
     title: {

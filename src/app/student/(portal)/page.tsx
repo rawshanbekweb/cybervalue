@@ -113,6 +113,12 @@ const EXAMS = [
       "42 harder questions from types and operators through conditions and loops to functions, scope, closures, map/filter and recursion: read the code and say what it prints. 50 minutes. The result appears after your teacher approves it.",
   },
   {
+    href: "/intermediate/exam/javascript-arrays",
+    title: "JavaScript exam: arrays",
+    summary:
+      "40 questions on arrays: indexes and push/pop, searching, slice and splice, copies and references, map, filter, reduce and sort, arrays of objects, 2D arrays and recursion — read the code and say what it prints. 50 minutes. The result appears after your teacher approves it.",
+  },
+  {
     href: "/intermediate/exam/prompt-engineering",
     title: "Prompt engineering final exam",
     summary:
