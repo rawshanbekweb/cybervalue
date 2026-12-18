@@ -143,6 +143,8 @@ export type RunResult = {
 
 export const MAX_STEPS = 3000;
 const MAX_DEPTH = 60;
+/** The longest string or array a program may build (guards memory). */
+const MAX_SIZE = 100_000;
 
 class JsError extends Error {
   constructor(
@@ -171,7 +173,15 @@ const own = (o: object, k: string) =>
   Object.prototype.hasOwnProperty.call(o, k);
 
 /** How console.log shows a value: top-level strings bare, the rest as code. */
-export function show(v: Val, nested = false, seen = new Set<object>()): string {
+/** How many values one show() or toStr() call may visit before it gives up. */
+const SHOW_BUDGET = 5000;
+
+export function show(
+  v: Val,
+  nested = false,
+  seen = new Set<object>(),
+  budget = { left: SHOW_BUDGET },
+): string {
   if (typeof v === "string") return nested ? JSON.stringify(v) : v;
   if (v === undefined) return "undefined";
   if (v === null) return "null";
@@ -182,26 +192,41 @@ export function show(v: Val, nested = false, seen = new Set<object>()): string {
       : `ƒ ${v.name || "anonymous"}()`;
   if (v instanceof Builtin) return `ƒ ${v.name}() { [native code] }`;
   if (seen.has(v)) return "[Circular]";
+  // Arrays that share rows can be exponentially large when written out.
+  if (--budget.left < 0) return "…";
   seen.add(v);
   const out = Array.isArray(v)
-    ? `[${v.map((x) => show(x, true, seen)).join(", ")}]`
+    ? `[${v.map((x) => show(x, true, seen, budget)).join(", ")}]`
     : `{${Object.keys(v)
-        .map((k) => `${k}: ${show(v[k], true, seen)}`)
+        .map((k) => `${k}: ${show(v[k], true, seen, budget)}`)
         .join(", ")}}`;
   seen.delete(v);
   return out === "{}" ? "{}" : out.replace(/^\{(.+)\}$/, "{ $1 }");
 }
 
 /** String(v) the way JavaScript converts a value to text. */
-export function toStr(v: Val): string {
-  if (Array.isArray(v))
-    return v.map((x) => (x == null ? "" : toStr(x))).join(",");
+export function toStr(v: Val, budget = { left: SHOW_BUDGET }): string {
+  if (Array.isArray(v)) {
+    if (--budget.left < 0) return "…";
+    return v.map((x) => (x == null ? "" : toStr(x, budget))).join(",");
+  }
   if (isObj(v)) return "[object Object]";
   if (v instanceof Fn || v instanceof Builtin) return show(v);
   return String(v);
 }
 
 const prim = (v: Val) => (v === null || typeof v !== "object" ? v : toStr(v));
+
+/** A string or array past MAX_SIZE throws, as an engine runs out of memory. */
+function capped<T>(v: T, node?: Node): T {
+  if ((typeof v === "string" || Array.isArray(v)) && v.length > MAX_SIZE)
+    throw new JsError(
+      "RangeError",
+      typeof v === "string" ? "Invalid string length" : "Invalid array length",
+      node?.loc?.start.line ?? 1,
+    );
+  return v;
+}
 
 const typeOf = (v: Val) =>
   isCallable(v) ? "function" : v === null ? "object" : typeof v;
@@ -215,6 +240,9 @@ export class Interp {
   global: Env;
   /** Record array snapshots and operations on every step (the arrays lab). */
   track = false;
+  /** Only count steps, keep no snapshots: for grading on the server. */
+  quiet = false;
+  private counted = 0;
   private arrIds = new WeakMap<Val[], number>();
   private nextArr = 1;
   private pendingOps: (Omit<ArrOp, "id"> & { arr: Val[] })[] = [];
@@ -254,8 +282,9 @@ export class Interp {
   }
 
   record(line: number, event: StepEvent, detail?: string) {
-    if (this.steps.length >= MAX_STEPS)
+    if (this.counted++ >= MAX_STEPS)
       throw new JsError("StepLimit", `More than ${MAX_STEPS} steps`, line);
+    if (this.quiet) return;
     this.steps.push({
       line,
       event,
@@ -736,7 +765,7 @@ export class Interp {
           if (i < e.expressions.length)
             out += toStr(this.eval(e.expressions[i], env));
         });
-        return out;
+        return capped(out, e);
       }
       case "ArrayExpression": {
         const out: Val[] = [];
@@ -749,7 +778,7 @@ export class Interp {
             out.push(...v);
           } else out.push(this.eval(el, env));
         }
-        return out;
+        return capped(out, e);
       }
       case "ObjectExpression": {
         const out: Obj = Object.create(null);
@@ -867,7 +896,7 @@ export class Interp {
     const y = prim(b) as never;
     switch (op) {
       case "+":
-        return (x as number) + (y as number);
+        return capped((x as number) + (y as number), node);
       case "-":
         return x - y;
       case "*":
@@ -1303,9 +1332,11 @@ function arrayMethod(arr: Val[], k: string): Builtin | undefined {
       });
     case "join":
       return fn("join", ([sep]) =>
-        arr
-          .map((x) => (x == null ? "" : toStr(x)))
-          .join(sep === undefined ? "," : toStr(sep)),
+        capped(
+          arr
+            .map((x) => (x == null ? "" : toStr(x)))
+            .join(sep === undefined ? "," : toStr(sep)),
+        ),
       );
     case "toString":
       return fn("toString", () => toStr(arr));
@@ -1335,7 +1366,9 @@ function arrayMethod(arr: Val[], k: string): Builtin | undefined {
       });
     case "concat":
       return fn("concat", (a) =>
-        arr.concat(...a.map((x) => (Array.isArray(x) ? [x] : x)).flat(1)),
+        capped(
+          arr.concat(...a.map((x) => (Array.isArray(x) ? [x] : x)).flat(1)),
+        ),
       );
     case "reverse":
       return fn("reverse", (_, it) => {
@@ -1487,7 +1520,7 @@ function stringMethod(s: string, k: string): Builtin | undefined {
     case "repeat":
       return fn("repeat", ([n]) => {
         const times = num(n);
-        return times >= 0 && times <= 1000 ? s.repeat(times) : "";
+        return times >= 0 && times <= 1000 ? capped(s.repeat(times)) : "";
       });
     case "padStart":
       return fn("padStart", ([n, p]) =>
@@ -1510,14 +1543,17 @@ function numberMethod(n: number, k: string): Builtin | undefined {
 }
 
 /** Parses and runs the code, recording every step. Never throws. */
-export function runJs(
-  code: string,
-  options: { arrays?: boolean } = {},
-): RunResult {
+type RunOptions = {
+  arrays?: boolean;
+  /** Count steps but record none: only the output and the error matter. */
+  quiet?: boolean;
+};
+
+export function runJs(code: string, options: RunOptions = {}): RunResult {
   return { code, ...runParsed(code, options) };
 }
 
-function runParsed(code: string, options: { arrays?: boolean }): RunResult {
+function runParsed(code: string, options: RunOptions): RunResult {
   let ast: Program;
   try {
     ast = parse(code, {
@@ -1539,6 +1575,7 @@ function runParsed(code: string, options: { arrays?: boolean }): RunResult {
   }
   const it = new Interp();
   it.track = !!options.arrays;
+  it.quiet = !!options.quiet;
   try {
     it.run(ast);
     it.record(Math.max(1, code.split("\n").length), "line", "end");

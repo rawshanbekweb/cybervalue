@@ -1,0 +1,254 @@
+/* Hands-on exam tasks: output, bug line, fill-in, line order, code. */
+.dx-field {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+  font-weight: 600;
+}
+.dx-field > span,
+.dx-want > span,
+.dx-examples > span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.dx-console,
+.dx-editor {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #050506;
+  color: #e8e8ea;
+  font: 14px/1.6 var(--font-mono);
+  resize: vertical;
+  tab-size: 2;
+}
+.dx-console:focus,
+.dx-editor:focus,
+.dx-gap:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+/* Bug: every line of the program is a button. */
+.dx-lines {
+  display: grid;
+  margin: 12px 0;
+  padding: 8px 0;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.dx-line {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  width: 100%;
+  min-height: 32px;
+  padding: 3px 14px 3px 0;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dx-line code {
+  font: 14px/1.6 var(--font-mono);
+  white-space: pre;
+}
+.dx-line:hover {
+  background: var(--surface-raised, #141417);
+}
+.dx-line[aria-checked="true"] {
+  border-left-color: #ff8a7a;
+  background: rgba(255, 120, 100, 0.12);
+}
+.dx-ln {
+  min-width: 34px;
+  color: var(--muted);
+  font: 12px var(--font-mono);
+  text-align: right;
+}
+
+/* Fill-in: inputs sit inside the code. */
+.dx-fill {
+  white-space: pre;
+}
+.dx-gap {
+  min-width: 6ch;
+  margin: 0 2px;
+  padding: 1px 6px;
+  border: 1px dashed var(--accent-text);
+  border-radius: 5px;
+  background: rgba(128, 82, 255, 0.12);
+  color: #fff;
+  font: inherit;
+}
+
+.dx-want {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+}
+.dx-want pre,
+.dx-out {
+  margin: 0;
+  padding: 10px 14px;
+  overflow-x: auto;
+  border: 1px solid #1f3d2e;
+  border-radius: 8px;
+  background: #07130d;
+  color: #8ff0b8;
+  font: 14px/1.6 var(--font-mono);
+  white-space: pre;
+}
+.dx-out {
+  border-color: var(--border);
+  background: #050506;
+  color: #e8e8ea;
+}
+.dx-err {
+  color: #ff9b8a;
+}
+.dx-trial {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-top: 10px;
+}
+.dx-trial pre,
+.dx-checks {
+  justify-self: stretch;
+}
+.dx-run {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Order: a pool of lines and the student's program. */
+.dx-order {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin: 12px 0;
+}
+.dx-order h5 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.dx-piece {
+  display: block;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 7px 10px;
+  border: 1px dashed var(--border);
+  border-radius: 7px;
+  background: var(--bg);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dx-piece:hover {
+  border-color: var(--accent-text);
+}
+.dx-piece code,
+.dx-program code {
+  font: 13px/1.5 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dx-program {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: dx;
+}
+.dx-program li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 6px 5px 10px;
+  border: 1px solid #393740;
+  border-radius: 7px;
+  background: var(--accent-soft, rgba(128, 82, 255, 0.12));
+  counter-increment: dx;
+}
+.dx-program li::before {
+  content: counter(dx);
+  min-width: 18px;
+  color: var(--muted);
+  font: 11px var(--font-mono);
+}
+.dx-program li code {
+  flex: 1;
+  min-width: 0;
+}
+.dx-tools {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+}
+.dx-tools button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: inherit;
+  cursor: pointer;
+}
+.dx-tools button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.dx-muted {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Code: visible examples and their results. */
+.dx-examples ul,
+.dx-checks {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dx-examples code,
+.dx-checks code {
+  font: 13px var(--font-mono);
+}
+.dx-checks li {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--bg);
+}
+.dx-ok {
+  color: #8ff0b8;
+}
+.dx-bad {
+  color: #ffb4a8;
+}
+
+@media (max-width: 640px) {
+  .dx-line code,
+  .dx-want pre,
+  .dx-out,
+  .dx-console,
+  .dx-editor {
+    font-size: 13px;
+  }
+}
