@@ -7,6 +7,7 @@ import { WEB_EXAM } from "./web-exam";
 import { PE_EXAM } from "./pe-exam";
 import { JS_EXAM } from "./js-exam";
 import { JS_ARRAYS_EXAM } from "./js-arrays-exam";
+import { JS_PRACTICAL_EXAM } from "./js-practical-exam";
 
 export type { TopicExam, TopicQuestion } from "./topic-kit";
 
@@ -871,6 +872,7 @@ export const TOPIC_EXAMS: TopicExam[] = [
   PE_EXAM,
   JS_EXAM,
   JS_ARRAYS_EXAM,
+  JS_PRACTICAL_EXAM,
 ];
 
 export const topicExam = (id: string) =>

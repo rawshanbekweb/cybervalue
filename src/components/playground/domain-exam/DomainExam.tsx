@@ -7,6 +7,8 @@ import { useExamGuard } from "@/components/resource-exam/exam-guard";
 import {
   DOMAIN_EXAM_PASS,
   domainExamPath,
+  isAnswered,
+  type ExamAnswer,
   type ExamAnswers,
   type ExamQuestion,
   type ExamResult,
@@ -15,6 +17,7 @@ import {
 import type { Text } from "@/lib/anim-lab/types";
 import "@/components/resource-exam/resource-exam.css";
 import "@/components/resource-exam/linux-ip-exam.css";
+import { TaskInput, TaskReview } from "./ExamTask";
 
 /** Answers are saved on the server this long after the last change. */
 const SAVE_DELAY = 2000;
@@ -175,7 +178,7 @@ export function DomainExam({
   }, [phase, deadline, submit]);
 
   const answered = useMemo(
-    () => questions.filter((q) => answers[q.id] !== undefined).length,
+    () => questions.filter((q) => isAnswered(answers[q.id])).length,
     [questions, answers],
   );
   const remaining =
@@ -215,8 +218,8 @@ export function DomainExam({
     }
   }
 
-  function pick(id: string, option: number) {
-    const next = { ...answersRef.current, [id]: option };
+  function pick(id: string, value: ExamAnswer) {
+    const next = { ...answersRef.current, [id]: value };
     answersRef.current = next;
     setAnswers(next);
     window.clearTimeout(saveTimer.current);
@@ -442,9 +445,22 @@ export function DomainExam({
               <legend>
                 <span className="rx-num">{index + 1}</span>
                 {text(q.ask)}
-                <small>{text(q.module)}</small>
+                <small>
+                  {text(q.module)}
+                  {(q.points ?? 1) > 1 &&
+                    ` · ${t("{points} points", { points: q.points! })}`}
+                </small>
               </legend>
-              {q.code && <pre className="rx-scene">{q.code}</pre>}
+              {q.task ? (
+                <TaskInput
+                  q={q}
+                  task={q.task}
+                  value={answers[q.id]}
+                  onChange={(value) => pick(q.id, value)}
+                />
+              ) : (
+                q.code && <pre className="rx-scene">{q.code}</pre>
+              )}
               {q.preview && <BrowserPreview html={q.preview} />}
               {q.options.map((option, optionIndex) => (
                 <label key={optionIndex} className="rx-option">
@@ -568,22 +584,31 @@ function Result({
             className={`rx-review ${item.correct ? "rx-ok" : "rx-bad"}`}
           >
             <h4>
-              <span aria-hidden="true">{item.correct ? "✓" : "✗"}</span>
+              <span aria-hidden="true">
+                {item.correct ? "✓" : item.earned > 0 ? "½" : "✗"}
+              </span>
               {index + 1}. {text(item.ask)}
               <small>{text(item.module)}</small>
             </h4>
-            {item.code && <pre className="rx-scene">{item.code}</pre>}
-            {item.preview && <BrowserPreview html={item.preview} />}
-            <p>
-              <b>{t("Your answer:")}</b>{" "}
-              {item.picked === null
-                ? t("No answer")
-                : text(item.options[item.picked])}
-            </p>
-            {!item.correct && (
-              <p>
-                <b>{t("Right answer:")}</b> {text(item.options[item.answer])}
-              </p>
+            {item.task ? (
+              <TaskReview item={item} />
+            ) : (
+              <>
+                {item.code && <pre className="rx-scene">{item.code}</pre>}
+                {item.preview && <BrowserPreview html={item.preview} />}
+                <p>
+                  <b>{t("Your answer:")}</b>{" "}
+                  {item.picked === null
+                    ? t("No answer")
+                    : text(item.options[item.picked])}
+                </p>
+                {!item.correct && (
+                  <p>
+                    <b>{t("Right answer:")}</b>{" "}
+                    {text(item.options[item.answer])}
+                  </p>
+                )}
+              </>
             )}
             <p className="rx-explain">{text(item.explain)}</p>
             <p>

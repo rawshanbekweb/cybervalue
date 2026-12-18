@@ -508,3 +508,15 @@ body:has(.exam-working) .site-footer {
 .exam-row-actions form {
   margin: 0;
 }
+/* A typed answer or code in the teacher's review of a hands-on exam task. */
+.exam-given {
+  max-height: 260px;
+  margin: 6px 0;
+  padding: 8px 10px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  font: 13px/1.5 var(--font-mono);
+  white-space: pre;
+}

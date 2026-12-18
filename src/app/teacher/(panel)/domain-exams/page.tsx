@@ -230,14 +230,38 @@ export default async function DomainExamResultsPage({
               <ol>
                 {result.items.map((item) => (
                   <li key={item.id}>
-                    {item.correct ? "✓" : "✗"} {item.ask[locale]} —{" "}
-                    {item.picked === null
-                      ? t("No answer")
-                      : item.options[item.picked][locale]}
-                    {!item.correct && (
+                    {item.correct ? "✓" : item.earned > 0 ? "½" : "✗"}{" "}
+                    {item.ask[locale]} —{" "}
+                    {item.task ? (
                       <>
-                        {" "}
-                        ({t("right:")} {item.options[item.answer][locale]})
+                        {item.points > 1 &&
+                          `${t("{earned} of {points} points", {
+                            earned: item.earned,
+                            points: item.points,
+                          })} · `}
+                        {item.given ? (
+                          <pre className="exam-given">{item.given}</pre>
+                        ) : (
+                          t("No answer")
+                        )}
+                        {!item.correct && item.expected && (
+                          <details>
+                            <summary>{t("right:")}</summary>
+                            <pre className="exam-given">{item.expected}</pre>
+                          </details>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        {item.picked === null
+                          ? t("No answer")
+                          : item.options[item.picked][locale]}
+                        {!item.correct && (
+                          <>
+                            {" "}
+                            ({t("right:")} {item.options[item.answer][locale]})
+                          </>
+                        )}
                       </>
                     )}{" "}
                     · <span className="muted">{item.module[locale]}</span>

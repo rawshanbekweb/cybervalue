@@ -119,6 +119,12 @@ const EXAMS = [
       "40 questions on arrays: indexes and push/pop, searching, slice and splice, copies and references, map, filter, reduce and sort, arrays of objects, 2D arrays and recursion — read the code and say what it prints. 50 minutes. The result appears after your teacher approves it.",
   },
   {
+    href: "/intermediate/exam/javascript-practical",
+    title: "JavaScript practical test: up to the DOM",
+    summary:
+      "27 hands-on tasks instead of options: type what the code prints, put shuffled lines in order, fill the gaps, click the line with the bug and write functions checked by hidden tests. Types, conditions, loops, functions, arrays and objects; 60 minutes. The result appears after your teacher approves it.",
+  },
+  {
     href: "/intermediate/exam/prompt-engineering",
     title: "Prompt engineering final exam",
     summary:

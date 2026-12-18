@@ -4,6 +4,7 @@ import { checkpointById, questionsFor } from "../checkpoints/questions";
 import { DOMAINS, type Domain } from "../intermediate/roadmap";
 import { random, shuffle } from "../network/practice";
 import { TOPIC_EXAMS, topicExam, type TopicExam } from "./topic-exams";
+import { gradeTask, publicTask, type TaskSpec } from "./tasks";
 import {
   DOMAIN_EXAM_MINUTES,
   DOMAIN_EXAM_PASS,
@@ -11,6 +12,7 @@ import {
   type ExamAnswers,
   type ExamQuestion,
   type ExamResult,
+  type ExamResultItem,
 } from "./content";
 
 /** A domain that has an exam: every module has a lab with a checkpoint. */
@@ -39,6 +41,14 @@ export const EXAM_SUBJECTS: ExamSubject[] = [...EXAM_DOMAINS, ...TOPIC_EXAMS];
 export const examMinutes = (s: ExamSubject) =>
   isTopicExam(s) ? s.minutes : DOMAIN_EXAM_MINUTES;
 
+/** A shuffle of `items` that differs from their order when it can. */
+function scrambled(r: () => number, items: number[]) {
+  const out = shuffle(r, items);
+  return out.length > 1 && out.every((v, i) => v === items[i])
+    ? [...out.slice(1), out[0]]
+    : out;
+}
+
 /**
  * A topic exam for one seed: every question, in a shuffled order with
  * shuffled options. Ids stay those of the bank so answers survive.
@@ -54,16 +64,26 @@ function buildTopicExam(exam: TopicExam, seed: number) {
       q.options.map((_, n) => n),
     );
     const topic = exam.modules[q.topic];
+    // An ordering task's lines, shuffled so the start is never the answer.
+    const lines =
+      q.task?.kind === "order"
+        ? scrambled(
+            r,
+            q.task.lines.map((_, n) => n),
+          )
+        : [];
     return {
       ask: q.ask,
       ...(q.code ? { code: q.code } : {}),
       ...(q.preview ? { preview: q.preview } : {}),
       options: order.map((n) => q.options[n]),
-      answer: order.indexOf(q.answer),
+      answer: q.task ? -1 : order.indexOf(q.answer),
       explain: q.explain,
       id: `${exam.id}.${i}`,
       module: topic.title,
       href: topic.href,
+      points: q.points ?? 1,
+      ...(q.task ? { spec: q.task, lines } : {}),
     };
   });
 }
@@ -83,6 +103,7 @@ export function buildExam(domain: ExamSubject, seed: number) {
         id: `${m.lab}.${i}`,
         module: m.title,
         href: m.href!,
+        points: 1,
       }));
   });
 }
@@ -91,28 +112,18 @@ export function buildExam(domain: ExamSubject, seed: number) {
 const previewOf = (q: object): { preview?: string } =>
   "preview" in q && typeof q.preview === "string" ? { preview: q.preview } : {};
 
+/** A built question's task, when it is one. */
+const taskOf = (q: object): { spec: TaskSpec; lines: number[] } | null =>
+  "spec" in q && q.spec && "lines" in q
+    ? (q as { spec: TaskSpec; lines: number[] })
+    : null;
+
 /** What the browser gets while the exam runs: no answers, no explanations. */
 export const publicQuestions = (
   questions: ReturnType<typeof buildExam>,
 ): ExamQuestion[] =>
-  questions.map((q) => ({
-    id: q.id,
-    module: q.module,
-    ask: q.ask,
-    ...(q.code ? { code: q.code } : {}),
-    ...previewOf(q),
-    options: q.options,
-  }));
-
-export function gradeExam(
-  domain: ExamSubject,
-  seed: number,
-  answers: ExamAnswers,
-): ExamResult {
-  const items = buildExam(domain, seed).map((q) => {
-    const raw = answers[q.id];
-    const picked =
-      Number.isInteger(raw) && raw >= 0 && raw < q.options.length ? raw : null;
+  questions.map((q) => {
+    const task = taskOf(q);
     return {
       id: q.id,
       module: q.module,
@@ -120,19 +131,66 @@ export function gradeExam(
       ...(q.code ? { code: q.code } : {}),
       ...previewOf(q),
       options: q.options,
-      picked,
-      answer: q.answer,
-      correct: picked === q.answer,
-      explain: q.explain,
-      href: q.href,
+      ...(task ? { task: publicTask(task.spec, task.lines) } : {}),
+      ...(q.points !== 1 ? { points: q.points } : {}),
     };
   });
-  const score = items.filter((i) => i.correct).length;
-  const percent = Math.round((score / items.length) * 100);
+
+export function gradeExam(
+  domain: ExamSubject,
+  seed: number,
+  answers: ExamAnswers,
+): ExamResult {
+  const items = buildExam(domain, seed).map((q): ExamResultItem => {
+    const raw = answers[q.id];
+    const base = {
+      id: q.id,
+      module: q.module,
+      ask: q.ask,
+      ...(q.code ? { code: q.code } : {}),
+      ...previewOf(q),
+      options: q.options,
+      explain: q.explain,
+      href: q.href,
+      points: q.points,
+    };
+    const task = taskOf(q);
+    if (task) {
+      const grade = gradeTask(task.spec, q.code, q.points, raw, task.lines);
+      return {
+        ...base,
+        task: publicTask(task.spec, task.lines),
+        picked: null,
+        answer: -1,
+        correct: grade.earned === q.points,
+        earned: grade.earned,
+        given: grade.given,
+        expected: grade.expected,
+      };
+    }
+    const picked =
+      typeof raw === "number" &&
+      Number.isInteger(raw) &&
+      raw >= 0 &&
+      raw < q.options.length
+        ? raw
+        : null;
+    const correct = picked === q.answer;
+    return {
+      ...base,
+      picked,
+      answer: q.answer,
+      correct,
+      earned: correct ? q.points : 0,
+    };
+  });
+  const score = items.reduce((sum, i) => sum + i.earned, 0);
+  const total = items.reduce((sum, i) => sum + i.points, 0);
+  const percent = Math.round((score / total) * 100);
   return {
     items,
     score,
-    total: items.length,
+    total,
     percent,
     passed: percent >= DOMAIN_EXAM_PASS,
   };

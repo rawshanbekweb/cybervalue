@@ -1128,5 +1128,6 @@
   "Bonus: a whole number from 5 to 200 per cent.": "Bonus: 5 dan 200 gacha butun son (foiz).",
   "Length: 5 to 240 minutes.": "Davomiylik: 5–240 daqiqa.",
   "Start: 0 to 600 minutes from now.": "Boshlanish: hozirdan 0–600 daqiqa.",
-  "Bonus category": "Bonus kategoriyasi"
+  "Bonus category": "Bonus kategoriyasi",
+  "{earned} of {points} points": "{points} balldan {earned}"
 }

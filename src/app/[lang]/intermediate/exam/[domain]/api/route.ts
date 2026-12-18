@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_GAP, MAX_TASK_CODE } from "@/lib/domain-exam/content";
 import { limit } from "@/lib/rate-limit-db";
 import { getDb } from "@/lib/db";
 import { getStudentSession } from "@/lib/student/session";
@@ -22,9 +23,17 @@ const headers = {
 const json = (value: unknown, status = 200) =>
   Response.json(value, { status, headers });
 
+// An option or a line (a number), typed output or code (a string), the
+// gaps of a fill-in (strings) or the order of shuffled lines (numbers).
+const answer = z.union([
+  z.number().int().min(0).max(99),
+  z.string().max(MAX_TASK_CODE),
+  z.array(z.string().max(MAX_GAP)).max(12),
+  z.array(z.number().int().min(0).max(99)).max(40),
+]);
 const answers = z
-  .record(z.string().max(40), z.number().int().min(0).max(9))
-  .refine((value) => Object.keys(value).length <= 40);
+  .record(z.string().max(40), answer)
+  .refine((value) => Object.keys(value).length <= 60);
 const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("start") }).strict(),
   z
@@ -62,7 +71,7 @@ export async function POST(
   )
     return json({ error: "Too many requests. Wait a moment." }, 429);
   const text = await request.text();
-  if (text.length > 20_000)
+  if (text.length > 100_000)
     return json({ error: "The request is too large." }, 413);
   let input: unknown;
   try {
