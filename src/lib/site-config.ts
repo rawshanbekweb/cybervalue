@@ -120,6 +120,12 @@ export const SECTIONS = [
     href: "/akademiya/crypto",
   },
   {
+    id: "real-attacks",
+    group: "lab",
+    label: "Real cyberattacks (case studies)",
+    href: "/akademiya/real-attacks",
+  },
+  {
     id: "ssh",
     group: "lab",
     label: "SSH (animated)",

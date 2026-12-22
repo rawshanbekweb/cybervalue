@@ -316,6 +316,20 @@ export const CHECKPOINT_META: readonly CheckpointMeta[] = [
     pass: 70,
   },
   {
+    id: "attacks-1",
+    lab: { uz: "Real kiberhujumlar tahlili", en: "Real cyberattacks" },
+    title: {
+      uz: "Nazorat: real kiberhujumlar",
+      en: "Checkpoint: real cyberattacks",
+    },
+    covers: {
+      uz: "Sakkiz hujumdan 10 savol",
+      en: "10 questions on the eight attacks",
+    },
+    href: "/akademiya/real-attacks#checkpoints",
+    pass: 70,
+  },
+  {
     id: "http-1",
     level: "intermediate",
     lab: { uz: "HTTP chuqurroq", en: "HTTP in depth" },
