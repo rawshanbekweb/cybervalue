@@ -798,6 +798,11 @@ model CtfEvent {
   title              String
   summary            String            @default("")
   description        String            @default("") @db.Text
+  // English versions, shown when the site is in English (empty: the
+  // Uzbek text above is shown).
+  titleEn            String            @default("")
+  summaryEn          String            @default("")
+  descriptionEn      String            @default("") @db.Text
   startsAt           DateTime          @db.Timestamptz(3)
   endsAt             DateTime          @db.Timestamptz(3)
   // Registration closes at this time (null: when the competition ends).
@@ -849,6 +854,9 @@ model CtfChallenge {
   title         String
   category      String
   description   String          @default("") @db.Text
+  // English versions (empty: the Uzbek text is shown in English too).
+  titleEn       String          @default("")
+  descriptionEn String          @default("") @db.Text
   // Hidden from players until this time (null: open from the start).
   releaseAt     DateTime?       @db.Timestamptz(3)
   // Opens only after the entrant solved this challenge (same competition).
@@ -912,6 +920,7 @@ model CtfHint {
   challenge   CtfChallenge    @relation(fields: [challengeId], references: [id], onDelete: Cascade)
   text        String          @db.Text
   cost        Int             @default(0)
+  textEn      String          @default("") @db.Text
   position    Int             @default(0)
   unlocks     CtfHintUnlock[]
 

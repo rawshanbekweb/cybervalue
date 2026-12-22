@@ -31,8 +31,11 @@ export async function GET(request: Request) {
     event: {
       slug: event.slug,
       title: event.title,
+      titleEn: event.titleEn,
       summary: event.summary,
+      summaryEn: event.summaryEn,
       description: event.description,
+      descriptionEn: event.descriptionEn,
       startsAt: event.startsAt,
       endsAt: event.endsAt,
       registrationEndsAt: event.registrationEndsAt,
@@ -43,8 +46,10 @@ export async function GET(request: Request) {
     challenges: event.challenges.map((c) => ({
       key: keys.get(c.id)!,
       title: c.title,
+      titleEn: c.titleEn,
       category: c.category as Transfer["challenges"][number]["category"],
       description: c.description,
+      descriptionEn: c.descriptionEn,
       releaseAt: c.releaseAt,
       requires: c.requiresId ? (keys.get(c.requiresId) ?? null) : null,
       maxAttempts: c.maxAttempts,
@@ -59,7 +64,11 @@ export async function GET(request: Request) {
         hash: f.hash,
         caseSensitive: f.caseSensitive,
       })),
-      hints: c.hints.map((h) => ({ text: h.text, cost: h.cost })),
+      hints: c.hints.map((h) => ({
+        text: h.text,
+        textEn: h.textEn,
+        cost: h.cost,
+      })),
     })),
   };
   return new Response(JSON.stringify(data, null, 2), {

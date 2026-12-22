@@ -397,9 +397,11 @@ test("a competition runs end to end: admin setup, registration, files, hints, fl
 
   // A running competition with one challenge, a file and a paid hint.
   await admin.goto("/admin/ctf/events");
-  await admin.getByLabel("Title").fill("Kuzgi CTF");
+  await admin.getByLabel("Title", { exact: true }).fill("Kuzgi CTF");
   await admin.getByLabel(/Address/).fill(slug);
-  await admin.getByLabel("Short description").fill("Sinov musobaqasi");
+  await admin
+    .getByLabel("Short description", { exact: true })
+    .fill("Sinov musobaqasi");
   await admin.getByLabel("Starts (Tashkent time)").fill(tashkent(-10));
   await admin.getByLabel("Ends (Tashkent time)").fill(tashkent(120));
   await admin.getByLabel("Team size (1–10)").fill("3");
@@ -794,7 +796,12 @@ test("authoring tools: several flags, answer test, prerequisites, attempt limits
           {
             key: "c",
             title: "Uchinchi",
+            // English text is shown when the site is in English.
+            titleEn: "Third",
             category: "Crypto",
+            description: "Uchinchi topshiriq matni.",
+            descriptionEn: "The third task, in English.",
+            hints: [{ text: "Bepul maslahat", textEn: "A free hint" }],
             flags: [{ flag: "CV{uch}" }],
           },
         ],
@@ -804,9 +811,27 @@ test("authoring tools: several flags, answer test, prerequisites, attempt limits
   await expect(admin.getByText("1 challenges added.")).toBeVisible();
   await expect(admin.getByRole("link", { name: "Uchinchi" })).toBeVisible();
   await player.page.reload();
+  await player.page.locator("summary", { hasText: "Third" }).click();
   await expect(
-    player.page.locator("summary", { hasText: "Uchinchi" }),
+    player.page.getByText("The third task, in English."),
   ).toBeVisible();
+  await player.page.getByRole("button", { name: "Open a hint (free)" }).click();
+  await expect(player.page.getByText("A free hint")).toBeVisible();
+  // In Uzbek the same challenge reads in Uzbek.
+  await player.page.context().addCookies([
+    {
+      name: "cybervalue-locale",
+      value: "uz",
+      domain: "localhost",
+      path: "/",
+    },
+  ]);
+  await player.page.reload();
+  await player.page.locator("summary", { hasText: "Uchinchi" }).click();
+  await expect(
+    player.page.getByText("Uchinchi topshiriq matni."),
+  ).toBeVisible();
+  await expect(player.page.getByText("Bepul maslahat")).toBeVisible();
 
   // A copy is an unpublished draft with the same challenges.
   await admin.getByRole("button", { name: "Copy as a draft" }).click();

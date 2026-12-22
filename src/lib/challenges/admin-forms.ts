@@ -17,8 +17,11 @@ const optionalTime = (value: string) =>
 export type EventInput = {
   slug: string;
   title: string;
+  titleEn: string;
   summary: string;
+  summaryEn: string;
   description: string;
+  descriptionEn: string;
   startsAt: Date;
   endsAt: Date;
   registrationEndsAt: Date | null;
@@ -58,8 +61,11 @@ export function parseEventForm(
     data: {
       slug,
       title,
+      titleEn: get(form, "titleEn").trim().slice(0, 120),
       summary: get(form, "summary").trim().slice(0, 300),
+      summaryEn: get(form, "summaryEn").trim().slice(0, 300),
       description: get(form, "description").trim().slice(0, 20000),
+      descriptionEn: get(form, "descriptionEn").trim().slice(0, 20000),
       startsAt,
       endsAt,
       registrationEndsAt,
@@ -75,8 +81,10 @@ const points = z.coerce.number().int().min(0).max(10000);
 
 export type ChallengeInput = {
   title: string;
+  titleEn: string;
   category: string;
   description: string;
+  descriptionEn: string;
   caseSensitive: boolean;
   initialPoints: number;
   minimumPoints: number;
@@ -131,8 +139,10 @@ export function parseChallengeForm(
   return {
     data: {
       title,
+      titleEn: get(form, "titleEn").trim().slice(0, 100),
       category,
       description: get(form, "description").trim().slice(0, 20000),
+      descriptionEn: get(form, "descriptionEn").trim().slice(0, 20000),
       caseSensitive: form.get("caseInsensitive") !== "on",
       initialPoints: initial.data,
       minimumPoints: minimum.data,

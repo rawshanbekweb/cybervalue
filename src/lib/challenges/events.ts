@@ -18,13 +18,16 @@ import {
   standings,
 } from "./scoring";
 import { categoriesOf, categoryStats } from "./strengths";
+import { getAdminLocale } from "../i18n/server";
+import { inLanguage } from "./language";
 
 export class EventError extends Error {}
 
 type Player = { id: string; emailVerifiedAt: Date | null; username: string };
 
-export const publishedEvents = cache(
-  async () =>
+export const publishedEvents = cache(async () => {
+  const en = (await getAdminLocale()) === "en";
+  const events =
     (await getDb()?.ctfEvent.findMany({
       where: { published: true },
       orderBy: { startsAt: "desc" },
@@ -32,7 +35,9 @@ export const publishedEvents = cache(
         id: true,
         slug: true,
         title: true,
+        titleEn: true,
         summary: true,
+        summaryEn: true,
         startsAt: true,
         endsAt: true,
         registrationEndsAt: true,
@@ -41,13 +46,28 @@ export const publishedEvents = cache(
         allowSolo: true,
         _count: { select: { entrants: true } },
       },
-    })) ?? [],
-);
+    })) ?? [];
+  return events.map(({ titleEn, summaryEn, ...e }) => ({
+    ...e,
+    title: inLanguage(en, e.title, titleEn),
+    summary: inLanguage(en, e.summary, summaryEn),
+  }));
+});
 
-/** A published competition by its slug (owners may preview unpublished). */
+/**
+ * A published competition by its slug (owners may preview unpublished), its
+ * texts in the visitor's language.
+ */
 export const eventBySlug = cache(async (slug: string, preview = false) => {
   const event = await getDb()?.ctfEvent.findUnique({ where: { slug } });
-  return event && (event.published || preview) ? event : null;
+  if (!event || !(event.published || preview)) return null;
+  const en = (await getAdminLocale()) === "en";
+  return {
+    ...event,
+    title: inLanguage(en, event.title, event.titleEn),
+    summary: inLanguage(en, event.summary, event.summaryEn),
+    description: inLanguage(en, event.description, event.descriptionEn),
+  };
 });
 
 /** The entrant the player plays as: their team's, or their own. */
@@ -282,6 +302,7 @@ export async function challengeBoard(
   revealAll = false,
 ) {
   const db = getDb()!;
+  const en = (await getAdminLocale()) === "en";
   const [challenges, counts, mine, unlocked, wrongs] = await Promise.all([
     db.ctfChallenge.findMany({
       where: { eventId, visible: true },
@@ -289,20 +310,22 @@ export async function challengeBoard(
       select: {
         id: true,
         title: true,
+        titleEn: true,
         category: true,
         description: true,
+        descriptionEn: true,
         initialPoints: true,
         minimumPoints: true,
         decay: true,
         releaseAt: true,
         requiresId: true,
-        requires: { select: { title: true } },
+        requires: { select: { title: true, titleEn: true } },
         maxAttempts: true,
         secret: true,
         files: { select: { id: true, name: true, size: true } },
         hints: {
           orderBy: { position: "asc" },
-          select: { id: true, cost: true, text: true },
+          select: { id: true, cost: true, text: true, textEn: true },
         },
       },
     }),
@@ -343,7 +366,7 @@ export async function challengeBoard(
     if (access === "hidden") return [];
     const base = {
       id: c.id,
-      title: c.title,
+      title: inLanguage(en, c.title, c.titleEn),
       category: c.category,
       solves: solvesOf.get(c.id) ?? 0,
       value: challengeValue(c, solvesOf.get(c.id) ?? 0),
@@ -351,7 +374,12 @@ export async function challengeBoard(
       secret: c.secret,
       solved: solvedIds.has(c.id),
       // The challenge that opens this one, while it is still unsolved.
-      lockedBy: access === "locked" ? (c.requires?.title ?? "") : null,
+      lockedBy:
+        access === "locked"
+          ? c.requires
+            ? inLanguage(en, c.requires.title, c.requires.titleEn)
+            : ""
+          : null,
       attemptsLeft: attemptsLeft(c.maxAttempts, wrongOf.get(c.id) ?? 0),
     };
     // A locked challenge shows only its title, value and what opens it.
@@ -360,13 +388,16 @@ export async function challengeBoard(
     return [
       {
         ...base,
-        description: c.description,
+        description: inLanguage(en, c.description, c.descriptionEn),
         files: c.files,
         // A hint's text reaches the browser only once it is unlocked.
         hints: c.hints.map((h) => ({
           id: h.id,
           cost: h.cost,
-          text: revealHints || open.has(h.id) ? h.text : null,
+          text:
+            revealHints || open.has(h.id)
+              ? inLanguage(en, h.text, h.textEn)
+              : null,
         })),
       },
     ];
@@ -567,7 +598,7 @@ export async function entrantRecord(
       select: {
         createdAt: true,
         challengeId: true,
-        challenge: { select: { title: true, category: true } },
+        challenge: { select: { title: true, titleEn: true, category: true } },
         player: { select: { username: true } },
       },
     }),
@@ -581,6 +612,7 @@ export async function entrantRecord(
       select: { points: true, reason: true, createdAt: true },
     }),
   ]);
+  const en = (await getAdminLocale()) === "en";
   return {
     entrant,
     row: board.rows.find((r) => r.entrantId === entrantId) ?? null,
@@ -590,8 +622,13 @@ export async function entrantRecord(
       const earned = board.timeline.find(
         (e) => e.entrantId === entrantId && e.challengeId === s.challengeId,
       );
+      const { titleEn, ...challenge } = s.challenge;
       return {
         ...s,
+        challenge: {
+          ...challenge,
+          title: inLanguage(en, challenge.title, titleEn),
+        },
         value: earned?.value ?? board.values.get(s.challengeId) ?? 0,
         bonus: earned?.bonus ?? 0,
         place: earned?.place ?? null,
@@ -754,7 +791,8 @@ export async function writeupsOf(entrantId: string) {
 
 /** Published write-ups of a competition, by challenge in board order. */
 export async function publishedWriteups(eventId: string) {
-  return getDb()!.ctfWriteup.findMany({
+  const en = (await getAdminLocale()) === "en";
+  const rows = await getDb()!.ctfWriteup.findMany({
     where: { eventId, approved: true },
     orderBy: [
       { challenge: { category: "asc" } },
@@ -765,9 +803,18 @@ export async function publishedWriteups(eventId: string) {
       id: true,
       body: true,
       createdAt: true,
-      challenge: { select: { id: true, title: true, category: true } },
+      challenge: {
+        select: { id: true, title: true, titleEn: true, category: true },
+      },
       entrant: { select: { name: true } },
       player: { select: { username: true } },
     },
   });
+  return rows.map(({ challenge: { titleEn, ...challenge }, ...w }) => ({
+    ...w,
+    challenge: {
+      ...challenge,
+      title: inLanguage(en, challenge.title, titleEn),
+    },
+  }));
 }
