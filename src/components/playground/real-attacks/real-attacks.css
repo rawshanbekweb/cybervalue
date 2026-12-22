@@ -1,0 +1,409 @@
+/* Real attacks lab widgets; the lab's layout comes from anim-lab.css. */
+.ra-chain,
+.ra-hunt,
+.ra-breaker,
+.ra-timeline {
+  display: grid;
+  gap: 16px;
+}
+.ra-muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* The attack map */
+.ra-map {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  min-height: 260px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 1px 1px, #ffffff12 1px, transparent 0) 0 0 / 22px
+      22px,
+    #0b0b0e;
+}
+.ra-paths {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ra-path {
+  stroke: #ff5c5c;
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.75;
+}
+.ra-new {
+  animation: ra-draw 900ms ease-out both;
+}
+@keyframes ra-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.ra-node {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 112px;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.ra-node-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff2e;
+  border-radius: 12px;
+  background: #16161b;
+  color: #b9b7c4;
+  transition:
+    background 400ms,
+    border-color 400ms,
+    color 400ms;
+}
+.ra-node-label {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+.ra-owned .ra-node-icon {
+  border-color: #ff5c5c;
+  background: #ff5c5c26;
+  color: #ff8a8a;
+  animation: ra-fall 700ms ease-out;
+}
+.ra-owned .ra-node-label {
+  color: #ffb3b3;
+}
+.ra-attacker .ra-node-icon {
+  border-color: #ff5c5c;
+  background: #3a1014;
+  color: #ff8a8a;
+  animation: none;
+}
+@keyframes ra-fall {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 #ff5c5c80;
+  }
+  50% {
+    transform: scale(1.15);
+    box-shadow: 0 0 0 10px #ff5c5c00;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* The current step */
+.ra-stage,
+.ra-impact {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #ffffff05;
+}
+.ra-impact {
+  border-color: #ff5c5c66;
+  background: #ff5c5c0f;
+}
+.ra-impact p,
+.ra-situation {
+  margin: 0;
+  line-height: 1.55;
+}
+.ra-ask {
+  margin: 0;
+  font-weight: 600;
+}
+.ra-moves {
+  display: grid;
+  gap: 8px;
+}
+.ra-move {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #0b0b0e;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ra-move:hover:not(:disabled) {
+  border-color: var(--accent-text);
+}
+.ra-move:disabled {
+  cursor: default;
+}
+.ra-move svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.ra-wrong {
+  border-color: #ff8a8a66;
+  color: #ffb3b3;
+  opacity: 0.8;
+}
+.ra-right {
+  border-color: #4fd1a5;
+  background: #4fd1a512;
+}
+.ra-stage .nl-primary {
+  justify-self: start;
+}
+.ra-impact .nl-ghost {
+  justify-self: start;
+}
+
+/* The attacker's console */
+.ra-console {
+  display: grid;
+  gap: 4px;
+  min-height: 70px;
+  padding: 12px 14px;
+  border: 1px solid #2b2b33;
+  border-radius: 10px;
+  background: #050507;
+  color: #f5c84c;
+  font: 12.5px/1.5 var(--font-mono);
+}
+.ra-console code {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.ra-console-title {
+  color: var(--muted);
+  font: 11px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Log hunt */
+.ra-hunt-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.ra-hunt-head code {
+  color: var(--accent-text);
+}
+.ra-hunt-head .ra-muted {
+  margin-left: auto;
+}
+.ra-log {
+  display: grid;
+  gap: 3px;
+  max-height: 460px;
+  margin: 0;
+  padding: 8px;
+  overflow: auto;
+  border: 1px solid #2b2b33;
+  border-radius: 10px;
+  background: #050507;
+  list-style: none;
+}
+.ra-line {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: #d4d2dc;
+  font: 12.5px/1.5 var(--font-mono);
+  text-align: left;
+  cursor: pointer;
+}
+.ra-line:hover {
+  background: #ffffff0a;
+}
+.ra-line code {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.ra-ln {
+  flex-shrink: 0;
+  min-width: 22px;
+  color: #9a98a6;
+  text-align: right;
+}
+.ra-flagged {
+  border-color: #f5c84c80;
+  background: #f5c84c14;
+}
+.ra-line.ra-hit {
+  border-color: #4fd1a5;
+  background: #4fd1a51a;
+}
+.ra-line.ra-miss {
+  border-color: #ff8a8a;
+  background: #ff5c5c1a;
+}
+
+/* Chain breaker */
+.ra-links {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ra-link fieldset {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-left: 4px solid #ff5c5c;
+  border-radius: 8px;
+}
+.ra-link.ra-cut fieldset {
+  border-left-color: #4fd1a5;
+  background: #4fd1a50a;
+}
+.ra-link legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 0 4px;
+  font-weight: 600;
+}
+.ra-link-n {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ff5c5c33;
+  font: 12px var(--font-mono);
+}
+.ra-cut .ra-link-n {
+  background: #4fd1a533;
+}
+.ra-cut-mark {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: #4fd1a5;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+.ra-options {
+  display: grid;
+  gap: 6px;
+}
+.ra-option {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.ra-option input {
+  margin-top: 4px;
+}
+.ra-link p {
+  margin: 0;
+}
+
+/* Timeline */
+.ra-events {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ra-event {
+  display: grid;
+  grid-template-columns: minmax(64px, auto) 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #0b0b0e;
+}
+.ra-event.ra-hit {
+  border-color: #4fd1a5;
+}
+.ra-event.ra-miss {
+  border-color: #ff8a8a;
+}
+.ra-when {
+  color: #f5c84c;
+  font: 12.5px var(--font-mono);
+}
+.ra-what {
+  line-height: 1.45;
+}
+.ra-tools {
+  display: flex;
+  gap: 4px;
+}
+.ra-tools button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: inherit;
+  cursor: pointer;
+}
+.ra-tools button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+@media (max-width: 640px) {
+  .ra-map {
+    aspect-ratio: 4 / 5;
+  }
+  .ra-node {
+    width: 84px;
+  }
+  .ra-node-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .ra-node-label {
+    font-size: 10.5px;
+  }
+  .ra-event {
+    grid-template-columns: 1fr auto;
+  }
+  .ra-when {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ra-new,
+  .ra-owned .ra-node-icon {
+    animation: none;
+  }
+}

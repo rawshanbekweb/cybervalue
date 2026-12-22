@@ -165,6 +165,7 @@ test("everything finished", () => {
         "pe-workflow": 6,
         ssh: 8,
         crypto: 11,
+        "real-attacks": 19,
       },
       level: "intermediate",
     }),
@@ -195,6 +196,7 @@ test("Intermediate labs are suggested only to students they are open to", () => 
     "pe-workflow": 6,
     ssh: 8,
     crypto: 11,
+    "real-attacks": 19,
     scams: 8,
   };
   assert.deepEqual(nextStep({ ...base, labs: beginnerLabsDone }), {

@@ -89,6 +89,7 @@ import {
   type PoolItem,
 } from "./pools";
 import { JS_ARRAYS_POOL } from "./js-arrays-pool";
+import { REAL_ATTACKS_POOL } from "./real-attacks-pool";
 import {
   BASH_POOL,
   GIT_POOL,
@@ -719,6 +720,7 @@ const BUILDERS: Record<string, (r: Random) => Question[]> = {
   "pe-8": (r) => tenFrom(r, PE_WORKFLOW_POOL),
   "ssh-1": (r) => tenFrom(r, SSH_POOL),
   "crypto-1": (r) => tenFrom(r, CRYPTO_POOL),
+  "attacks-1": (r) => tenFrom(r, REAL_ATTACKS_POOL),
   "http-1": (r) =>
     shuffle(r, HTTP_POOL)
       .slice(0, 12)

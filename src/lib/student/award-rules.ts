@@ -119,6 +119,11 @@ export const AWARD_RULES: readonly AwardRule[] = [
     earned: (f) => finished(f, "crypto") && passed(f, "crypto-1"),
   },
   {
+    id: "lab-real-attacks",
+    title: "Real kiberhujumlar tahlili",
+    earned: (f) => finished(f, "real-attacks") && passed(f, "attacks-1"),
+  },
+  {
     id: "checkpoints-all",
     title: "Barcha laboratoriya nazoratlari",
     // The beginner labs; Intermediate modules have their own awards.

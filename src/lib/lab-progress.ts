@@ -89,6 +89,7 @@ export const LAB_PROGRESS = {
   },
   ssh: { key: "cybervalue:ssh:progress:v1", total: 8 },
   crypto: { key: "cybervalue:crypto:progress:v1", total: 11 },
+  "real-attacks": { key: "cybervalue:real-attacks:progress:v1", total: 19 },
   scams: { key: "cybervalue:scams:progress:v1", total: 8 },
 } as const;
 
@@ -233,6 +234,11 @@ export const LAB_META: {
     id: "crypto",
     title: { uz: "Kriptografiya asoslari", en: "Cryptography basics" },
     href: "/akademiya/crypto",
+  },
+  {
+    id: "real-attacks",
+    title: { uz: "Real kiberhujumlar tahlili", en: "Real cyberattacks" },
+    href: "/akademiya/real-attacks",
   },
   {
     id: "scams",

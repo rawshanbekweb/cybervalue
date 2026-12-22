@@ -71,6 +71,7 @@ import { LESSONS as JS_LESSONS } from "@/lib/js-basics/curriculum";
 import { LESSONS as JS_ARRAY_LESSONS } from "@/lib/js-arrays/curriculum";
 import { LESSONS as JS_START_LESSONS } from "@/lib/js-start/curriculum";
 import { LESSONS as CRYPTO_LESSONS } from "@/lib/crypto-basics/curriculum";
+import { LESSONS as ATTACK_LESSONS } from "@/lib/real-attacks/curriculum";
 import { LESSONS as SSH_LESSONS } from "@/lib/ssh-basics/curriculum";
 import {
   GROUPS,
@@ -183,6 +184,20 @@ export function getLearningTracks() {
       level: "Beginner",
       lessons: CRYPTO_LESSONS.map(({ id, title }) => ({ id, title: title.en })),
       modules: CRYPTO_LESSONS.map(({ group }) => group.en).filter(
+        (group, i, all) => all.indexOf(group) === i,
+      ),
+    },
+    {
+      id: "real-attacks",
+      title: "Real cyberattacks",
+      category: "Security",
+      description:
+        "Eight famous attacks taken apart — Mirai, Equifax, WannaCry, Capital One, SolarWinds, Colonial Pipeline, Log4Shell and Uber: replay each one as the attacker on a map of the victim’s network, then hunt it in real-looking logs, rebuild its timeline and choose the controls that would have stopped it.",
+      href: "/akademiya/real-attacks",
+      progressKey: LAB_PROGRESS["real-attacks"].key,
+      level: "Beginner",
+      lessons: ATTACK_LESSONS.map(({ id, title }) => ({ id, title: title.en })),
+      modules: ATTACK_LESSONS.map(({ group }) => group.en).filter(
         (group, i, all) => all.indexOf(group) === i,
       ),
     },
