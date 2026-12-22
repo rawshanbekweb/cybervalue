@@ -204,6 +204,7 @@ export default async function CtfChallengePage({
           {challenge.hints.map((h) => (
             <li key={h.id}>
               {h.text}{" "}
+              {h.textEn && <span className="muted">· EN: {h.textEn} </span>}
               <span className="muted">
                 (
                 {h.cost > 0
@@ -235,6 +236,18 @@ export default async function CtfChallengePage({
               rows={3}
               maxLength={4000}
               required
+            />
+          </div>
+          <div className="admin-field">
+            <label htmlFor="hint-text-en">
+              {t("Hint in English (Markdown)")}
+            </label>
+            <textarea
+              id="hint-text-en"
+              name="textEn"
+              className="admin-textarea"
+              rows={3}
+              maxLength={4000}
             />
           </div>
           <div className="admin-field">

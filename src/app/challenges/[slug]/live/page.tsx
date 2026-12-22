@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { getDb } from "@/lib/db";
+import { getAdminLocale } from "@/lib/i18n/server";
+import { inLanguage } from "@/lib/challenges/language";
 import { eventBySlug, scoreboard } from "@/lib/challenges/events";
 import { phaseOf } from "@/lib/challenges/scoring";
 import { getCtfTranslator, isCtfOrganiser } from "@/lib/challenges/view";
@@ -50,14 +52,24 @@ export default async function LivePage({
   const event = await eventBySlug(slug);
   if (!event) notFound();
   const t = await getCtfTranslator();
+  const en = (await getAdminLocale()) === "en";
   const board = await scoreboard(event, false);
   const titles = new Map(
     (
       (await getDb()?.ctfChallenge.findMany({
         where: { eventId: event.id },
-        select: { id: true, title: true, category: true, secret: true },
+        select: {
+          id: true,
+          title: true,
+          titleEn: true,
+          category: true,
+          secret: true,
+        },
       })) ?? []
-    ).map((c) => [c.id, c]),
+    ).map(({ titleEn, ...c }) => [
+      c.id,
+      { ...c, title: inLanguage(en, c.title, titleEn) },
+    ]),
   );
   const names = new Map(board.rows.map((r) => [r.entrantId, r.name]));
   const feed = board.timeline.slice(-FEED).reverse();

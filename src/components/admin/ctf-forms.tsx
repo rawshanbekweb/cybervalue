@@ -30,8 +30,11 @@ export async function Outcome({
 type EventValues = {
   slug: string;
   title: string;
+  titleEn?: string;
   summary: string;
+  summaryEn?: string;
   description: string;
+  descriptionEn?: string;
   startsAt: Date;
   endsAt: Date;
   registrationEndsAt: Date | null;
@@ -58,6 +61,16 @@ export async function EventFields({ event }: { event?: EventValues }) {
         />
       </div>
       <div className="admin-field">
+        <label htmlFor="ctf-title-en">{t("Title in English")}</label>
+        <input
+          id="ctf-title-en"
+          name="titleEn"
+          className="admin-input"
+          maxLength={120}
+          defaultValue={event?.titleEn}
+        />
+      </div>
+      <div className="admin-field">
         <label htmlFor="ctf-slug">{t("Address")} (/challenges/…)</label>
         <input
           id="ctf-slug"
@@ -80,6 +93,18 @@ export async function EventFields({ event }: { event?: EventValues }) {
         />
       </div>
       <div className="admin-field">
+        <label htmlFor="ctf-summary-en">
+          {t("Short description in English")}
+        </label>
+        <input
+          id="ctf-summary-en"
+          name="summaryEn"
+          className="admin-input"
+          maxLength={300}
+          defaultValue={event?.summaryEn}
+        />
+      </div>
+      <div className="admin-field">
         <label htmlFor="ctf-description">
           {t("Description and rules (Markdown)")}
         </label>
@@ -90,6 +115,19 @@ export async function EventFields({ event }: { event?: EventValues }) {
           rows={8}
           maxLength={20000}
           defaultValue={event?.description}
+        />
+      </div>
+      <div className="admin-field">
+        <label htmlFor="ctf-description-en">
+          {t("Description and rules in English (Markdown)")}
+        </label>
+        <textarea
+          id="ctf-description-en"
+          name="descriptionEn"
+          className="admin-input"
+          rows={8}
+          maxLength={20000}
+          defaultValue={event?.descriptionEn}
         />
       </div>
       <div className="admin-field-row">
@@ -178,8 +216,10 @@ export async function EventFields({ event }: { event?: EventValues }) {
 type ChallengeValues = {
   id: string;
   title: string;
+  titleEn?: string;
   category: string;
   description: string;
+  descriptionEn?: string;
   releaseAt: Date | null;
   requiresId: string | null;
   maxAttempts: number;
@@ -239,6 +279,29 @@ export async function ChallengeFields({
           rows={8}
           maxLength={20000}
           defaultValue={challenge?.description}
+        />
+      </div>
+      <div className="admin-field">
+        <label htmlFor="ch-title-en">{t("Title in English")}</label>
+        <input
+          id="ch-title-en"
+          name="titleEn"
+          className="admin-input"
+          maxLength={100}
+          defaultValue={challenge?.titleEn}
+        />
+      </div>
+      <div className="admin-field">
+        <label htmlFor="ch-description-en">
+          {t("Task in English (Markdown)")}
+        </label>
+        <textarea
+          id="ch-description-en"
+          name="descriptionEn"
+          className="admin-input"
+          rows={8}
+          maxLength={20000}
+          defaultValue={challenge?.descriptionEn}
         />
       </div>
       {!challenge && (

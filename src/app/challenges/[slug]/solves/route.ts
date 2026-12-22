@@ -1,4 +1,6 @@
 import { getDb } from "@/lib/db";
+import { getAdminLocale } from "@/lib/i18n/server";
+import { inLanguage } from "@/lib/challenges/language";
 import { eventBySlug } from "@/lib/challenges/events";
 import { phaseOf, scoreboardCutoff } from "@/lib/challenges/scoring";
 
@@ -43,7 +45,7 @@ export async function GET(
       createdAt: true,
       challengeId: true,
       entrant: { select: { name: true } },
-      challenge: { select: { title: true, category: true } },
+      challenge: { select: { title: true, titleEn: true, category: true } },
     },
   });
   const firsts = await Promise.all(
@@ -55,12 +57,13 @@ export async function GET(
       }),
     ),
   );
+  const en = (await getAdminLocale()) === "en";
   return json({
     solves: solves.map((s, i) => ({
       id: s.id,
       at: s.createdAt.getTime(),
       name: s.entrant.name,
-      title: s.challenge.title,
+      title: inLanguage(en, s.challenge.title, s.challenge.titleEn),
       category: s.challenge.category,
       first: firsts[i]?.id === s.id,
     })),

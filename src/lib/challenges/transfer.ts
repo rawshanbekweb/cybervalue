@@ -53,8 +53,11 @@ const challenge = z.object({
   // Names the challenge inside the file, for "requires".
   key: z.string().min(1).max(60),
   title: z.string().trim().min(2).max(100),
+  // English versions, shown when the site is in English.
+  titleEn: z.string().trim().max(100).default(""),
   category: z.enum(CATEGORIES),
   description: z.string().max(20000).default(""),
+  descriptionEn: z.string().max(20000).default(""),
   releaseAt: time.nullable().default(null),
   requires: z.string().max(60).nullable().default(null),
   maxAttempts: z.number().int().min(0).max(1000).default(0),
@@ -86,6 +89,7 @@ const challenge = z.object({
     .array(
       z.object({
         text: z.string().trim().min(2).max(4000),
+        textEn: z.string().trim().max(4000).default(""),
         cost: z.number().int().min(0).max(10000).default(0),
       }),
     )
@@ -98,8 +102,11 @@ export const transferSchema = z.object({
   event: z.object({
     slug: z.string().max(60),
     title: z.string().trim().min(3).max(120),
+    titleEn: z.string().trim().max(120).default(""),
     summary: z.string().max(300).default(""),
+    summaryEn: z.string().max(300).default(""),
     description: z.string().max(20000).default(""),
+    descriptionEn: z.string().max(20000).default(""),
     startsAt: time,
     endsAt: time,
     registrationEndsAt: time.nullable().default(null),

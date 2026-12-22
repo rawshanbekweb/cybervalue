@@ -260,8 +260,11 @@ export async function cloneEventAction(id: string) {
       data: {
         slug,
         title: `${event.title} (copy)`.slice(0, 120),
+        titleEn: event.titleEn ? `${event.titleEn} (copy)`.slice(0, 120) : "",
         summary: event.summary,
+        summaryEn: event.summaryEn,
         description: event.description,
+        descriptionEn: event.descriptionEn,
         startsAt: shift(event.startsAt)!,
         endsAt: shift(event.endsAt)!,
         registrationEndsAt: shift(event.registrationEndsAt),
@@ -277,8 +280,10 @@ export async function cloneEventAction(id: string) {
         data: {
           eventId: created.id,
           title: c.title,
+          titleEn: c.titleEn,
           category: c.category,
           description: c.description,
+          descriptionEn: c.descriptionEn,
           releaseAt: shift(c.releaseAt),
           maxAttempts: c.maxAttempts,
           initialPoints: c.initialPoints,
@@ -297,6 +302,7 @@ export async function cloneEventAction(id: string) {
           hints: {
             create: c.hints.map((h) => ({
               text: h.text,
+              textEn: h.textEn,
               cost: h.cost,
               position: h.position,
             })),
@@ -347,14 +353,15 @@ export async function addHintAction(challengeId: string, form: FormData) {
   const path = `/admin/ctf/challenges/${challengeId}`;
   const session = await owner(path);
   const text = String(form.get("text") ?? "").trim();
+  const textEn = String(form.get("textEn") ?? "").trim();
   const cost = Number(form.get("cost") ?? 0);
-  if (text.length < 2 || text.length > 4000)
+  if (text.length < 2 || text.length > 4000 || textEn.length > 4000)
     back(path, "error", "Hint: 2 to 4,000 characters.");
   if (!Number.isInteger(cost) || cost < 0 || cost > 10000)
     back(path, "error", "Hint cost: a whole number from 0 to 10,000.");
   const count = await getDb()!.ctfHint.count({ where: { challengeId } });
   await getDb()!.ctfHint.create({
-    data: { challengeId, text, cost, position: count },
+    data: { challengeId, text, textEn, cost, position: count },
   });
   await audit("ctf.challenge_update", session.user.id, challengeId);
   back(path, "ok", "Hint added.");

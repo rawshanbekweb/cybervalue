@@ -1129,5 +1129,10 @@
   "Length: 5 to 240 minutes.": "Davomiylik: 5–240 daqiqa.",
   "Start: 0 to 600 minutes from now.": "Boshlanish: hozirdan 0–600 daqiqa.",
   "Bonus category": "Bonus kategoriyasi",
-  "{earned} of {points} points": "{points} balldan {earned}"
+  "{earned} of {points} points": "{points} balldan {earned}",
+  "Title in English": "Sarlavha inglizcha",
+  "Short description in English": "Qisqa tavsif inglizcha",
+  "Description and rules in English (Markdown)": "Tavsif va qoidalar inglizcha (Markdown)",
+  "Task in English (Markdown)": "Topshiriq inglizcha (Markdown)",
+  "Hint in English (Markdown)": "Maslahat inglizcha (Markdown)"
 }
